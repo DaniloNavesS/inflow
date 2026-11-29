@@ -40,46 +40,16 @@ const config: Config = {
       'classic',
       {
         docs: {
+          // Fonte única: a pasta docs/ na raiz do repositório (docs/adr, docs/diario...).
+          path: '../docs',
           sidebarPath: './sidebars.ts',
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
-          editUrl:
-            'https://github.com/DaniloNavesS/inflow/tree/main/documentation/',
+          editUrl: 'https://github.com/DaniloNavesS/inflow/tree/main/',
         },
-        blog: {
-          showReadingTime: true,
-          feedOptions: {
-            type: ['rss', 'atom'],
-            xslt: true,
-          },
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
-          editUrl:
-            'https://github.com/DaniloNavesS/inflow/tree/main/documentation/',
-          // Useful options to enforce blogging best practices
-          onInlineTags: 'warn',
-          onInlineAuthors: 'warn',
-          onUntruncatedBlogPosts: 'warn',
-        },
+        blog: false,
         theme: {
           customCss: './src/css/custom.css',
         },
       } satisfies Preset.Options,
-    ],
-  ],
-
-  plugins: [
-    [
-      '@docusaurus/plugin-content-docs',
-      {
-        // Segunda instância de docs: abas "Processos do Squad" e "Uso de IA",
-        // separadas da documentação técnica da entrega.
-        id: 'squad',
-        path: 'squad',
-        routeBasePath: 'squad',
-        sidebarPath: './sidebarsSquad.ts',
-        editUrl: 'https://github.com/DaniloNavesS/inflow/tree/main/documentation/',
-      },
     ],
   ],
 
@@ -91,9 +61,9 @@ const config: Config = {
     navbar: {
       title: 'Mandato Aberto',
       items: [
-        {to: '/docs/intro', label: 'Documentação', position: 'right'},
-        {type: 'docSidebar', sidebarId: 'processos', docsPluginId: 'squad', label: 'Processos do Squad', position: 'right'},
-        {type: 'docSidebar', sidebarId: 'ia', docsPluginId: 'squad', label: 'Uso de IA', position: 'right'},
+        {type: 'docSidebar', sidebarId: 'plataforma', label: 'Plataforma', position: 'right'},
+        {type: 'docSidebar', sidebarId: 'decisoes', label: 'Decisões (ADR)', position: 'right'},
+        {type: 'docSidebar', sidebarId: 'squad', label: 'Squad', position: 'right'},
         {href: 'https://github.com/DaniloNavesS/inflow', label: 'GitHub', position: 'right'},
       ],
     },

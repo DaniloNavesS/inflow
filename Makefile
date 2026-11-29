@@ -54,6 +54,7 @@ help:
 		'  make painel           Sobe o painel Streamlit em http://localhost:8501' \
 		'  make painel-stop      Para o painel Streamlit' \
 		'  make test-painel      Confere as consultas do painel contra os marts publicados' \
+		'  make agente-test      Testa as guardas e a verificação do agente (sem banco e sem LLM)' \
 		'  make docs             Serve a documentação' \
 		'  make docs-build       Constrói a imagem da documentação' \
 		'  make db-shell         Abre o psql' \
@@ -238,7 +239,7 @@ CONTEXT_YEAR ?= 2024
 models-context: start
 	python3 scripts/modeling/atualizar_contexto.py --ano $(CONTEXT_YEAR)
 
-.PHONY: painel painel-stop test-painel
+.PHONY: painel painel-stop test-painel agente-test
 painel: start
 	$(COMPOSE) --profile painel up -d --build --wait painel
 	@echo "Painel em http://localhost:8501"
@@ -249,3 +250,9 @@ painel-stop:
 test-painel: start
 	$(COMPOSE) --profile painel run --build --rm -v ./tests/painel:/tests/painel:ro painel \
 		python -m pytest -v -p no:cacheprovider /tests/painel
+
+# Agente: testes de guardas, planejamento, resolução e autoavaliação. Não precisam de banco nem de LLM.
+agente-test:
+	$(COMPOSE) --profile painel run --build --rm --no-deps -e ANTHROPIC_API_KEY= \
+		-v ./tests/painel:/tests/painel:ro painel \
+		python -m pytest -v -p no:cacheprovider /tests/painel/test_agente.py

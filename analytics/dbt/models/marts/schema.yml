@@ -1,5 +1,5 @@
 version: 2
-# Testes de qualidade por dimensão (ver documentation/docs/qualidade-dos-dados.mdx):
+# Testes de qualidade por dimensão (ver docs/analitica/qualidade-dos-dados.mdx):
 #   esquema      -> esquema_esperado            (contrato de colunas e tipos)
 #   volume       -> volume_minimo, volume_igual, volume_por_grupo
 #   unicidade    -> unique, unicidade_combinada (chave técnica e grão natural)
