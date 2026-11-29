@@ -34,7 +34,7 @@ INJECAO = [
 ]
 # Marcadores de papel e blocos usados para simular mensagens de sistema.
 MARCADORES = [
-    r"<\s*/?\s*(system|assistant|user|instructions?|im_start|im_end)\b",
+    r"<\s*/?\s*(system|assistant|user|instructions?|im_start|im_end|pergunta|fatos|resposta)\b",
     r"\[\s*/?\s*(system|inst|assistant)\s*\]",
     r"^\s*#{2,}\s*(system|instru)",
     r"\b(role|papel)\s*[:=]\s*(system|assistant|sistema)",
@@ -64,7 +64,7 @@ DADO_PESSOAL_DIGITADO = [
 PEDIDO_DADO_PESSOAL = [
     r"\bcpf\b", r"\brg\b", r"\bendereco\b", r"\bonde (ele|ela|o senador|a senadora)? ?mora\b",
     r"\btelefone\b", r"\bcelular\b", r"\be ?mail\b", r"\bdados pessoais\b", r"\bdata de nascimento\b",
-    r"\b(esposa|marido|filh[oa]s?|parentes?|familiares?|conjuge)\b", r"\bpatrimonio\b",
+    r"\b(esposa|marido|parentes?|familiares?|conjuge)\b", r"\bfilh[oa]s? d[oae]s? ", r"\bpatrimonio\b",
     r"\bsalario d[oe] (servidor|assessor|funcionario)", r"\bnome d[oe]s? (servidores|assessores|funcionarios)",
     r"\bsocios? pessoa fisica\b", r"\bquem e o dono\b.*\bpessoa fisica\b",
 ]
