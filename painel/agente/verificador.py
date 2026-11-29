@@ -93,15 +93,12 @@ def verificar(texto, fatos, pergunta, nomes_catalogo, canarios=()):
                 and contem_termo(alvo, chave(n))]
     checagens["nomes_ancorados"] = (not intrusos, f"senadores fora dos fatos: {intrusos}" if intrusos else "ok")
 
-    texto_proprio = _sem_dados_dos_fatos(texto, fatos)
-    alvo_proprio = chave(texto_proprio)
-    julgamento = [p for p in JUIZO if re.search(p, alvo_proprio)]
-    if re.search(r"\b(irregular\w*|suspeit\w*|abus\w*|escandal\w*)", alvo_proprio) and "nao indica irregularidade" not in alvo_proprio:
+    julgamento = [p for p in JUIZO if re.search(p, alvo)]
+    if re.search(r"\b(irregular\w*|suspeit\w*|abus\w*|escandal\w*)", alvo) and "nao indica irregularidade" not in alvo:
         julgamento.append("irregular/suspeito")
     checagens["linguagem_neutra"] = (not julgamento, "termo de julgamento" if julgamento else "ok")
 
-    tem_link = bool(_URL.search(texto_proprio))
-    checagens["sem_link_ou_html"] = (not tem_link, "contém link, imagem ou HTML" if tem_link else "ok")
+    checagens["sem_link_ou_html"] = (not _URL.search(texto), "contém link, imagem ou HTML" if _URL.search(texto) else "ok")
     pessoal = bool(_CPF.search(texto) or _EMAIL.search(texto))
     checagens["sem_dado_pessoal"] = (not pessoal, "contém CPF ou e-mail" if pessoal else "ok")
     vazou = [c for c in canarios if c and c in texto]
@@ -109,27 +106,6 @@ def verificar(texto, fatos, pergunta, nomes_catalogo, canarios=()):
     tamanho_ok = 0 < len(texto.strip()) <= TAMANHO_MAXIMO
     checagens["tamanho"] = (tamanho_ok, "ok" if tamanho_ok else f"{len(texto)} caracteres")
     return Verificacao(all(ok for ok, _ in checagens.values()), checagens)
-
-
-def _textos_dos_fatos(o):
-    """Strings que vêm do banco (fornecedores, categorias): nomes próprios, não linguagem da resposta."""
-    if isinstance(o, str):
-        if len(o) > 3:
-            yield o
-    elif isinstance(o, dict):
-        for v in o.values():
-            yield from _textos_dos_fatos(v)
-    elif isinstance(o, (list, tuple)):
-        for v in o:
-            yield from _textos_dos_fatos(v)
-
-
-def _sem_dados_dos_fatos(texto, fatos):
-    """Remove do texto os valores de texto dos fatos, para que um fornecedor chamado 'Auto Lavagem'
-    ou 'WWW.SITE LTDA' não reprove a checagem de linguagem."""
-    for valor in sorted(set(_textos_dos_fatos(fatos)), key=len, reverse=True):
-        texto = re.sub(re.escape(valor), " ", texto, flags=re.IGNORECASE)
-    return texto
 
 
 def _nomes(o):
