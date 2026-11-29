@@ -22,7 +22,7 @@ class ClienteClaude:
                 import anthropic  # noqa: PLC0415 - dependência opcional
             except ImportError as erro:
                 raise LLMIndisponivel("pacote anthropic não instalado") from erro
-            cliente = anthropic.Anthropic(timeout=40.0, max_retries=2)
+            cliente = anthropic.Anthropic(timeout=30.0, max_retries=1)
         self.cliente = cliente
 
     @staticmethod

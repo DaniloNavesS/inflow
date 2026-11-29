@@ -280,6 +280,26 @@ def secao_presenca(filtros):
 # ---------------------------------------------------------------- Agente de perguntas
 
 PERGUNTAS_POR_SESSAO = 30
+PERGUNTAS_GLOBAIS = 120  # por janela, somando todas as sessões: recarregar a página não zera
+JANELA_GLOBAL_S = 3600
+
+
+@st.cache_resource
+def _limite_global():
+    return {"instantes": []}
+
+
+def _dentro_do_limite_global():
+    """Limite no servidor (compartilhado entre sessões); o da sessão sozinho some ao recarregar."""
+    import time  # noqa: PLC0415
+
+    agora = time.monotonic()
+    estado = _limite_global()
+    estado["instantes"] = [t for t in estado["instantes"] if agora - t < JANELA_GLOBAL_S]
+    if len(estado["instantes"]) >= PERGUNTAS_GLOBAIS:
+        return False
+    estado["instantes"].append(agora)
+    return True
 
 
 @st.cache_resource
@@ -314,6 +334,9 @@ def secao_agente(_filtros):
     feitas = st.session_state.get("agente_perguntas", 0)
     if feitas >= PERGUNTAS_POR_SESSAO:
         st.warning(f"Limite de {PERGUNTAS_POR_SESSAO} perguntas por sessão atingido. Recarregue a página mais tarde.")
+        return
+    if not _dentro_do_limite_global():
+        st.warning("O agente atingiu o limite de perguntas desta hora. Tente novamente mais tarde.")
         return
     st.session_state["agente_perguntas"] = feitas + 1
 
