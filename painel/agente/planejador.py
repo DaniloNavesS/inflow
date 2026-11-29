@@ -38,10 +38,15 @@ def _tem(texto, termos):
     return any(re.search(rf"(?<![a-z0-9]){re.escape(t.strip())}", texto) for t in termos)
 
 
+def _tem_palavra(texto, termos):
+    """Termo inteiro: 'voto' não casa 'votorantim'."""
+    return any(re.search(rf"(?<![a-z0-9]){re.escape(t.strip())}(?![a-z0-9])", texto) for t in termos)
+
+
 def planejar_regras(pergunta, catalogo):
     t = chave(pergunta)
     for tema, termos in FORA_DO_DADO.items():
-        if _tem(t, termos):
+        if _tem_palavra(t, termos):
             return Plano("fora_do_dado", motivo=tema)
 
     bruto = {"ano": (anos_no_texto(pergunta) or [None])[0], "limiar": limiar_no_texto(pergunta)}
