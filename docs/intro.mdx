@@ -1,0 +1,73 @@
+---
+title: Visão geral
+slug: /intro
+---
+
+# Mandato Aberto
+
+O Mandato Aberto é uma plataforma de dados sobre os **gastos da Cota para o Exercício da Atividade
+Parlamentar dos Senadores (CEAPS)**, construída sobre dados abertos do Senado Federal. Ela coleta as
+despesas, o cadastro e o histórico de partido e UF dos senadores, os fornecedores e os documentos
+oficiais de presença. Depois transforma esses dados em métricas comparáveis e as entrega a quem
+precisa decidir **quais gastos verificar primeiro**.
+
+## O problema e a decisão
+
+Em 2024 foram 21,4 mil lançamentos de CEAPS e R$ 32,3 milhões reembolsados. Ninguém verifica
+tudo. Quem acompanha esses gastos, como uma equipe de controle, uma ouvidoria ou um jornalista de dados,
+precisa **priorizar**. Sem a plataforma, a escolha é feita por intuição ou por valor absoluto, o que
+favorece quem tem mais gasto e ignora o contexto (partido, UF, meses em exercício).
+
+A plataforma permite decidir **quais competências (senador × mês) entram primeiro na fila de
+verificação**, comparando cada senador com os pares do mesmo partido e da mesma UF naquele mês. Estar
+acima da média é um **indicador para verificar, não uma acusação**: a verificação é feita por uma
+pessoa, que registra o resultado.
+
+### Pergunta central
+
+**Quanto cada senador em exercício gastou por mês com a CEAPS em 2024, em quais categorias e com quais
+fornecedores, e quais senadores se desviam da média do próprio partido e da própria UF?**
+
+- **Sujeito:** os senadores em exercício na 57ª Legislatura.
+- **Recorte:** despesas CEAPS do ano fiscal completo de 2024, por mês, categoria e fornecedor,
+  comparadas dentro do partido e da UF.
+
+A comparação usa a média dos **outros senadores com lançamentos na mesma competência**, em exercício
+no mês e com partido/UF históricos unívocos. Meses sem lançamento não são preenchidos com zero;
+mudanças de partido e grupos sem pares são sinalizados. As regras e as consultas estão em
+[Modelagem dbt: pergunta central](./analitica/modelagem-dbt.mdx#pergunta-central-comparação-mensal-por-partido-e-uf).
+
+As perguntas de apoio, o valor de cada uma para a decisão e o destino das perguntas originais da E1
+estão em [Perguntas de gestão](./negocio/perguntas.mdx).
+
+## Domínio e fontes
+
+Dados abertos do Senado Federal: CEAPS, fornecedores, cadastro parlamentar com mandatos e filiações,
+comissões, presença em plenário (Diário do Senado Federal) e estrutura de gabinete. Quadro societário
+dos fornecedores a partir dos dados abertos do CNPJ (Receita Federal). Detalhes em
+[Fontes e endpoints](./negocio/fontes-e-endpoints.mdx).
+
+## Do dado bruto à decisão
+
+| Etapa | O que acontece | Onde ler |
+|---|---|---|
+| Fonte transacional (E1) | APIs do Senado → Bronze (respostas brutas) → PostgreSQL `oltp`, com upsert idempotente e restrições | [Arquitetura](./origem/arquitetura-pipeline.mdx), [Modelo de dados](./origem/modelo-de-dados.mdx) |
+| Ingestão e mudanças (E2) | CDC com Debezium/Kafka, janela de dado atrasado e lake em Parquet e Delta | [CDC](./ingestao/cdc-e-semantica-de-entrega.md), [Dado atrasado](./ingestao/dado-atrasado.mdx), [Lake](./ingestao/lake-parquet-e-delta.mdx) |
+| Camada analítica (E3) | dbt em camadas (staging → intermediate → marts), testes de qualidade, índice por plano de execução e Airflow com SLA | [Modelagem dbt](./analitica/modelagem-dbt.mdx), [Qualidade](./analitica/qualidade-dos-dados.mdx), [Orquestração](./analitica/orquestracao.md) |
+| Consumo (E4) | Painel Streamlit somente leitura e agente de perguntas com guardrails | [Painel](./consumo/painel.mdx), [Agente](./consumo/agente.mdx) |
+
+O estado de cada item exigido por entrega, com a evidência no repositório, está em
+[Entregas E1 a E4](./entregas.mdx). As decisões de arquitetura ficam na aba **Decisões (ADR)**; o
+diário de bordo e o processo do squad, na aba **Squad**.
+
+## Começar
+
+```bash
+cp .env.example .env
+make ingestion   # PostgreSQL + migrações + carga das APIs do Senado
+make models      # dbt build: publica analytics_marts
+make painel      # http://localhost:8501
+```
+
+O passo a passo completo, com variáveis de ambiente e validações, está em
+[Como executar](./como-executar.mdx).

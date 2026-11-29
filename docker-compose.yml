@@ -259,8 +259,8 @@ services:
     profiles: ["docs"]
     container_name: inflow_docs
     build:
-      context: ./documentation
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: documentation/Dockerfile
     ports:
       - "${DOCS_PORT:-3000}:80"
     restart: unless-stopped
