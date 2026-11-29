@@ -61,6 +61,7 @@ Situação conferida em **28/11/2026**, sobre a `main`, subindo tudo do zero num
 | Item | Situação | Evidência ou responsável |
 |---|---|---|
 | Consumo duplo: painel analítico | Atendido | [Painel](./consumo/painel.mdx) |
+| Consumo em linguagem natural, com guardas (além do exigido) | Atendido | [Agente](./consumo/agente.mdx): ferramentas fixas sobre os marts, guardas contra injeção, autoavaliação da resposta; `make agente-test` |
 | Consumo duplo: camada semântica com definição versionada de cada métrica | Pendente | Inventário de onde cada média é calculada na branch `yg/painel-metricas-semanticas` (Yan); definição única com Danilo |
 | ETL reverso: métrica que volta a um sistema onde alguém age | Pendente | Fila de verificação de P1 ([Perguntas](./negocio/perguntas.mdx)); envio com Manuella e destino com Yzabella |
 | Catálogo e linhagem da fonte ao consumo | Parcial | `make models-docs` gera o catálogo e a linhagem do dbt (sources → marts), mas não está publicado e não cobre API → Bronze → OLTP nem o painel (Ana Luiza) |

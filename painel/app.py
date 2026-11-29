@@ -277,6 +277,77 @@ def secao_presenca(filtros):
 
 # ---------------------------------------------------------------- Página
 
+# ---------------------------------------------------------------- Agente de perguntas
+
+PERGUNTAS_POR_SESSAO = 30
+
+
+@st.cache_resource
+def obter_agente():
+    from agente import Agente  # noqa: PLC0415 - carregado só quando a aba é usada
+
+    return Agente()
+
+
+def _texto_seguro(texto):
+    """Markdown do Streamlit lê '$...$' como fórmula: escapa o cifrão de 'R$'."""
+    return texto.replace("$", "\\$")
+
+
+def secao_agente(_filtros):
+    st.header("Pergunte ao agente")
+    st.caption(
+        "Respostas em linguagem natural sobre os gastos de CEAPS, calculadas só com as consultas "
+        "pré-definidas da plataforma. Os filtros da barra lateral não se aplicam aqui. O agente não "
+        "acusa ninguém, não dá opinião política e não fornece dados pessoais."
+    )
+    from agente.agente import EXEMPLOS  # noqa: PLC0415
+
+    with st.form("agente", clear_on_submit=False):
+        pergunta = st.text_input("Sua pergunta", max_chars=400, placeholder=EXEMPLOS[0])
+        enviar = st.form_submit_button("Perguntar")
+    with st.expander("Exemplos do que o agente responde"):
+        for exemplo in EXEMPLOS:
+            st.markdown(f"- {exemplo}")
+    if not enviar or not pergunta.strip():
+        return
+    feitas = st.session_state.get("agente_perguntas", 0)
+    if feitas >= PERGUNTAS_POR_SESSAO:
+        st.warning(f"Limite de {PERGUNTAS_POR_SESSAO} perguntas por sessão atingido. Recarregue a página mais tarde.")
+        return
+    st.session_state["agente_perguntas"] = feitas + 1
+
+    with st.spinner("Consultando os marts e verificando a resposta..."):
+        resposta = obter_agente().responder(pergunta)
+
+    if resposta.status == "respondida":
+        st.markdown(_texto_seguro(resposta.texto))
+    elif resposta.status in ("esclarecer", "nao_respondivel"):
+        st.info(_texto_seguro(resposta.texto))
+    else:
+        st.warning(_texto_seguro(resposta.texto))
+    if resposta.aviso:
+        st.caption(resposta.aviso)
+    modo = "Claude (API) com verificação automática" if resposta.modo == "claude" else "regras determinísticas"
+    st.caption(f"Modo: {modo}.")
+
+    if resposta.resultado is not None and resposta.resultado.linhas:
+        with st.expander("Dados usados na resposta"):
+            st.dataframe(pd.DataFrame(resposta.resultado.linhas), width="stretch", hide_index=True)
+            st.caption("Fontes: " + ", ".join(resposta.resultado.fontes))
+    with st.expander("Como cheguei aqui"):
+        for etapa, situacao, detalhe in resposta.etapas:
+            st.markdown(f"**{etapa}**: {situacao}")
+            st.text(detalhe)
+        if resposta.verificacao:
+            st.markdown("**Checagens da resposta**")
+            st.dataframe(
+                pd.DataFrame([{"checagem": k, "passou": ok, "detalhe": d}
+                              for k, (ok, d) in resposta.verificacao.items()]),
+                width="stretch", hide_index=True,
+            )
+
+
 st.title("Mandato Aberto")
 
 try:
@@ -321,6 +392,7 @@ ABAS = {
                        secao_pergunta_11, secao_gasto_mensal, secao_pergunta_13),
     "Comissões e gabinete": (secao_pergunta_7, secao_pergunta_12),
     "Presença": (secao_presenca,),
+    "Pergunte ao agente": (secao_agente,),
 }
 
 for aba, secoes in zip(st.tabs(list(ABAS)), ABAS.values()):
