@@ -55,6 +55,8 @@ help:
 		'  make painel-stop      Para o painel Streamlit' \
 		'  make test-painel      Confere as consultas do painel contra os marts publicados' \
 		'  make agente-test      Testa as guardas e a verificação do agente (sem banco e sem LLM)' \
+		'  make fila             Sobe a API da fila de verificação (destino do ETL reverso) em http://localhost:8502/docs' \
+		'  make fila-test        Testa a API da fila contra o PostgreSQL' \
 		'  make docs             Serve a documentação' \
 		'  make docs-build       Constrói a imagem da documentação' \
 		'  make db-shell         Abre o psql' \
@@ -239,7 +241,7 @@ CONTEXT_YEAR ?= 2024
 models-context: start
 	python3 scripts/modeling/atualizar_contexto.py --ano $(CONTEXT_YEAR)
 
-.PHONY: painel painel-stop test-painel agente-test
+.PHONY: painel painel-stop test-painel agente-test fila fila-stop migrate-fila fila-test
 painel: start
 	$(COMPOSE) --profile painel up -d --build --wait painel
 	@echo "Painel em http://localhost:8501"
@@ -256,3 +258,19 @@ agente-test:
 	$(COMPOSE) --profile painel run --build --rm --no-deps -e ANTHROPIC_API_KEY= \
 		-v ./tests/painel:/tests/painel:ro painel \
 		python -m pytest -v -p no:cacheprovider /tests/painel/test_agente.py
+
+# Destino do ETL reverso: API que recebe a fila de verificação e registra a ação do analista.
+migrate-fila: start
+	$(COMPOSE) exec -T postgres sh -c 'psql --single-transaction -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -f /migrations/030_fila_verificacao.sql'
+
+fila: migrate-fila
+	$(COMPOSE) --profile fila up -d --build --wait fila
+	@echo "API da fila em http://localhost:$${FILA_PORT:-8502}/docs"
+
+fila-stop:
+	$(COMPOSE) --profile fila stop fila
+
+fila-test: migrate-fila
+	$(COMPOSE) --profile fila run --build --rm -e DB_HOST=postgres -e DB_PORT=5432 \
+		-v ./tests/fila:/tests/fila:ro -v ./scripts/sql/fila:/scripts/sql/fila:ro fila \
+		sh -c 'pip install -q pytest httpx && python -m pytest -v -p no:cacheprovider /tests/fila'
