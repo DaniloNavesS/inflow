@@ -19,7 +19,9 @@ UF_POR_NOME = {
 }
 # Palavras curtas que coincidem com siglas de UF e não devem ser lidas como UF.
 UF_AMBIGUAS = {"se", "to", "pa", "es", "ma", "al", "ac", "am", "ap", "ce", "pi", "rs"}
-STOP_NOME = {"de", "da", "do", "das", "dos", "e", "senador", "senadora", "filho", "neto", "junior"}
+# Siglas de partido que também são palavras do português.
+PARTIDOS_PALAVRA = {"pode", "podemos", "novo", "rede", "uniao"}
+STOP_NOME ={"de", "da", "do", "das", "dos", "e", "senador", "senadora", "filho", "neto", "junior"}
 
 
 @dataclass
@@ -62,13 +64,19 @@ def resolver_senador(texto, senadores):
     return (topo[0], []) if len(topo) == 1 else (None, topo)
 
 
-def resolver_partido(texto, partidos):
+def resolver_partido(texto, partidos, explicito=False):
+    """Partido por sigla. Siglas que são palavras comuns ('pode', 'novo') só valem em maiúsculas
+    ou depois de 'partido', exceto em parâmetro explícito."""
     if not texto:
         return None
     alvo = chave(texto)
     for p in sorted(partidos, key=len, reverse=True):
-        if contem_termo(alvo, chave(p)):
-            return p
+        if not contem_termo(alvo, chave(p)):
+            continue
+        if (chave(p) in PARTIDOS_PALAVRA and not explicito and not re.search(rf"(?<!\w){re.escape(p)}(?!\w)", texto)
+                and not re.search(rf"partido {re.escape(chave(p))}(?![a-z0-9])", alvo)):
+            continue
+        return p
     return None
 
 
@@ -78,8 +86,13 @@ def resolver_uf(texto, ufs, explicito=False):
         return None
     alvo = chave(texto)
     for nome in sorted(UF_POR_NOME, key=len, reverse=True):
-        if contem_termo(alvo, nome) and UF_POR_NOME[nome] in ufs:
-            return UF_POR_NOME[nome]
+        if not contem_termo(alvo, nome) or UF_POR_NOME[nome] not in ufs:
+            continue
+        # "para" é preposição: só vale como estado com acento ou depois de "do/no/pelo/estado".
+        if nome == "para" and not explicito and not (
+                "Pará" in texto or re.search(r"(?<![a-z0-9])(do|no|pelo|pela|estado do|estado de) para(?![a-z0-9])", alvo)):
+            continue
+        return UF_POR_NOME[nome]
     for uf in ufs:
         sigla = uf.lower()
         if contem_termo(alvo, sigla) and (explicito or sigla not in UF_AMBIGUAS or
@@ -145,7 +158,7 @@ def resolver(ferramenta, bruto, catalogo, texto_pergunta):
             r.problemas.append(("senador_nao_encontrado", bruto.get("senador")))
 
     if "partido" in ferramenta.parametros and bruto.get("partido"):
-        partido = resolver_partido(bruto["partido"], catalogo["partidos"])
+        partido = resolver_partido(bruto["partido"], catalogo["partidos"], explicito=True)
         if partido:
             r.valores["partido"] = partido
         else:
