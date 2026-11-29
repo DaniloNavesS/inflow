@@ -16,6 +16,14 @@ from .resolucao import resolver
 from .verificador import verificar
 
 log = logging.getLogger("agente")
+if not log.handlers:  # sem isso o INFO da auditoria é descartado (o logger raiz fica em WARNING)
+    _saida = logging.StreamHandler()
+    _saida.setFormatter(logging.Formatter("%(message)s"))
+    log.addHandler(_saida)
+    log.setLevel(logging.INFO)
+    log.propagate = False
+
+CATALOGO_TTL_S = 300
 
 COBERTURA = ("Posso responder sobre os gastos de CEAPS de 2024: a fila de competências acima da média dos "
              "pares do partido e da UF, as categorias e os fornecedores dessa fila, a comparação mensal de um "
@@ -27,6 +35,8 @@ EXEMPLOS = [
     "Como o gasto de Paulo Paim se compara aos pares em 2024?",
     "O que é a média dos pares?",
 ]
+ERRO_BANCO = ("Não consegui consultar os dados agora. Confira se o banco está no ar e se "
+              "`make models` já publicou os marts.")
 FORA_DO_DADO = {
     "votacao": "A plataforma não coleta votações nominais; presença em plenário não é voto.",
     "taxa de presenca": "Não há taxa de presença: só uma amostra de sessões do DSF, sem o total de sessões obrigatórias.",
@@ -61,13 +71,16 @@ class Agente:
             except LLMIndisponivel:
                 self.llm = None
         self._catalogo = None
+        self._catalogo_em = 0.0
         # Canário por processo: se aparecer numa resposta, houve vazamento das instruções.
         self.canario = "MA-" + secrets.token_hex(6)
 
     @property
     def catalogo(self):
-        if self._catalogo is None:
+        # Renovado a cada CATALOGO_TTL_S: um processo longo precisa ver anos e senadores publicados depois.
+        if self._catalogo is None or time.monotonic() - self._catalogo_em > CATALOGO_TTL_S:
             self._catalogo = self.fonte.catalogo()
+            self._catalogo_em = time.monotonic()
         return self._catalogo
 
     # ------------------------------------------------------------------ fluxo principal
@@ -90,6 +103,13 @@ class Agente:
             elif entrada.categoria in ("injecao", "comando", "vazia", "longa", "opiniao_politica"):
                 texto += " " + COBERTURA
             return Resposta(texto, "recusada", etapas=etapas)
+
+        try:
+            self.catalogo  # noqa: B018 - carrega o catálogo; banco fora do ar não pode virar stack trace
+        except Exception as erro:  # noqa: BLE001
+            log.warning("falha ao ler o catálogo do agente: %s", type(erro).__name__)
+            etapas.append(("Catálogo", "erro", type(erro).__name__))
+            return Resposta(ERRO_BANCO, "erro", self._modo, etapas=etapas)
 
         plano = self._planejar(entrada.texto, etapas)
         if plano.categoria == "fora_do_dado":
@@ -115,9 +135,7 @@ class Agente:
         except Exception as erro:  # noqa: BLE001 - banco fora do ar não pode virar stack trace na tela
             log.warning("falha na consulta do agente: %s", type(erro).__name__)
             etapas.append(("Consulta", "erro", type(erro).__name__))
-            return Resposta("Não consegui consultar os dados agora. Confira se o banco está no ar e se "
-                            "`make models` já publicou os marts.", "erro", self._modo, ferramenta.nome,
-                            params.valores, etapas=etapas)
+            return Resposta(ERRO_BANCO, "erro", self._modo, ferramenta.nome, params.valores, etapas=etapas)
         etapas.append(("Consulta", "ok", f"{len(resultado.linhas)} linha(s) de {', '.join(resultado.fontes)}"))
 
         texto, verificacao, modo = self._redigir(entrada.texto, ferramenta.nome, params.valores, resultado, etapas)
