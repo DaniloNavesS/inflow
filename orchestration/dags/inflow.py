@@ -1,4 +1,4 @@
-"""E3: origem -> lake -> modelos dbt -> freshness."""
+"""E3 e E4: origem -> lake -> modelos dbt -> freshness e ETL reverso da fila de verificação."""
 from datetime import timedelta
 import json
 import logging
@@ -83,6 +83,58 @@ def models_task():
 
 
 MODELS_PIPELINE = "dbt_models"
+ETL_REVERSO_PATH = "/opt/inflow/orchestration/etl_reverso.py"
+
+# ETL reverso: o destino pode ficar fora do ar por minutos, então esta tarefa tem mais
+# tentativas, com espera crescente (30 s, 1, 2, 4 e 5 min). Reenviar é seguro: o destino
+# faz upsert por (senador, ano, mês) e não toca no que o analista registrou.
+ETL_REVERSO_RETRY = {
+    "retries": 5,
+    "retry_delay": timedelta(seconds=30),
+    "retry_exponential_backoff": True,
+    "max_retry_delay": timedelta(minutes=5),
+    "execution_timeout": timedelta(minutes=5),
+}
+
+
+def _carregar_etl_reverso():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("etl_reverso", ETL_REVERSO_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def enviar_fila(run_id, params=None):
+    """Envia a fila de P1 ao destino. Erro definitivo (401, 422) falha sem retry;
+    destino fora do ar levanta erro comum e o Airflow repete com o mesmo lote_id."""
+    from airflow.sdk.exceptions import AirflowFailException, AirflowSkipException
+
+    etl = _carregar_etl_reverso()
+    env = dict(os.environ)
+    params = params or {}
+    if params.get("ano"):
+        env["FILA_ANO"] = str(params["ano"])
+    if params.get("limiar"):
+        env["FILA_LIMIAR"] = str(params["limiar"])
+    try:
+        resumo = etl.executar(run_id, env=env)
+    except etl.ErroDefinitivo as erro:
+        raise AirflowFailException(str(erro)) from None
+    if resumo is None:
+        raise AirflowSkipException("ETL reverso desligado: defina FILA_URL e FILA_TOKEN_ENVIO.")
+    logging.getLogger("inflow.etl_reverso").info(json.dumps({"event": "fila_enviada", **resumo},
+                                                            ensure_ascii=False))
+    return resumo
+
+
+def etl_reverso_task():
+    @task(task_id="enviar_fila_verificacao", **ETL_REVERSO_RETRY)
+    def enviar(**context):
+        return enviar_fila(context["run_id"], context.get("params"))
+
+    return enviar()
 
 
 def freshness_task(task_id="verificar_freshness", pipeline=None):
@@ -126,6 +178,7 @@ with DAG(
     ingestao >> lake >> modelos >> [
         freshness_task(),
         freshness_task("verificar_freshness_modelos", MODELS_PIPELINE),
+        etl_reverso_task(),
     ]
 
 
@@ -170,6 +223,28 @@ with DAG(
         freshness_task(),
         freshness_task("verificar_freshness_modelos", MODELS_PIPELINE),
     ]
+
+
+# ETL reverso sob demanda: reenvia a fila dos marts já publicados, sem recarregar nada.
+# Serve para reenviar depois que o destino volta e para mudar ano ou limiar.
+with DAG(
+    dag_id="inflow_etl_reverso",
+    description="Envia a fila de verificação (P1) dos marts para a API do destino.",
+    start_date=pendulum.datetime(2026, 11, 1, tz="America/Sao_Paulo"),
+    schedule=None,
+    catchup=False,
+    max_active_runs=1,
+    is_paused_upon_creation=True,
+    default_args=DEFAULT_ARGS,
+    params={
+        "ano": Param(None, type=["null", "integer"], minimum=2000, maximum=2100,
+                     description="Vazio usa FILA_ANO (ou INGESTION_YEAR)."),
+        "limiar": Param(None, type=["null", "number"], exclusiveMinimum=0, maximum=1000,
+                        description="Desvio mínimo em %, contra partido e UF. Vazio usa FILA_LIMIAR (50)."),
+    },
+    tags=["inflow", "e4", "etl-reverso"],
+) as etl_reverso:
+    etl_reverso_task()
 
 
 # Independente: detecta atraso mesmo quando o pipeline principal não roda.

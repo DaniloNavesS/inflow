@@ -195,6 +195,11 @@ services:
       LATE_DATA_ALLOWED_MONTHS: ${LATE_DATA_ALLOWED_MONTHS:-2}
       LAKE_DIR: /lake
       LAKE_FRESHNESS_SLA_HOURS: ${LAKE_FRESHNESS_SLA_HOURS:-26}
+      # ETL reverso: envia a fila de P1 para a API do serviço fila. Sem URL ou token, a tarefa é pulada.
+      FILA_URL: ${FILA_URL-http://fila:8000}
+      FILA_TOKEN_ENVIO: ${FILA_TOKEN_ENVIO:-}
+      FILA_ANO: ${FILA_ANO:-}
+      FILA_LIMIAR: ${FILA_LIMIAR:-50}
     volumes:
       - ./lake:/lake
       - cnpj_cache:/cache/cnpj
