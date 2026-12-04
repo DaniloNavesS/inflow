@@ -2,12 +2,17 @@
 import unittest
 import json
 import os
+import sys
 from types import SimpleNamespace
+from unittest import mock
 
 from airflow.dag_processing.dagbag import DagBag
 from airflow.sdk.definitions.param import NOTSET
 
+sys.path.insert(0, "/opt/airflow/dags")  # importa enviar_fila direto do arquivo do DAG
+
 FRESHNESS_TASKS = {"verificar_freshness", "verificar_freshness_modelos"}
+ETL_REVERSO_TASK = "enviar_fila_verificacao"
 
 
 class DagTests(unittest.TestCase):
@@ -17,15 +22,17 @@ class DagTests(unittest.TestCase):
 
     def test_imports(self):
         self.assertEqual(self.bag.import_errors, {})
-        self.assertEqual(set(self.bag.dags), {"inflow_pipeline", "inflow_freshness", "inflow_backfill"})
+        self.assertEqual(set(self.bag.dags),
+                         {"inflow_pipeline", "inflow_freshness", "inflow_backfill", "inflow_etl_reverso"})
 
     def test_dependencies_and_failure_blocking(self):
         dag = self.bag.dags["inflow_pipeline"]
         self.assertEqual(dag.get_task("ingerir_origem").downstream_task_ids, {"materializar_lake"})
         self.assertEqual(dag.get_task("materializar_lake").downstream_task_ids, {"transformar_modelos"})
-        self.assertEqual(dag.get_task("transformar_modelos").downstream_task_ids, FRESHNESS_TASKS)
+        self.assertEqual(dag.get_task("transformar_modelos").downstream_task_ids,
+                         FRESHNESS_TASKS | {ETL_REVERSO_TASK})
         self.assertEqual(dag.get_task("materializar_lake").trigger_rule, "none_failed_min_one_success")
-        for name in ("transformar_modelos", *FRESHNESS_TASKS):
+        for name in ("transformar_modelos", *FRESHNESS_TASKS, ETL_REVERSO_TASK):
             self.assertEqual(dag.get_task(name).trigger_rule, "all_success")
 
     def test_schedule_and_no_automatic_backfill(self):
@@ -126,6 +133,62 @@ class DagTests(unittest.TestCase):
             for callback in callbacks:
                 callback({})
         self.assertEqual(json.loads(captured.records[0].getMessage())["error_type"], "UnknownError")
+
+    def test_reverse_etl_runs_only_after_models_are_published(self):
+        dag = self.bag.dags["inflow_pipeline"]
+        self.assertEqual(dag.get_task(ETL_REVERSO_TASK).upstream_task_ids, {"transformar_modelos"})
+        self.assertEqual(dag.get_task(ETL_REVERSO_TASK).downstream_task_ids, set())
+
+    def test_reverse_etl_retries_longer_with_backoff(self):
+        for dag_id in ("inflow_pipeline", "inflow_etl_reverso"):
+            task = self.bag.dags[dag_id].get_task(ETL_REVERSO_TASK)
+            self.assertEqual(task.retries, 5)
+            self.assertEqual(task.retry_delay.total_seconds(), 30)
+            self.assertTrue(task.retry_exponential_backoff)
+            self.assertEqual(task.max_retry_delay.total_seconds(), 300)
+            self.assertEqual(task.execution_timeout.total_seconds(), 300)
+
+    def test_reverse_etl_dag_is_manual_with_optional_parameters(self):
+        dag = self.bag.dags["inflow_etl_reverso"]
+        self.assertIsNone(dag.schedule)
+        self.assertFalse(dag.catchup)
+        self.assertEqual(dag.max_active_runs, 1)
+        self.assertEqual(set(dag.task_ids), {ETL_REVERSO_TASK})
+        for name in ("ano", "limiar"):
+            self.assertIsNone(dag.params.get_param(name).value)
+
+    def test_reverse_etl_skips_when_destination_is_not_configured(self):
+        from airflow.sdk.exceptions import AirflowSkipException
+        import inflow
+        with mock.patch.dict(os.environ, {"FILA_URL": "", "FILA_TOKEN_ENVIO": ""}):
+            with self.assertRaises(AirflowSkipException):
+                inflow.enviar_fila("run-sem-destino")
+
+    def test_reverse_etl_rejected_batch_fails_without_spending_retries(self):
+        from airflow.sdk.exceptions import AirflowFailException
+        import inflow
+        etl = inflow._carregar_etl_reverso()
+        with mock.patch.object(inflow, "_carregar_etl_reverso", return_value=etl),                 mock.patch.object(etl, "executar", side_effect=etl.ErroDefinitivo("HTTP 422")):
+            with self.assertRaises(AirflowFailException):
+                inflow.enviar_fila("run-422")
+
+    def test_reverse_etl_destination_down_raises_a_retryable_error(self):
+        from airflow.sdk.exceptions import AirflowFailException
+        import inflow
+        etl = inflow._carregar_etl_reverso()
+        with mock.patch.object(inflow, "_carregar_etl_reverso", return_value=etl),                 mock.patch.object(etl, "executar", side_effect=etl.ErroTransitorio("HTTP 503")):
+            with self.assertRaises(etl.ErroTransitorio) as captured:
+                inflow.enviar_fila("run-503")
+        self.assertNotIsInstance(captured.exception, AirflowFailException)
+
+    def test_reverse_etl_dag_params_override_environment(self):
+        import inflow
+        etl = inflow._carregar_etl_reverso()
+        recebido = {}
+        with mock.patch.object(inflow, "_carregar_etl_reverso", return_value=etl),                 mock.patch.object(etl, "executar",
+                                  side_effect=lambda run_id, env: recebido.update(env) or {"recebidos": 0}):
+            inflow.enviar_fila("run", {"ano": 2023, "limiar": 75})
+        self.assertEqual((recebido["FILA_ANO"], recebido["FILA_LIMIAR"]), ("2023", "75"))
 
 
 if __name__ == "__main__":
