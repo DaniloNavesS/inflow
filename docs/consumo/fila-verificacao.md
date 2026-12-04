@@ -6,7 +6,7 @@ title: Fila de verificação (destino do ETL reverso)
 
 A fila reúne as competências de gasto da CEAPS que ficaram acima da média dos pares (limiar padrão de 50%, em relação ao partido **e** à UF). É um **indicador para um analista conferir, não uma acusação**: a diferença em relação aos pares não indica irregularidade.
 
-Este serviço é o **destino** do ETL reverso. O envio (DAG com retry) é da Manuella; a origem da fila é `fila_verificacao` em `painel/consultas.py`.
+Este serviço é o **destino** do ETL reverso. O **envio** é a tarefa `enviar_fila_verificacao` do Airflow (seção [Envio](#envio-etl-reverso-no-airflow)); a regra da fila é a mesma de `fila_verificacao` em `painel/consultas.py`.
 
 ```text
 analytics_marts ──(DAG do ETL reverso)──► PUT /v1/lotes/{lote_id} ──► schema fila_verificacao
@@ -43,6 +43,53 @@ Campos de um item: `senador_id`, `ano`, `mes`, `nome_senador`, `partido_competen
 - **Ação idempotente.** Com o cabeçalho `Idempotency-Key`, repetir a mesma chamada devolve a ação já registrada (200) em vez de criar outra.
 - **Histórico que só cresce.** As ações são acrescentadas, nunca alteradas; o `status` do item é o resultado da última.
 - **Privilégio mínimo (nível da aplicação).** Dois tokens: quem envia não lê a fila e quem analisa não envia. Sem token configurado, a API nega tudo.
+
+## Envio: ETL reverso no Airflow
+
+O código está em `orchestration/bin/etl_reverso.py`, e a tarefa `enviar_fila_verificacao` roda em dois lugares:
+
+- no `inflow_pipeline`, logo depois de `transformar_modelos`. Se os modelos falham, nada é enviado;
+- no DAG manual `inflow_etl_reverso`, para reenviar sem recarregar nada. Os parâmetros opcionais são `ano` e `limiar`.
+
+```text
+transformar_modelos ──► enviar_fila_verificacao ──► PUT /v1/lotes/{run_id}
+```
+
+| Etapa | Como funciona |
+| --- | --- |
+| Leitura | Aplica a mesma regra de P1 do painel sobre `analytics_marts`, numa sessão somente leitura com tempo limite. Os valores saem arredondados a 2 casas, que é o máximo que a API aceita. |
+| Formato | Manda só os campos do contrato, porque um campo a mais faz a API rejeitar o lote com `422`. Os números vão como texto com 2 casas. |
+| Identificador do lote | Vem do `run_id` do Airflow. Um retry reenvia **o mesmo lote**. Uma fila com mais de 5.000 itens é dividida em `.p1de2`, `.p2de2` etc. |
+| Destino fora do ar | Erro de conexão, timeout, `429` e `5xx` contam como transitórios. A tarefa repete até 5 vezes, esperando 30 s, 1, 2, 4 e 5 min. O reenvio é seguro porque o destino faz upsert. |
+| Erro definitivo | Para `401`, `403`, `404` e `422`, a tarefa falha **sem** retry (`AirflowFailException`), porque repetir daria o mesmo erro. A mensagem traz só o código HTTP, nunca o corpo nem o token. |
+| Confirmação | A tarefa falha se o destino confirmar menos itens do que foram enviados. O resumo (`inseridos`, `atualizados`, `inalterados`) fica no log e no XCom. |
+| Desligado | Sem `FILA_URL` ou sem `FILA_TOKEN_ENVIO`, a tarefa fica `skipped` em vez de falhar. |
+
+Variáveis no `.env`: `FILA_URL` (padrão `http://fila:8000`), `FILA_TOKEN_ENVIO`, `FILA_ANO` (vazio usa `INGESTION_YEAR`) e `FILA_LIMIAR` (padrão 50).
+
+Para enviar à mão, com a fila e o Airflow no ar (`make fila`, `make airflow-up`), dispare `inflow_etl_reverso` pela interface ou rode:
+
+```bash
+docker compose exec airflow airflow dags test inflow_etl_reverso
+```
+
+Os testes de contrato não precisam de banco nem de API: `make airflow-test` roda os do DAG e os de `test_etl_reverso.py`.
+
+### Validação realizada em 04/12/2026
+
+Ambiente local, subido do zero. Ingestão de 2024 com o CNPJ desligado (21.455 despesas, R$ 32.290.271,35). O `dbt build` passou nos 223 nós, e a fila de 2024 com limiar de 50% tem **65 itens**. Cada execução foi disparada pelo scheduler no DAG `inflow_etl_reverso`, e o estado do destino foi conferido no banco depois de cada uma.
+
+| Cenário | Run do Airflow | Resultado |
+| --- | --- | --- |
+| Primeiro envio | `e4_etl_01_primeiro_envio` | 65 recebidos, 65 inseridos |
+| Reenvio sem mudança | `e4_etl_02_reenvio` | 65 `inalterados`, nenhuma linha nova, mesmo conteúdo |
+| Ação do analista preservada | `e4_etl_03_status_preservado` | Item 50 marcado `EM_ESCLARECIMENTO` pela API; depois do reenvio, 65 `inalterados`, status e histórico intactos |
+| Valor muda, status fica | `e4_etl_04_valor_muda_limiar60` e `e4_etl_05_volta_limiar50` | Limiar 60: 52 atualizados, e o item 50 continua `EM_ESCLARECIMENTO`. Volta a 50: 52 atualizados e 13 inalterados, com o conteúdo idêntico ao de antes |
+| Destino fora do ar | `e4_etl_06_destino_fora_do_ar` | 5 itens apagados e a API desligada. Tentativa 1 falhou com `ErroTransitorio` (`URLError`) e registrou `task_retry`. A API voltou, e a tentativa 2 deu `success` 23 s depois: 5 inseridos e 60 inalterados. De volta aos 65 itens, sem correção manual |
+| Token inválido | `airflow tasks test` com token errado | `AirflowFailException: HTTP 401`, registrada como `task_failed` e não como `task_retry`. A mensagem não traz o token |
+| Mesma resposta | — | 65 linhas no mart e 65 no destino; 0 diferenças nos dois sentidos, em todos os campos do contrato |
+
+O conteúdo do destino foi comparado por um hash da chave, do `hash_payload` e do status de cada item. Esse hash ficou igual antes e depois dos cenários de reenvio, de valor alterado e de destino fora do ar.
 
 ## Limites conhecidos
 
