@@ -164,8 +164,7 @@ def test_agente_responde_pela_interface(sql):
     from streamlit.testing.v1 import AppTest
 
     at = AppTest.from_file(str(Path(consultas.__file__).with_name("app.py"))).run(timeout=120)
-    at.text_input[0].input("Quais competências ficaram 50% acima da média dos pares em 2024?")
-    at.button[0].click().run(timeout=120)
+    at.chat_input[0].set_value("Quais competências ficaram 50% acima da média dos pares em 2024?").run(timeout=120)
     assert not at.exception and not at.error
     assert any("competências" in m.value for m in at.markdown)
 
