@@ -47,10 +47,17 @@ EXCLUSIVE_POOL = "inflow_exclusivo"
 MAX_BACKFILL_YEARS = 10
 
 
+def como(papel, comando):
+    """Troca a conexão para o papel da tarefa (E4, privilégio mínimo). As variáveis são lidas pelo
+    shell na execução; sem elas, vale a conexão padrão do contêiner."""
+    return (f'export DB_USER="${{{papel}_DB_USER:-$DB_USER}}" '
+            f'DB_PASSWORD="${{{papel}_DB_PASSWORD:-$DB_PASSWORD}}"; exec {comando}')
+
+
 def ingestion_task(env=None):
     return BashOperator(
         task_id="ingerir_origem",
-        bash_command="exec /opt/inflow/ingestion-venv/bin/python main.py",
+        bash_command=como("INGESTAO", "/opt/inflow/ingestion-venv/bin/python main.py"),
         cwd="/opt/inflow/ingestion",
         env=env,
         append_env=True,
@@ -62,7 +69,7 @@ def ingestion_task(env=None):
 def lake_task(trigger_rule="none_failed_min_one_success"):
     return BashOperator(
         task_id="materializar_lake",
-        bash_command="exec /opt/inflow/analytics-venv/bin/python main.py lake",
+        bash_command=como("LAKE", "/opt/inflow/analytics-venv/bin/python main.py lake"),
         cwd="/opt/inflow/analytics",
         trigger_rule=trigger_rule,
         pool=EXCLUSIVE_POOL,
@@ -75,7 +82,8 @@ def lake_task(trigger_rule="none_failed_min_one_success"):
 def models_task():
     return BashOperator(
         task_id="transformar_modelos",
-        bash_command="exec /opt/inflow/analytics-venv/bin/python /opt/inflow/orchestration/modelos.py build",
+        bash_command=como("TRANSFORMACAO",
+                          "/opt/inflow/analytics-venv/bin/python /opt/inflow/orchestration/modelos.py build"),
         cwd="/opt/inflow/dbt",
         pool=EXCLUSIVE_POOL,
         do_xcom_push=False,
@@ -86,12 +94,12 @@ MODELS_PIPELINE = "dbt_models"
 
 
 def freshness_task(task_id="verificar_freshness", pipeline=None):
-    command = "exec /opt/inflow/analytics-venv/bin/python freshness.py"
+    command = "/opt/inflow/analytics-venv/bin/python freshness.py"
     if pipeline:
         command += f" --pipeline {pipeline}"
     return BashOperator(
         task_id=task_id,
-        bash_command=command,
+        bash_command=como("LAKE", command),
         cwd="/opt/inflow/analytics",
         execution_timeout=timedelta(minutes=2),
         do_xcom_push=False,

@@ -18,6 +18,9 @@ services:
       ENABLE_CNPJ_OWNERS: "0"
       INFLOW_PIPELINE_SCHEDULE: "* * * * *"
       AIRFLOW__DAG_PROCESSOR__MIN_FILE_PROCESS_INTERVAL: "5"
+      # validate_runtime.py lê o OLTP por esta conexão; as tarefas continuam cada uma no seu papel.
+      DB_USER: ${POSTGRES_USER:-inflow_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-inflow_pass}
     volumes: !override
       - validation_lake:/lake
       - cnpj_cache:/cache/cnpj

@@ -45,6 +45,32 @@ services:
     restart: unless-stopped
     networks:
       - inflow_network
+  # Cria os papéis por serviço, a minimização de CPF e a retenção (E4). Roda como dono do banco,
+  # é idempotente e termina; os serviços só sobem depois dele.
+  seguranca:
+    image: postgres:15-alpine
+    entrypoint: ["sh", "/sql/seguranca/aplicar.sh"]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-inflow_db}
+      PGUSER: ${POSTGRES_USER:-inflow_user}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-inflow_pass}
+      INGESTAO_DB_PASSWORD: ${INGESTAO_DB_PASSWORD:-local_ingestao}
+      LAKE_DB_PASSWORD: ${LAKE_DB_PASSWORD:-local_lake}
+      TRANSFORMACAO_DB_PASSWORD: ${TRANSFORMACAO_DB_PASSWORD:-local_transformacao}
+      PAINEL_DB_PASSWORD: ${PAINEL_DB_PASSWORD:-local_painel}
+      ETL_REVERSO_DB_PASSWORD: ${ETL_REVERSO_DB_PASSWORD:-local_etl_reverso}
+      FILA_DB_PASSWORD: ${FILA_DB_PASSWORD:-local_fila}
+      CDC_DB_PASSWORD: ${CDC_DB_PASSWORD:-local_cdc}
+      RETENCAO_DB_PASSWORD: ${RETENCAO_DB_PASSWORD:-local_retencao}
+    volumes:
+      - ./scripts/sql:/sql:roZ
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - inflow_network
+
   ingestion:
     container_name: inflow_ingestion
     build:
@@ -57,8 +83,8 @@ services:
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: ${POSTGRES_DB:-inflow_db}
-      DB_USER: ${POSTGRES_USER:-inflow_user}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-inflow_pass}
+      DB_USER: inflow_ingestao
+      DB_PASSWORD: ${INGESTAO_DB_PASSWORD:-local_ingestao}
       INGESTION_YEAR: ${INGESTION_YEAR:-2024}
       LIMIT_SENADORES: ${LIMIT_SENADORES:-0}
       LEGISLATURE: ${LEGISLATURE:-57}
@@ -71,6 +97,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      seguranca:
+        condition: service_completed_successfully
     networks:
       - inflow_network
 
@@ -86,13 +114,15 @@ services:
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: ${POSTGRES_DB:-inflow_db}
-      DB_USER: ${POSTGRES_USER:-inflow_user}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-inflow_pass}
+      DB_USER: inflow_lake
+      DB_PASSWORD: ${LAKE_DB_PASSWORD:-local_lake}
       LAKE_DIR: /lake
       LAKE_FRESHNESS_SLA_HOURS: ${LAKE_FRESHNESS_SLA_HOURS:-26}
     depends_on:
       postgres:
         condition: service_healthy
+      seguranca:
+        condition: service_completed_successfully
     networks:
       - inflow_network
 
@@ -117,11 +147,13 @@ services:
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: ${POSTGRES_DB:-inflow_db}
-      DB_USER: ${POSTGRES_USER:-inflow_user}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-inflow_pass}
+      DB_USER: inflow_transformacao
+      DB_PASSWORD: ${TRANSFORMACAO_DB_PASSWORD:-local_transformacao}
     depends_on:
       postgres:
         condition: service_healthy
+      seguranca:
+        condition: service_completed_successfully
     networks:
       - inflow_network
 
@@ -182,8 +214,14 @@ services:
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: ${POSTGRES_DB:-inflow_db}
-      DB_USER: ${POSTGRES_USER:-inflow_user}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-inflow_pass}
+      DB_USER: inflow_etl_reverso
+      DB_PASSWORD: ${ETL_REVERSO_DB_PASSWORD:-local_etl_reverso}
+      INGESTAO_DB_USER: inflow_ingestao
+      INGESTAO_DB_PASSWORD: ${INGESTAO_DB_PASSWORD:-local_ingestao}
+      LAKE_DB_USER: inflow_lake
+      LAKE_DB_PASSWORD: ${LAKE_DB_PASSWORD:-local_lake}
+      TRANSFORMACAO_DB_USER: inflow_transformacao
+      TRANSFORMACAO_DB_PASSWORD: ${TRANSFORMACAO_DB_PASSWORD:-local_transformacao}
       INGESTION_YEAR: ${INGESTION_YEAR:-2024}
       LIMIT_SENADORES: ${LIMIT_SENADORES:-0}
       LEGISLATURE: ${LEGISLATURE:-57}
@@ -204,6 +242,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      seguranca:
+        condition: service_completed_successfully
       airflow-db:
         condition: service_healthy
       airflow-init:
@@ -248,8 +288,8 @@ services:
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: ${POSTGRES_DB:-inflow_db}
-      DB_USER: ${POSTGRES_USER:-inflow_user}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-inflow_pass}
+      DB_USER: inflow_painel
+      DB_PASSWORD: ${PAINEL_DB_PASSWORD:-local_painel}
       # Agente: sem chave, roda só com regras determinísticas (nenhum serviço pago é obrigatório).
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       AGENTE_LLM: ${AGENTE_LLM:-ligado}
@@ -257,6 +297,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      seguranca:
+        condition: service_completed_successfully
     networks:
       - inflow_network
 
@@ -271,14 +313,16 @@ services:
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: ${POSTGRES_DB:-inflow_db}
-      DB_USER: ${POSTGRES_USER:-inflow_user}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-inflow_pass}
+      DB_USER: inflow_fila
+      DB_PASSWORD: ${FILA_DB_PASSWORD:-local_fila}
       # Dois perfis: o ETL reverso só envia lotes; o analista só lê a fila e registra ações.
       FILA_TOKEN_ENVIO: ${FILA_TOKEN_ENVIO:-}
       FILA_TOKEN_ANALISTA: ${FILA_TOKEN_ANALISTA:-}
     depends_on:
       postgres:
         condition: service_healthy
+      seguranca:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/saude', timeout=3)"]
       interval: 10s
@@ -330,6 +374,8 @@ services:
         condition: service_started
       postgres:
         condition: service_healthy
+      seguranca:
+        condition: service_completed_successfully
     environment:
       BOOTSTRAP_SERVERS: kafka:9092
       GROUP_ID: inflow_cdc
@@ -339,8 +385,8 @@ services:
       CONNECT_CONFIG_PROVIDERS: env
       CONNECT_CONFIG_PROVIDERS_ENV_CLASS: org.apache.kafka.common.config.provider.EnvVarConfigProvider
       POSTGRES_DB: ${POSTGRES_DB:-inflow_db}
-      POSTGRES_USER: ${POSTGRES_USER:-inflow_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-inflow_pass}
+      CDC_DB_USER: inflow_cdc
+      CDC_DB_PASSWORD: ${CDC_DB_PASSWORD:-local_cdc}
     ports:
       - "${KAFKA_CONNECT_PORT:-8083}:8083"
     healthcheck:
