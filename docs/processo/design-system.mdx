@@ -1,0 +1,120 @@
+---
+title: Design system
+sidebar_position: 3
+---
+
+# Design system
+
+O Mandato Aberto tem uma só identidade visual no site de documentação e no painel. Esta página
+registra os tokens e os componentes, para que uma tela nova pareça parte do mesmo produto.
+
+**Onde está no código**
+
+| Superfície | Arquivo | O que define |
+|---|---|---|
+| Painel (Streamlit) | `painel/.streamlit/config.toml` | Tema claro e escuro, fontes, raios, paleta dos gráficos |
+| Painel (Streamlit) | `painel/ui.py` | Tokens `--ma-*`, CSS global e componentes (`topo`, `kpis`, `secao`, `vazio`, chat) |
+| Painel (Streamlit) | `painel/assets/` | Símbolo, mascote do assistente e avatar do usuário (SVG) |
+| Site (Docusaurus) | `documentation/src/css/custom.css` | Os mesmos tokens `--ma-*` e o tema do Infima |
+| Site (Docusaurus) | `documentation/src/pages/index.*` | Homepage |
+
+## Princípios
+
+- **O dado é o protagonista.** Cor forte só onde há decisão: a marca, o indicador em destaque, a ação
+  principal. O resto é neutro.
+- **Indicador, não acusação.** Nenhuma cor de alarme para "acima da média dos pares". Vermelho é só
+  para erro do sistema.
+- **Contexto ao lado do número.** Toda seção do painel traz o que o número significa e o que ele não
+  significa, logo abaixo do título.
+- **Menos superfícies.** Gráficos ficam em painéis com borda; tabelas, listas e textos ficam direto
+  na página. Não se cria card para enfeitar.
+
+## Cores
+
+O azul profundo é a cor da marca, inspirado no azul da bandeira, sem elementos patrióticos. Verde e
+amarelo aparecem em detalhes: verde para "verificado" e status saudável, amarelo como ponto de
+atenção na sobrelinha e na antena do mascote.
+
+| Token | Claro | Escuro | Uso |
+|---|---|---|---|
+| `--ma-marca` | `#1846C7` | `#6E98FF` | Ação principal, aba ativa, links, série principal |
+| `--ma-marca-forte` | `#0B2A6F` | `#C7D6FF` | Contraste máximo da marca |
+| `--ma-marca-suave` | `#EAF0FE` | `#13254D` | Fundo de item ativo e de destaque |
+| Azul-marinho | `#061533` / `#071A44` | `#050B17` | Hero do site, barra lateral do painel, rodapé |
+| `--ma-fundo` | `#F5F7FB` | `#070D1A` | Fundo da página |
+| `--ma-superficie` | `#FFFFFF` | `#0D1628` | Painéis, balões do chat, menus |
+| `--ma-borda` | `#DFE6F0` | `#1E2B45` | Divisórias e bordas |
+| `--ma-texto` | `#0B1426` | `#E6ECF8` | Texto principal |
+| `--ma-texto-2` | `#46536B` | `#AEB9CF` | Texto de apoio e legendas |
+| `--ma-texto-3` | `#6B7891` | `#8391AB` | Metadados |
+| `--ma-verde` | `#0E9F6E` | `#34C38F` | Checagens aprovadas, dado atualizado |
+| `--ma-amarelo` | `#E0A800` | `#F5C542` | Ponto de atenção |
+| `--ma-vermelho` | `#D14343` | `#F06C6C` | Erro do sistema |
+
+A paleta categórica dos gráficos (`chartCategoricalColors`) começa por azul, verde e amarelo e segue
+com tons que se distinguem entre si nos dois temas.
+
+## Tipografia
+
+- **Geist** para todo o texto da interface, com pesos de 400 a 650.
+- **Geist Mono** para sobrelinhas, numeração de etapas e código.
+- Títulos com espaçamento entre letras negativo (`-0.025em` a `-0.045em`); números com
+  `tabular-nums`.
+- Números no padrão brasileiro: `R$ 32.290.271,35`, `21.430`, `31,3%`. Valores grandes são
+  abreviados nos indicadores (`R$ 32,3 mi`), com o valor completo logo abaixo.
+
+## Espaço, raio e sombra
+
+| Token | Valor |
+|---|---|
+| Escala de espaço | 4, 8, 12, 16, 24, 32, 48, 64, 112 px |
+| Raio de controles | 10 px |
+| Raio de painéis | 16 px |
+| Raio de blocos de destaque | 20 a 28 px |
+| Sombra de superfície | `0 1px 2px` + `0 8px 24px -12px` em azul translúcido |
+
+## Componentes do painel
+
+| Componente | Função em `ui.py` | Quando usar |
+|---|---|---|
+| Cabeçalho | `topo` | Título da página, proposta e status da coleta e dos modelos |
+| Índice | `indice` | Atalhos para as seções de uma aba longa |
+| Indicadores | `kpis` | Até quatro números do recorte atual, todos calculados pelas consultas existentes |
+| Seção | `secao` | Sobrelinha com a pergunta de gestão e o título |
+| Painel | `st.container(border=True, key="ma-painel-…")` | Agrupa um gráfico |
+| Tabela | `tabela` | Rótulos legíveis e números no padrão brasileiro, sem mudar os dados |
+| Estado vazio | `vazio` | Filtro sem resultado, com o mascote pensando |
+| Erro | `erro` | Banco fora do ar ou modelos não publicados |
+
+As abas são a navegação principal, num controle segmentado. A barra lateral guarda a marca, os
+filtros (com a contagem de filtros ativos e o botão de limpar) e a fonte dos dados.
+
+## Assistente
+
+O assistente tem um mascote próprio: um pequeno robô azul, com o visor escuro, olhos claros e uma
+antena que indica o estado. Ele é reconhecível pela silhueta mesmo a 20 px.
+
+| Variação | Arquivo | Uso |
+|---|---|---|
+| ![Neutro](/img/marca/mascote.svg) | `mascote.svg` | Avatar, cabeçalho e boas-vindas |
+| ![Pensando](/img/marca/mascote-pensando.svg) | `mascote-pensando.svg` | Indicador "digitando" e estado vazio |
+| ![Respondeu](/img/marca/mascote-respondeu.svg) | `mascote-respondeu.svg` | Resposta conferida (antena verde) |
+| ![Indisponível](/img/marca/mascote-indisponivel.svg) | `mascote-indisponivel.svg` | Agente fechado (sem créditos na API) e erro |
+
+A conversa usa balões distintos: o do usuário à direita, em azul; o do assistente à esquerda, em
+superfície clara, com a linha de metadados (modo, checagens e aviso). Abaixo de cada resposta ficam
+"Dados usados na resposta" e "Como cheguei aqui". Sem conversa, a tela mostra as boas-vindas e as
+sugestões de perguntas. A lógica do agente, os limites por sessão e por hora e o disjuntor não mudam.
+
+## Movimento
+
+Animações curtas (de 150 a 350 ms) e com propósito: entrada de abas e mensagens, elevação de botões
+no hover, o mascote "pensando" enquanto a resposta é conferida. Com `prefers-reduced-motion`, todas
+são desligadas.
+
+## Responsividade
+
+- **Painel:** os indicadores passam de 4 para 2 colunas abaixo de 900 px; abaixo de 640 px as
+  margens diminuem, o balão do usuário ocupa até 88% da largura e a barra lateral vira gaveta.
+- **Site:** o hero passa para uma coluna abaixo de 1080 px; abaixo de 760 px etapas, recursos e
+  princípios ficam empilhados, e abaixo de 420 px os botões ocupam a largura toda.
