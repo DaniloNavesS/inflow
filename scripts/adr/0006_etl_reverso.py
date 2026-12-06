@@ -3,10 +3,11 @@
 Compara, para as competências de 2024 acima da média do partido:
   R0 CSV agendado (opção nula)   R1 empurrar   R2 puxar
 
-Cada caminho é medido com três formas de gravar no destino, porque a direção do envio não
+Cada caminho é medido com quatro formas de gravar no destino, porque a direção do envio não
 define o que acontece no reenvio:
   acrescentar  INSERT linha a linha, sem chave e com autocommit
   substituir   apaga tudo e insere de novo, em uma transação
+  atualizar    upsert por mensal_id, em uma transação; o que saiu da lista fica (como a API da fila)
   conciliar    upsert por mensal_id e marcação do que saiu da lista, em uma transação
 
 Uso, na raiz do repositório, com o postgres no ar e os marts publicados:
@@ -52,7 +53,7 @@ PAPEL, TMP = "adr0006_leitor", "adr0006_tmp"
 MART = "analytics_marts.gestao_comparacao_despesas_mensais"
 COPIA = f"{TMP}.comparacao"
 COLUNAS = "mensal_id, senador_id, ano, mes, valor_total, media_pares_partido, diferenca_media_partido"
-MODOS = ("acrescentar", "substituir", "conciliar")
+MODOS = ("acrescentar", "substituir", "atualizar", "conciliar")
 CAMINHOS = ("R0 CSV", "R1 empurrar", "R2 puxar")
 METADE, MARCADAS = 230, 10
 
@@ -135,6 +136,8 @@ class Destino:
         executar(con, f"GRANT SELECT, INSERT ({escrita}) ON verificacao TO receptor")
         if modo == "substituir":
             executar(con, "GRANT DELETE ON verificacao TO receptor")
+        if modo == "atualizar":
+            executar(con, f"GRANT UPDATE ({escrita}) ON verificacao TO receptor")
         if modo == "conciliar":
             executar(con, f"GRANT UPDATE ({escrita}, retirada) ON verificacao TO receptor",
                      "GRANT SELECT, UPDATE ON controle TO receptor")
@@ -174,6 +177,14 @@ def gravar(credencial, modo, linhas, versao):
                 cursor.execute("DELETE FROM verificacao")
                 execute_values(cursor, f"INSERT INTO verificacao ({COLUNAS}, publicacao) VALUES %s",
                                ((*linha, versao) for linha in linhas))
+            elif modo == "atualizar":
+                execute_values(cursor, f"""INSERT INTO verificacao ({COLUNAS}, publicacao) VALUES %s
+                    ON CONFLICT (mensal_id) DO UPDATE SET
+                        senador_id = EXCLUDED.senador_id, ano = EXCLUDED.ano, mes = EXCLUDED.mes,
+                        valor_total = EXCLUDED.valor_total,
+                        media_pares_partido = EXCLUDED.media_pares_partido,
+                        diferenca_media_partido = EXCLUDED.diferenca_media_partido,
+                        publicacao = EXCLUDED.publicacao""", ((*linha, versao) for linha in linhas))
             else:
                 # Serializa cargas simultâneas e recusa publicação mais antiga que a aplicada.
                 cursor.execute("SELECT ultima FROM controle FOR UPDATE")
@@ -415,7 +426,7 @@ def medir_arquivos(origem, destino):
         arquivo.write_bytes(b"\n".join(arquivo.read_bytes().split(b"\n")[:METADE + 1]) + b"\n")
         tentativa = tentar(lambda: envio.importar(verificar))
         r[f"arquivo pela metade, {rotulo}"] = dict(tentativa=tentativa, **envio.conferir())
-    for modo in ("substituir", "conciliar"):
+    for modo in ("substituir", "atualizar", "conciliar"):
         envio = Envio(origem, destino, "R0 CSV", modo)
         envio.recomecar()
         antigo = (envio.pasta / "manifesto.json").read_bytes()
@@ -431,7 +442,7 @@ def medir_arquivos(origem, destino):
 def medir_lista_vazia(origem, destino):
     """Publicação sem nenhuma competência comparável, como nos anos sem contexto de partido."""
     r = {}
-    for modo in ("substituir", "conciliar"):
+    for modo in ("substituir", "atualizar", "conciliar"):
         envio = Envio(origem, destino, "R1 empurrar", modo)
         envio.recomecar()
         executar(origem.dono, f"CREATE TABLE {TMP}.lista AS SELECT mensal_id FROM {COPIA} WHERE acima_media_partido",
@@ -493,22 +504,31 @@ QUEDAS = {  # início e fim de cada queda, em minutos desde a meia-noite do prim
     "queda de 2 min 30 s (05:59:00-06:01:30)": [(DIA + 359, DIA + 361.5)],
     "queda de 5 min (05:59-06:04)": [(DIA + 359, DIA + 364)],
     "duas quedas de 5 min, em dias seguidos": [(DIA + 359, DIA + 364), (2 * DIA + 359, 2 * DIA + 364)],
+    "queda de 20 min (05:59-06:19)": [(DIA + 359, DIA + 379)],
+    "duas quedas de 20 min, em dias seguidos": [(DIA + 359, DIA + 379), (2 * DIA + 359, 2 * DIA + 379)],
     "queda de 10h20 (05:00-15:20)": [(DIA + 300, DIA + 920)],
     "queda de 27 h (05:00-08:00 do dia seguinte)": [(DIA + 300, 2 * DIA + 480)],
 }
 HORA_EM_HORA = [d * DIA + h * 60 + 15 for d in range(4) for h in range(24)]
+# Política do PR #46: 5 repetições a partir de 30 s, dobrando até 5 min. O Airflow acrescenta
+# uma variação a cada espera; aqui vale o mínimo, então a janela real é um pouco maior.
+REPETICOES_PR46 = [0, 0.5, 1.5, 3.5, 7.5, 12.5]
 POLITICAS = {
     "R0 CSV, importação diária às 07h": ("R0 CSV", [d * DIA + 420 for d in range(4)]),
     "R0 CSV, importação de hora em hora": ("R0 CSV", HORA_EM_HORA),
     "R1 empurrar, 2 repetições de 1 min": ("R1 empurrar", [d * DIA + 360 + m for d in range(4) for m in range(3)]),
-    "R1 empurrar, mais reenvio de hora em hora": (
-        "R1 empurrar", [d * DIA + 360 + m for d in range(4) for m in range(3)] + HORA_EM_HORA),
+    "R1 empurrar, 5 repetições de 30 s a 5 min (PR #46)": (
+        "R1 empurrar", [d * DIA + 360 + m for d in range(4) for m in REPETICOES_PR46]),
+    "R1 empurrar, PR #46 mais reenvio de hora em hora": (
+        "R1 empurrar", [d * DIA + 360 + m for d in range(4) for m in REPETICOES_PR46] + HORA_EM_HORA),
     "R2 puxar, de hora em hora": ("R2 puxar", HORA_EM_HORA),
 }
 
 
 def medir_linha_do_tempo(origem, destino):
-    """Quatro publicações às 06h. O relógio é simulado; cada tentativa é uma entrega de verdade."""
+    """Quatro publicações às 06h. O relógio é simulado; cada tentativa é uma entrega de verdade.
+
+    Usa conciliar em todas as políticas: aqui se mede o atraso, e não a forma de gravar."""
     r = {}
     for nome_queda, quedas in QUEDAS.items():
         ultima_volta = max(volta for _, volta in quedas)
@@ -538,7 +558,7 @@ def medir_linha_do_tempo(origem, destino):
                     elif pendentes and envio.conferir()["diferentes"] == 0:
                         atrasos.update({p: minuto - p for p in pendentes})
                         pendentes = []
-                        if minuto > ultima_volta and recuperada is None:
+                        if minuto >= ultima_volta and recuperada is None:
                             recuperada = minuto - ultima_volta
             r[nome_queda][politica] = dict(
                 maior_atraso_h=max(atrasos.values()) / 60, atraso_apos_voltar_h=recuperada / 60,
@@ -632,7 +652,7 @@ def formatar(r):
     s += ["", "== Linha do tempo: publicações às 06h, relógio simulado e entregas reais (modo conciliar)"]
     for queda, politicas in r["linha_do_tempo"].items():
         s += ["", f"-- {queda}"]
-        s += [f"{n:<42} maior atraso {x['maior_atraso_h']:>6.2f} h  após voltar {x['atraso_apos_voltar_h']:>6.2f} h  "
+        s += [f"{n:<52} maior atraso {x['maior_atraso_h']:>6.2f} h  após voltar {x['atraso_apos_voltar_h']:>6.2f} h  "
               f"falhas {x['tentativas_com_falha']:>2}  sem entrega {x['publicacoes_sem_entrega']}  "
               f"diferentes {x['diferentes']}" for n, x in politicas.items()]
     return "\n".join(s) + "\n"
