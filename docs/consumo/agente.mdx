@@ -4,7 +4,7 @@ title: Agente de perguntas
 
 # Agente de perguntas
 
-A aba **Pergunte ao agente** do painel responde, em linguagem natural, às
+O **assistente** do painel (o balão com o mascote, em todas as páginas, e a página Assistente) responde, em linguagem natural, às
 [perguntas de gestão](../negocio/perguntas.mdx): a fila de verificação (P1), as categorias (P2) e os
 fornecedores (P3) dessa fila, a comparação mensal de um senador com os pares e as métricas de contexto.
 O código fica em `painel/agente/`.
@@ -16,7 +16,7 @@ e o que consegue responder.
 ## Como executar
 
 ```bash
-make painel        # http://localhost:8501, aba "Pergunte ao agente"
+make painel        # http://localhost:8501: balão do assistente ou página /assistente
 make agente-test   # 147 testes de guardas, planejamento, resolução, autoavaliação, clientes de LLM e disjuntor (sem banco e sem LLM)
 make test-painel   # inclui a integração do agente com os marts publicados
 ```
@@ -47,7 +47,7 @@ modelo local porque o hardware do squad não tem GPU para isso.
 ## Sem créditos na API
 
 Quando a conta do provedor fica sem créditos, o agente **fecha para todos até a meia-noite seguinte**
-(fuso `AGENTE_FUSO`, padrão `America/Sao_Paulo`). Nesse período, a aba mostra só este aviso, sem
+(fuso `AGENTE_FUSO`, padrão `America/Sao_Paulo`). Nesse período, o assistente mostra só este aviso, sem
 chamar a API e sem responder por regras:
 
 > O agente está temporariamente indisponível. Encontramos um problema e a equipe de desenvolvimento
@@ -77,7 +77,7 @@ instância do painel, cada uma descobre a falta de crédito na sua primeira cham
 
 ## Fluxo de uma pergunta
 
-Cada etapa pode encerrar a resposta. A aba mostra o caminho em **Como cheguei aqui**.
+Cada etapa pode encerrar a resposta. Na página do assistente, o caminho aparece em **Como cheguei aqui**.
 
 | # | Etapa | O que faz | Arquivo |
 |---|---|---|---|
