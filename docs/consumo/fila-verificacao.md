@@ -46,7 +46,7 @@ Campos de um item: `senador_id`, `ano`, `mes`, `nome_senador`, `partido_competen
 
 ## Limites conhecidos
 
-- O campo `observacao` é texto livre (até 1.000 caracteres) e **não deve ter dado pessoal**; a revisão de LGPD (retenção e descarte) é da tarefa do Victor.
-- O banco usa o mesmo usuário do painel; um papel só com acesso ao esquema `fila_verificacao` depende da tarefa de papéis com privilégio mínimo.
+- O campo `observacao` é texto livre (até 1.000 caracteres) e **não deve ter dado pessoal**; retenção e descarte estão em [LGPD](../seguranca/lgpd.md).
+- No banco, a API usa o papel `inflow_fila`, só com acesso ao esquema `fila_verificacao` ([controle de acesso](../seguranca/acesso.md)).
 - Itens que saem da fila (deixam de passar do limiar) **continuam** no destino; o ETL ainda não os retira.
 - `analista` é um nome informado pelo cliente, sem login individual.
