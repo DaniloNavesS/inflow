@@ -5,17 +5,10 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
-// Endereço do painel (Streamlit). No deploy, defina PAINEL_URL com a URL pública do painel.
-const painelUrl = (process.env.PAINEL_URL ?? 'http://localhost:8501').replace(/\/$/, '');
-
 const config: Config = {
   title: 'Mandato Aberto',
   tagline: 'Dados públicos. Mais clareza.',
-  favicon: 'img/marca/marca.svg',
-
-  stylesheets: [
-    'https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap',
-  ],
+  favicon: 'img/inflow.svg',
 
   future: {
     v4: true, // Improve compatibility with the upcoming Docusaurus v4
@@ -33,8 +26,6 @@ const config: Config = {
   projectName: 'inflow', // Usually your repo name.
 
   onBrokenLinks: 'throw',
-
-  customFields: {painelUrl},
 
   // Even if you don't use internationalization, you can use this field to set
   // useful metadata like html lang. For example, if your site is Chinese, you
@@ -69,20 +60,16 @@ const config: Config = {
     },
     navbar: {
       title: 'Mandato Aberto',
-      logo: {alt: 'Mandato Aberto', src: 'img/marca/marca.svg'},
       items: [
-        {href: `${painelUrl}/`, label: 'Painel', position: 'right', target: '_self'},
-        {href: `${painelUrl}/?aba=assistente`, label: 'Assistente', position: 'right', target: '_self'},
+        {type: 'docSidebar', sidebarId: 'plataforma', label: 'Plataforma', position: 'right'},
+        {type: 'docSidebar', sidebarId: 'decisoes', label: 'Decisões (ADR)', position: 'right'},
+        {type: 'docSidebar', sidebarId: 'squad', label: 'Squad', position: 'right'},
+        {href: 'https://github.com/DaniloNavesS/inflow', label: 'GitHub', position: 'right'},
       ],
     },
     footer: {
-      style: 'dark',
-      links: [
-        {label: 'Painel', href: `${painelUrl}/`, target: '_self'},
-        {label: 'Assistente', href: `${painelUrl}/?aba=assistente`, target: '_self'},
-        {label: 'Dados abertos do Senado', href: 'https://www12.senado.leg.br/dados-abertos/conjuntos'},
-      ],
-      copyright: `© ${new Date().getFullYear()} Mandato Aberto · Dados públicos da cota parlamentar do Senado Federal`,
+      style: 'light',
+      copyright: `© ${new Date().getFullYear()} Mandato Aberto · Projeto acadêmico de Banco de Dados`,
     },
     prism: {
       theme: prismThemes.github,
