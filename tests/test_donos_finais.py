@@ -104,7 +104,7 @@ def cenario():
         ("99999901", "EMPRESA A LTDA", None),
         ("99999902", "HOLDING B LTDA", None),
         ("99999903", "HOLDING C LTDA", None),
-        ("99999904", "FULANO EMPRESARIO 12345678901", EMPRESARIO_INDIVIDUAL),
+        ("99999904", "FULANO EMPRESARIO", EMPRESARIO_INDIVIDUAL),
         ("99999905", "COMPANHIA H S.A.", None),
     ]
     for cnpj, nome, natureza in empresas:
@@ -193,7 +193,7 @@ def test_chain_interruptions_are_labelled(cenario):
 def test_companies_without_partners_with_capital(cenario):
     cur, fornecedores = cenario
     assert [r[:2] for r in donos(cur, fornecedores["99999904"])] == [
-        ("EMPRESARIO_INDIVIDUAL", "FULANO EMPRESARIO 12345678901"),
+        ("EMPRESARIO_INDIVIDUAL", "FULANO EMPRESARIO"),
     ]
     assert [r[0] for r in donos(cur, fornecedores["99999905"])] == ["QSA_SEM_SOCIO_COM_CAPITAL"]
     assert [r[:2] for r in donos(cur, fornecedores["99999906"])] == [("EMPRESA_NAO_ENCONTRADA", None)]
