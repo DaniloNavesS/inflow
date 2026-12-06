@@ -18,7 +18,7 @@ analytics_marts ──(DAG do ETL reverso)──► PUT /v1/lotes/{lote_id} ─�
 
 ```bash
 make fila        # aplica o esquema e sobe a API em http://localhost:8502/docs
-make fila-test   # 21 testes contra o PostgreSQL
+make fila-test   # 31 testes contra o PostgreSQL
 ```
 
 O `/docs` (Swagger) serve de tela para o analista testar as rotas. Os tokens ficam em `FILA_TOKEN_ENVIO` e `FILA_TOKEN_ANALISTA` no `.env`.
@@ -27,9 +27,9 @@ O `/docs` (Swagger) serve de tela para o analista testar as rotas. Os tokens fic
 
 | Rota | Quem usa | O que faz |
 | --- | --- | --- |
-| `PUT /v1/lotes/{lote_id}` | ETL reverso (token de envio) | Recebe até 5.000 itens e aplica upsert por `(senador_id, ano, mes)` |
-| `GET /v1/itens?status=&ano=` | Analista | Lista a fila, do maior desvio ao menor |
-| `GET /v1/itens/{id}` | Analista | Item com o histórico de ações |
+| `PUT /v1/lotes/{lote_id}` | ETL reverso (token de envio) | Recebe até 5.000 itens e aplica upsert por `(senador_id, ano, mes)`; com `ano` e `lista_completa`, retira o que saiu da fila do ano |
+| `GET /v1/itens?status=&ano=&situacao=` | Analista | Lista a fila, do maior desvio ao menor; `situacao` = `ativos` (padrão), `retirados` ou `todos` |
+| `GET /v1/itens/{id}` | Analista | Item com o histórico de ações e de entradas e saídas da fila (`movimentos`) |
 | `POST /v1/itens/{id}/acoes` | Analista | Registra `SEM_INCONSISTENCIA`, `JUSTIFICADO`, `EM_ESCLARECIMENTO` ou `ENCAMINHADO` |
 | `GET /saude` | Qualquer | Banco no ar e esquema aplicado |
 
@@ -41,6 +41,8 @@ Campos de um item: `senador_id`, `ano`, `mes`, `nome_senador`, `partido_competen
 - **Tudo ou nada.** Um lote com a mesma competência repetida ou com um item inválido é rejeitado inteiro (422); nada é gravado pela metade.
 - **Destino fora do ar.** Se o banco cair, as rotas respondem `503` com `Retry-After`, e o ETL deve tentar de novo (o reenvio é seguro).
 - **Ação idempotente.** Com o cabeçalho `Idempotency-Key`, repetir a mesma chamada devolve a ação já registrada (200) em vez de criar outra.
+- **Retirar sem apagar (ADR 0006, condição 1).** Um lote com `"ano": 2024, "lista_completa": true` é a fila inteira daquele ano: o item ativo do ano que não veio é marcado como retirado (`retirado_em`, `lote_retirada`) e some da listagem padrão, mas **continua no destino com o status e as ações do analista**. Se a competência voltar à fila, é reativada. Cada saída e volta fica em `movimentos`. Lote sem `lista_completa` só insere e atualiza, nunca retira.
+- **Lista vazia recusada (ADR 0006, condição 2).** Uma lista completa vazia é recusada com `409` se o destino ainda tem itens ativos naquele ano: sem essa guarda, um erro na origem esvaziaria a fila. O envio a trata como erro definitivo, sem repetir.
 - **Histórico que só cresce.** As ações são acrescentadas, nunca alteradas; o `status` do item é o resultado da última.
 - **Privilégio mínimo (nível da aplicação).** Dois tokens: quem envia não lê a fila e quem analisa não envia. Sem token configurado, a API nega tudo.
 
@@ -95,5 +97,5 @@ O conteúdo do destino foi comparado por um hash da chave, do `hash_payload` e d
 
 - O campo `observacao` é texto livre (até 1.000 caracteres) e **não deve ter dado pessoal**; a revisão de LGPD (retenção e descarte) é da tarefa do Victor.
 - O banco usa o mesmo usuário do painel; um papel só com acesso ao esquema `fila_verificacao` depende da tarefa de papéis com privilégio mínimo.
-- Itens que saem da fila (deixam de passar do limiar) **continuam** no destino; o ETL ainda não os retira.
+- O envio só declara `lista_completa` quando a fila cabe num lote (até 5.000 itens). Num envio partido, nenhuma parte retira itens; a fila de 2024 tem 65.
 - `analista` é um nome informado pelo cliente, sem login individual.

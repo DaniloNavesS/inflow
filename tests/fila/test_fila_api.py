@@ -52,8 +52,9 @@ def limpar():
     yield
     conn = db.conectar()
     with conn, conn.cursor() as cur:
-        cur.execute("DELETE FROM fila_verificacao.acao WHERE item_id IN "
-                    "(SELECT item_id FROM fila_verificacao.item WHERE senador_id >= %s)", (BASE,))
+        for tabela in ("acao", "movimento"):
+            cur.execute(f"DELETE FROM fila_verificacao.{tabela} WHERE item_id IN "
+                        "(SELECT item_id FROM fila_verificacao.item WHERE senador_id >= %s)", (BASE,))
         cur.execute("DELETE FROM fila_verificacao.item WHERE senador_id >= %s", (BASE,))
     conn.close()
 
@@ -78,7 +79,8 @@ def listar(api, **params):
 def test_primeiro_envio_insere_e_reenvio_nao_altera(api):
     r = enviar(api, [item(1), item(2)])
     assert r.status_code == 200 and r.json() | {"lote_id": "lote-1"} == {
-        "lote_id": "lote-1", "recebidos": 2, "inseridos": 2, "atualizados": 0, "inalterados": 0}
+        "lote_id": "lote-1", "recebidos": 2, "inseridos": 2, "atualizados": 0, "inalterados": 0,
+        "retirados": 0, "reativados": 0}
     r = enviar(api, [item(1), item(2)], lote="lote-2")
     assert (r.json()["inseridos"], r.json()["atualizados"], r.json()["inalterados"]) == (0, 0, 2)
     assert len(listar(api)) == 2
@@ -188,3 +190,97 @@ def test_saude_ok_e_banco_fora_do_ar_responde_503(api, monkeypatch):
     monkeypatch.setenv("DB_PORT", "1")
     assert api.get("/saude").status_code == 503
     assert enviar(api, [item(1)]).status_code == 503  # o ETL reverso deve tentar de novo
+
+
+# ------------------------------------------------------------------ ADR 0006: retirar sem apagar e recusar lista vazia
+# Ano reservado aos testes: a lista completa age sobre o ano inteiro, e 2099 não tem itens reais.
+ANO = 2099
+
+
+def item_ano(n, **extra):
+    return item(n, ano=ANO, **extra)
+
+
+def completa(api, itens, lote="lote-c"):
+    return api.put(f"/v1/lotes/{lote}", json={"itens": itens, "ano": ANO, "lista_completa": True}, headers=ENVIO)
+
+
+def listar_ano(api, situacao="ativos"):
+    r = api.get("/v1/itens", params={"ano": ANO, "limite": 200, "situacao": situacao}, headers=ANALISTA)
+    assert r.status_code == 200
+    return {i["senador_id"] - BASE: i for i in r.json()["itens"] if i["senador_id"] >= BASE}
+
+
+def test_competencia_que_sai_da_fila_e_retirada_sem_apagar(api):
+    assert completa(api, [item_ano(1), item_ano(2)], "lote-a").status_code == 200
+    item_id = listar_ano(api)[1]["item_id"]
+    api.post(f"/v1/itens/{item_id}/acoes", headers=ANALISTA,
+             json={"resultado": "JUSTIFICADO", "analista": "Ana", "observacao": "nota apresentada"})
+
+    r = completa(api, [item_ano(2)], "lote-b")
+    assert r.status_code == 200 and r.json()["retirados"] == 1 and r.json()["reativados"] == 0
+    assert set(listar_ano(api)) == {2}
+    retirado = listar_ano(api, "retirados")[1]
+    assert retirado["lote_retirada"] == "lote-b" and retirado["retirado_em"] is not None
+    d = api.get(f"/v1/itens/{item_id}", headers=ANALISTA).json()
+    assert d["status"] == "JUSTIFICADO" and len(d["acoes"]) == 1  # o registro de quem verifica fica
+    assert [m["evento"] for m in d["movimentos"]] == ["RETIRADO"]
+
+
+def test_competencia_que_volta_a_fila_e_reativada(api):
+    completa(api, [item_ano(1), item_ano(2)], "lote-a")
+    completa(api, [item_ano(2)], "lote-b")
+    r = completa(api, [item_ano(1), item_ano(2)], "lote-c")
+    assert r.json()["reativados"] == 1 and r.json()["retirados"] == 0
+    assert set(listar_ano(api)) == {1, 2}
+    item_id = listar_ano(api)[1]["item_id"]
+    eventos = [m["evento"] for m in api.get(f"/v1/itens/{item_id}", headers=ANALISTA).json()["movimentos"]]
+    assert eventos == ["RETIRADO", "REATIVADO"]
+
+
+def test_reenvio_da_mesma_lista_completa_nao_retira_nem_reativa(api):
+    completa(api, [item_ano(1)], "lote-a")
+    r = completa(api, [item_ano(1)], "lote-a")
+    assert r.json() | {"lote_id": "x"} == {"lote_id": "x", "recebidos": 1, "inseridos": 0, "atualizados": 0,
+                                           "inalterados": 1, "retirados": 0, "reativados": 0}
+
+
+def test_lista_completa_vazia_e_recusada_com_itens_ativos(api):
+    completa(api, [item_ano(1), item_ano(2)], "lote-a")
+    r = completa(api, [], "lote-vazio")
+    assert r.status_code == 409 and "2 item(ns) ativo(s) em 2099" in r.json()["detail"]
+    assert set(listar_ano(api)) == {1, 2}  # nada foi retirado
+
+
+def test_lista_completa_vazia_e_aceita_sem_itens_ativos(api):
+    r = completa(api, [], "lote-vazio")
+    assert r.status_code == 200 and r.json()["recebidos"] == 0 and r.json()["retirados"] == 0
+
+
+def test_lote_sem_lista_completa_nao_retira_nada(api):
+    completa(api, [item_ano(1), item_ano(2)], "lote-a")
+    r = api.put("/v1/lotes/parcial", json={"itens": [item_ano(2)]}, headers=ENVIO)
+    assert r.status_code == 200 and r.json()["retirados"] == 0
+    assert set(listar_ano(api)) == {1, 2}
+
+
+def test_lista_completa_so_age_no_ano_informado(api):
+    enviar(api, [item(1)])  # 2024
+    completa(api, [item_ano(2)], "lote-a")
+    assert [i["senador_id"] - BASE for i in listar(api)] == [1]
+
+
+@pytest.mark.parametrize("corpo", [
+    {"itens": [], "lista_completa": True},                       # sem ano
+    {"itens": [item(1)], "ano": ANO, "lista_completa": True},     # item de outro ano
+])
+def test_lista_completa_exige_ano_coerente(api, corpo):
+    assert api.put("/v1/lotes/x", json=corpo, headers=ENVIO).status_code == 422
+
+
+def test_listagem_mostra_ativos_por_padrao_e_aceita_todos(api):
+    completa(api, [item_ano(1), item_ano(2)], "lote-a")
+    completa(api, [item_ano(2)], "lote-b")
+    assert set(listar_ano(api)) == {2}
+    assert set(listar_ano(api, "retirados")) == {1}
+    assert set(listar_ano(api, "todos")) == {1, 2}
