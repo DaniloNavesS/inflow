@@ -262,6 +262,7 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       AGENTE_MODELO_OPENAI: ${AGENTE_MODELO_OPENAI:-gpt-6-luna}
       AGENTE_LLM: ${AGENTE_LLM:-ligado}
+      AGENTE_FUSO: ${AGENTE_FUSO:-America/Sao_Paulo}
     depends_on:
       postgres:
         condition: service_healthy

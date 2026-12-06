@@ -21,6 +21,42 @@ class LLMIndisponivel(Exception):
     pass
 
 
+class SemCreditos(LLMIndisponivel):
+    """Acabaram os créditos (ou o limite de gasto) da conta no provedor. Abre o disjuntor."""
+
+
+# Classes dos SDKs que significam conta sem crédito ou limite de gasto atingido. Comparadas pelo
+# nome, em toda a hierarquia, para não depender da versão instalada de cada pacote.
+CLASSES_SEM_CREDITO = {
+    "PaymentRequiredError", "EnforcedSpendLimitReachedError", "ContractSpendLimitReachedError",
+    "LinkedOrganizationSpendLimitReachedError", "LinkedOrganizationBillingUnavailableError",
+}
+# Textos das respostas de erro: OpenAI devolve 429 com code `insufficient_quota` ("You exceeded
+# your current quota"); a Anthropic, 400 com "Your credit balance is too low".
+MARCAS_SEM_CREDITO = ("insufficient_quota", "exceeded your current quota", "credit balance",
+                      "billing_error", "spend limit")
+
+
+def sem_creditos(erro):
+    """True se o erro da API diz que acabaram os créditos, e não só excesso de requisições."""
+    if any(c.__name__ in CLASSES_SEM_CREDITO for c in type(erro).__mro__):
+        return True
+    if getattr(erro, "status_code", None) not in (400, 402, 403, 429):
+        return False
+    texto = " ".join(str(v) for v in (getattr(erro, "code", None), getattr(erro, "message", None),
+                                      getattr(erro, "body", None)) if v).lower()
+    return any(marca in texto for marca in MARCAS_SEM_CREDITO)
+
+
+def erro_de_status(erro):
+    """Converte um erro HTTP do SDK na exceção do agente."""
+    if sem_creditos(erro):
+        return SemCreditos("sem créditos na API")
+    if erro.status_code == 429:
+        return LLMIndisponivel("limite de requisições da API")
+    return LLMIndisponivel(f"API respondeu {erro.status_code}")
+
+
 class ClienteClaude:
     modo = "claude"
     rotulo = "Claude"
@@ -55,10 +91,8 @@ class ClienteClaude:
             )
         except anthropic.APIConnectionError as erro:
             raise LLMIndisponivel("sem conexão com a API") from erro
-        except anthropic.RateLimitError as erro:
-            raise LLMIndisponivel("limite de requisições da API") from erro
         except anthropic.APIStatusError as erro:
-            raise LLMIndisponivel(f"API respondeu {erro.status_code}") from erro
+            raise erro_de_status(erro) from erro
         if resposta.stop_reason == "refusal":
             raise LLMIndisponivel("o modelo recusou a solicitação")
         if resposta.stop_reason == "max_tokens":
@@ -106,10 +140,8 @@ class ClienteOpenAI:
             )
         except openai.APIConnectionError as erro:
             raise LLMIndisponivel("sem conexão com a API") from erro
-        except openai.RateLimitError as erro:
-            raise LLMIndisponivel("limite de requisições da API") from erro
         except openai.APIStatusError as erro:
-            raise LLMIndisponivel(f"API respondeu {erro.status_code}") from erro
+            raise erro_de_status(erro) from erro
         if resposta.status == "incomplete":
             motivo = getattr(resposta.incomplete_details, "reason", None)
             raise LLMIndisponivel("resposta truncada" if motivo == "max_output_tokens"

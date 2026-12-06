@@ -56,6 +56,9 @@ help:
 		'  make painel-stop      Para o painel Streamlit' \
 		'  make test-painel      Confere as consultas do painel contra os marts publicados' \
 		'  make agente-test      Testa as guardas e a verificação do agente (sem banco e sem LLM)' \
+		'  make agente-status    Mostra se o agente está fechado por falta de créditos na API' \
+		'  make agente-reabrir   Reabre o agente depois de recarregar os créditos' \
+		'  make publicar-marts   Copia os marts para o Postgres da nuvem (DESTINO_URL=...)' \
 		'  make fila             Sobe a API da fila de verificação (destino do ETL reverso) em http://localhost:8502/docs' \
 		'  make fila-test        Testa a API da fila contra o PostgreSQL' \
 		'  make docs             Serve a documentação' \
@@ -246,7 +249,7 @@ CONTEXT_YEAR ?= 2024
 models-context: start
 	python3 scripts/modeling/atualizar_contexto.py --ano $(CONTEXT_YEAR)
 
-.PHONY: painel painel-stop test-painel agente-test fila fila-stop migrate-fila fila-test
+.PHONY: painel painel-stop test-painel agente-test agente-status agente-reabrir publicar-marts fila fila-stop migrate-fila fila-test
 painel: start
 	$(COMPOSE) --profile painel up -d --build --wait painel
 	@echo "Painel em http://localhost:8501"
@@ -262,7 +265,7 @@ test-painel: start
 agente-test:
 	$(COMPOSE) --profile painel run --build --rm --no-deps -e ANTHROPIC_API_KEY= \
 		-v ./tests/painel:/tests/painel:ro painel \
-		python -m pytest -v -p no:cacheprovider /tests/painel/test_agente.py /tests/painel/test_llm.py
+		python -m pytest -v -p no:cacheprovider /tests/painel/test_agente.py /tests/painel/test_llm.py /tests/painel/test_disjuntor.py
 
 # Destino do ETL reverso: API que recebe a fila de verificação e registra a ação do analista.
 migrate-fila: start
@@ -279,3 +282,14 @@ fila-test: migrate-fila
 	$(COMPOSE) --profile fila run --build --rm -e DB_HOST=postgres -e DB_PORT=5432 \
 		-v ./tests/fila:/tests/fila:ro -v ./scripts/sql/fila:/scripts/sql/fila:ro fila \
 		sh -c 'pip install -q pytest httpx && python -m pytest -v -p no:cacheprovider /tests/fila'
+
+# Disjuntor do agente: sem créditos na API, ele fecha até o dia seguinte (painel/agente/disjuntor.py).
+agente-status:
+	$(COMPOSE) --profile painel exec painel python agente_cli.py status
+
+agente-reabrir:
+	$(COMPOSE) --profile painel exec painel python agente_cli.py reabrir
+
+# Deploy: copia analytics_marts e a data da última coleta para o Postgres da nuvem (docs/consumo/deploy.md).
+publicar-marts: start
+	bash scripts/deploy/publicar_marts.sh

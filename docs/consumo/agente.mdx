@@ -17,7 +17,7 @@ e o que consegue responder.
 
 ```bash
 make painel        # http://localhost:8501, aba "Pergunte ao agente"
-make agente-test   # 122 testes de guardas, planejamento, resolução, autoavaliação e clientes de LLM (sem banco e sem LLM)
+make agente-test   # 147 testes de guardas, planejamento, resolução, autoavaliação, clientes de LLM e disjuntor (sem banco e sem LLM)
 make test-painel   # inclui a integração do agente com os marts publicados
 ```
 
@@ -43,6 +43,37 @@ basta definir `AGENTE_MODELO_OPENAI`.
 Nenhum serviço pago é obrigatório: sem chave, o agente responde às mesmas perguntas, com as mesmas
 consultas e checagens. O LLM só amplia o vocabulário aceito e deixa o texto mais natural. Não usamos
 modelo local porque o hardware do squad não tem GPU para isso.
+
+## Sem créditos na API
+
+Quando a conta do provedor fica sem créditos, o agente **fecha para todos até a meia-noite seguinte**
+(fuso `AGENTE_FUSO`, padrão `America/Sao_Paulo`). Nesse período, a aba mostra só este aviso, sem
+chamar a API e sem responder por regras:
+
+> O agente está temporariamente indisponível. Encontramos um problema e a equipe de desenvolvimento
+> já está trabalhando para resolvê-lo. Tente novamente mais tarde.
+
+| Provedor | Resposta que fecha o agente |
+|---|---|
+| OpenAI (GPT) | HTTP 429 com `code: insufficient_quota` ("You exceeded your current quota") |
+| Anthropic (Claude) | HTTP 400 "Your credit balance is too low", 402 (pagamento) ou limite de gasto atingido |
+
+O limite de requisições por minuto (também 429) **não** fecha o agente: ele só cai para as regras
+naquela pergunta, como qualquer falha passageira. Na primeira pergunta depois da reabertura, o
+agente tenta a API de novo; se o crédito ainda não voltou, fecha até o dia seguinte.
+
+Ao fechar, o painel registra no log uma linha `ERROR` com `"evento": "agente_fechado"`, o motivo e
+o horário de reabertura: é o sinal para recarregar os créditos. Depois de recarregar:
+
+```bash
+make agente-status    # aberto ou fechado, desde quando e até quando
+make agente-reabrir   # reabre na hora, sem esperar o dia seguinte
+```
+
+O estado fica no arquivo `AGENTE_DISJUNTOR_ARQUIVO` (padrão `/tmp/inflow-agente/disjuntor.json`),
+compartilhado por todas as sessões do contêiner. Num deploy com disco efêmero, ele some quando o
+contêiner reinicia; o custo é uma chamada a mais à API, que fecha o agente de novo. Com mais de uma
+instância do painel, cada uma descobre a falta de crédito na sua primeira chamada.
 
 ## Fluxo de uma pergunta
 
@@ -156,6 +187,11 @@ provedor por `AGENTE_PROVEDOR` e pelas chaves, o modelo padrão `gpt-6-luna`, os
 aceitos no modo `strict` da OpenAI, a chamada montada com `store=False`, e resposta truncada,
 recusa, JSON inválido e erros da API (conexão, limite, chave, modelo inexistente) virando modo
 determinístico. Uma chamada real ao GPT ainda não foi feita: precisa de `OPENAI_API_KEY`.
+
+`tests/painel/test_disjuntor.py` cobre o disjuntor com as exceções reais dos dois pacotes: falta de
+crédito reconhecida e separada do limite de requisições, reabertura à meia-noite local (inclusive
+com o relógio em UTC), arquivo corrompido que não fecha o agente, agente fechado que não chama a API
+nem consulta os marts, e nova tentativa no dia seguinte.
 
 `tests/painel/test_consultas.py` confere, contra os marts publicados, que a fila bate com SQL direto,
 que as categorias somam 100%, que nenhum fornecedor pessoa física sai com nome e que todas as

@@ -322,6 +322,12 @@ def secao_agente(_filtros):
         "acusa ninguém, não dá opinião política e não fornece dados pessoais."
     )
     from agente.agente import EXEMPLOS  # noqa: PLC0415
+    from agente.disjuntor import MENSAGEM_INDISPONIVEL  # noqa: PLC0415
+
+    # Sem créditos na API do LLM, o agente fecha para todos até o dia seguinte (agente/disjuntor.py).
+    if obter_agente().fechado:
+        st.warning(MENSAGEM_INDISPONIVEL)
+        return
 
     with st.form("agente", clear_on_submit=False):
         pergunta = st.text_input("Sua pergunta", max_chars=400, placeholder=EXEMPLOS[0])
@@ -343,6 +349,9 @@ def secao_agente(_filtros):
     with st.spinner("Consultando os marts e verificando a resposta..."):
         resposta = obter_agente().responder(pergunta)
 
+    if resposta.status == "indisponivel":
+        st.warning(MENSAGEM_INDISPONIVEL)
+        return
     if resposta.status == "respondida":
         st.markdown(_texto_seguro(resposta.texto))
     elif resposta.status in ("esclarecer", "nao_respondivel"):
