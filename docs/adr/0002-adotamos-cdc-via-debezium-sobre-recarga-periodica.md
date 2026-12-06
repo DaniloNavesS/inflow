@@ -258,3 +258,17 @@ Voltamos à opção nula da decisão 1, ou a uma captura mais simples (logical d
 Revisamos a decisão 2 em favor do Iceberg quando houver um segundo motor escrevendo na mesma
 tabela, quando a camada analítica sair do disco local para um armazenamento de objetos com
 catálogo compartilhado, ou quando `despesas` precisar de particionamento que mude com o tempo.
+
+## Revisão dos gatilhos na E4
+
+Revisão de 2026-12-06, feita por Vilmar Fagundes, com a série 2020–2025 carregada. Situação:
+**disparou** (o limiar foi atingido), **não disparou** ou **sem limiar** (o gatilho não tem número
+para comparar). Medição: `scripts/adr/revisao_gatilhos.py`, com o resultado em
+[gatilhos.txt](/data/adr-gatilhos/gatilhos.txt).
+
+| Gatilho | Medido | Situação | O que fizemos |
+|---|---|---|---|
+| Mais de **1%** das despesas mudar de valor (reafirmado da ADR 0001) | Nenhum valor mudou; 786 lançamentos de 2024 mudaram de categoria e 36 chegaram atrasados (2024 e 2025) | não disparou | Mantido. A mudança real de categoria confirma que capturar alterações continua necessário |
+| Overhead de Zookeeper, Kafka e Connect sem volume de eventos que o justifique | Cerca de 900 lançamentos novos ou alterados entre a última carga e hoje (um a dois meses), contra três serviços a mais | sem limiar | Mantido. Para a próxima revisão, o limiar fica em **menos de 30 mudanças por mês em três meses seguidos**: aí trocamos por logical decoding direto |
+| Exigência de *exactly-once* ponta a ponta | Nenhum consumidor exige. O ETL reverso da [ADR 0006](./0006-disponibilizacao-dos-dados-para-consumo.md) foi desenhado para reenvio idempotente | não disparou | Mantido *at-least-once* |
+| Segundo motor escrevendo na tabela; armazenamento de objetos; partição que muda | Só o lake escreve o Delta, em disco local, com partição fixa por ano e mês | não disparou | Mantido Delta |

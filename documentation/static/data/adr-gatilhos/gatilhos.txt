@@ -1,0 +1,36 @@
+Revisão dos gatilhos das ADRs 0001 a 0005 (2026-12-06T05:55Z), PostgreSQL 15.19
+
+== Volume (ADRs 0001, 0003 e 0004)
+despesas no OLTP: 111837 (2020: 14088, 2021: 16827, 2022: 16804, 2023: 18822, 2024: 21430, 2025: 23866)
+banco: 166 MB; oltp.despesas com índices: 37 MB
+páginas: fct_despesas 3029; agg_despesas_mensais_fornecedor_categoria 953; agg_despesas_mensais 270; fct_despesas_mensais 98; gestao_comparacao_despesas_mensais 130
+
+== Mudanças na CEAPS (ADRs 0001 e 0002)
+2020: 1 versão(ões) no bronze, carregada em 2026-11-08T17:47+00:00
+      fonte hoje x última carga: 14088 lançamentos; 11 alterados (0.08%), 0 novos, 0 removidos; por campo: fornecedor 11, cpfCnpj 7
+2021: 1 versão(ões) no bronze, carregada em 2026-11-08T17:47+00:00
+      fonte hoje x última carga: 16827 lançamentos; 16 alterados (0.1%), 0 novos, 0 removidos; por campo: fornecedor 16, cpfCnpj 9
+2022: 1 versão(ões) no bronze, carregada em 2026-11-08T17:47+00:00
+      fonte hoje x última carga: 16804 lançamentos; 10 alterados (0.06%), 0 novos, 0 removidos; por campo: fornecedor 10, cpfCnpj 8
+2023: 1 versão(ões) no bronze, carregada em 2026-11-08T17:47+00:00
+      fonte hoje x última carga: 18822 lançamentos; 17 alterados (0.09%), 0 novos, 0 removidos; por campo: fornecedor 17, cpfCnpj 11
+2024: 1 versão(ões) no bronze, carregada em 2026-10-05T18:13+00:00, vista de novo em 2026-10-05T19:18+00:00 com o mesmo conteúdo
+      fonte hoje x última carga: 21455 lançamentos; 803 alterados (3.75%), 25 novos, 0 removidos; por campo: tipoDespesa 786, fornecedor 16, tipoDocumento 1, documento 1
+2025: 1 versão(ões) no bronze, carregada em 2026-11-08T17:47+00:00
+      fonte hoje x última carga: 23877 lançamentos; 11 alterados (0.05%), 11 novos, 0 removidos; por campo: fornecedor 11
+
+== Consultas seletivas sobre agregados (ADR 0005, limite de 300 páginas)
+índice testado e desfeito: CREATE INDEX adr_gatilhos_idx ON analytics_marts.agg_despesas_mensais_fornecedor_categoria (senador_id, ano, mes) (624 kB)
+maiores fornecedores de um senador em 2024 (painel)
+      sem índice               Seq Scan                     agregado   953 páginas  total  1085  mediana   11.96 ms
+      com índice transitório   Bitmap Heap Scan             agregado   170 páginas  total   289  mediana    5.27 ms
+fornecedores da fila de 2024 (P3, agente)
+      sem índice               Seq Scan                     agregado   953 páginas  total  1083  mediana   10.98 ms
+      com índice transitório   Bitmap Heap Scan             agregado  1167 páginas  total  1297  mediana     5.3 ms
+categorias da fila de 2024 (P2, agente)
+      sem índice               sem o agregado               agregado     0 páginas  total   400  mediana    7.92 ms
+      com índice transitório   sem o agregado               agregado     0 páginas  total   400  mediana     6.3 ms
+
+== Leitores durante a publicação (ADR 0004), comandos do dbt numa cópia do mart
+20 publicações com 4 leitores contínuos: 14601 leituras, 0 erros, 0 respostas diferentes
+latência da leitura: mediana 1.15 ms, máxima 41.97 ms; publicação: mediana 34.0 ms

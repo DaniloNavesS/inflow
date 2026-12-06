@@ -330,3 +330,32 @@ uma única sessão de sete repetições:
 - Se for necessário preservar **cada evento de mudança**, implementar e validar consumo CDC,
   ordenação, deduplicação, checkpoint e retenção: snapshots completos podem perder estados
   intermediários.
+
+## Revisão dos gatilhos na E4
+
+Revisão de 2026-12-06, feita por Vilmar Fagundes, com a série 2020–2025 carregada. Situação:
+**disparou** (o limiar foi atingido), **não disparou** ou **sem limiar** (o gatilho não tem número
+para comparar). Medição: `scripts/adr/revisao_gatilhos.py`, com o resultado em
+[gatilhos.txt](/data/adr-gatilhos/gatilhos.txt).
+
+| Gatilho | Medido | Situação | O que fizemos |
+|---|---|---|---|
+| Consultas entre exportações abaixo da amortização por **três ciclos** | O painel, o agente e a fila leem os marts no PostgreSQL ([ADR 0006](./0006-disponibilizacao-dos-dados-para-consumo.md)). Nenhum consumidor regular lê o lake, então ficam abaixo das 65 agregações da amortização | disparou | Mantido. O formato aberto é requisito mínimo do produto e é a saída que a ADR 0006 prevê para um consumidor fora da rede. Registramos que hoje a cópia não tem leitor regular |
+| A base real chegar a **100 mil despesas** | 111.837 | disparou | Repetimos `make benchmark-lake-real` com as 111.837 (ver abaixo) |
+| Ganho de layout repetido em **três sessões** | Sem ganho do ano/mês em Parquet na nova medição | não disparou | Mantido o layout operacional |
+| Mediana acima de **2 s**; lake acima de **10 min**; defasagem acima de **um mês** | Maior mediana: 69 ms. Escrita de 0,3 a 1,6 s por formato no benchmark, sem os JOINs do exportador. Nesta máquina o lake está parado desde 13/10, porque o Airflow não roda aqui; em operação, o monitor de 26 h acusaria | não disparou | Mantido |
+| Segundo motor escritor, catálogo compartilhado ou partição que evolui | Nenhum | não disparou | Mantido Delta |
+| Preservar **cada evento** de mudança | Nenhuma pergunta exige; o CDC entrega *at-least-once* | não disparou | Mantido |
+
+**Repetição com a base real de 111.837 despesas**, em 2026-12-06 com 7 repetições
+([relatório](/data/adr-0003/base-real-e4.txt), [JSON](/data/adr-0003/base-real-e4.json)). O ambiente
+é outro (Windows com Docker Desktop), então só comparamos números da mesma execução:
+
+| Consulta | PostgreSQL | Parquet sem partição | Parquet ano/mês | Agregações para amortizar |
+|---|---:|---:|---:|---|
+| Agregação completa | 69,4 ms | 19,7 ms | 19,8 ms | 65 sem partição; 82 ano/mês |
+| Filtro mensal | 2,4 ms | 8,5 ms | 8,9 ms | não amortiza |
+| Busca por ID | 1,0 ms | 11,5 ms | 11,6 ms | não amortiza |
+
+A conclusão da decisão se mantém: em Parquet, a partição por ano/mês não traz vantagem de leitura,
+e o PostgreSQL continua melhor nas consultas seletivas.
