@@ -55,18 +55,24 @@ def saude():
 @app.put("/v1/lotes/{lote_id}", response_model=ResumoLote, tags=["envio (ETL reverso)"],
          dependencies=[Depends(exige_envio)])
 def receber_lote(lote: LoteEntrada, lote_id: str = Path(description="Identifica a execução do ETL")):
-    """Idempotente: reenviar o mesmo lote não duplica nem altera o que já foi registrado."""
+    """Recebe a fila completa de um ano. Idempotente: reenviar o mesmo lote não duplica nem altera o
+    que já foi registrado. O item ativo do ano que não vier é retirado, sem perder status nem ações."""
     if not LOTE_ID.match(lote_id):
         raise HTTPException(status_code=422, detail="lote_id deve ter letras, dígitos e . _ : - (até 100).")
-    with db.transacao() as cur:
-        return db.aplicar_lote(cur, lote_id, [i.model_dump() for i in lote.itens])
+    try:
+        with db.transacao() as cur:
+            return db.aplicar_lote(cur, lote_id, lote.ano, [i.model_dump() for i in lote.itens])
+    except db.LoteVazio:
+        raise HTTPException(status_code=409, detail="Lote vazio para um ano com itens ativos: retiraria a fila "
+                                                    "inteira. Confira os marts antes de reenviar.") from None
 
 
 @app.get("/v1/itens", response_model=PaginaItens, tags=["analista"], dependencies=[Depends(exige_analista)])
 def listar(status: Status | None = None, ano: int | None = Query(default=None, ge=2000, le=2100),
-           limite: int = Query(default=50, ge=1, le=200), deslocamento: int = Query(default=0, ge=0)):
+           limite: int = Query(default=50, ge=1, le=200), deslocamento: int = Query(default=0, ge=0),
+           incluir_retirados: bool = Query(default=False, description="Traz também os itens que saíram da fila")):
     with db.transacao() as cur:
-        total, itens = db.listar_itens(cur, status, ano, limite, deslocamento)
+        total, itens = db.listar_itens(cur, status, ano, limite, deslocamento, incluir_retirados)
     return PaginaItens(total=total, itens=itens)
 
 

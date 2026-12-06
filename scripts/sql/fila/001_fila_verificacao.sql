@@ -5,7 +5,8 @@
 CREATE SCHEMA IF NOT EXISTS fila_verificacao;
 
 -- Um item por competência de um senador. A chave natural torna o envio idempotente: reenviar o
--- mesmo lote não duplica linhas nem apaga o que o analista já registrou.
+-- mesmo lote não duplica linhas nem apaga o que o analista já registrou. O item que sai da fila é
+-- marcado em retirado_em, sem ser apagado, e volta a ficar ativo se reaparecer.
 CREATE TABLE IF NOT EXISTS fila_verificacao.item (
     item_id BIGSERIAL PRIMARY KEY,
     senador_id INT NOT NULL,
@@ -26,8 +27,11 @@ CREATE TABLE IF NOT EXISTS fila_verificacao.item (
         CHECK (status IN ('PENDENTE', 'SEM_INCONSISTENCIA', 'JUSTIFICADO', 'EM_ESCLARECIMENTO', 'ENCAMINHADO')),
     recebido_em TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    retirado_em TIMESTAMPTZ,        -- saiu da fila (ADR 0006); nulo enquanto está nela
     UNIQUE (senador_id, ano, mes)
 );
+-- Bancos criados antes da retirada (ADR 0006): a coluna entra sem mexer nas linhas existentes.
+ALTER TABLE fila_verificacao.item ADD COLUMN IF NOT EXISTS retirado_em TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS ix_fila_item_status ON fila_verificacao.item (status, ano, mes);
 
 -- Registro de ações do analista: só se acrescenta, nunca se altera.

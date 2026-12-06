@@ -1,6 +1,8 @@
 """Testes da API do destino do ETL reverso, contra o PostgreSQL de integração (make fila-test).
 
 Pulados se o banco estiver fora do ar. Usam senadores fictícios (id >= 900000000) e limpam o que criam.
+Usam também anos sem dado real (2098 e 2099): um lote retira os itens ativos do seu ano que não vieram,
+e um lote de teste num ano real retiraria a fila de verdade.
 """
 import os
 import sys
@@ -24,11 +26,12 @@ from app.main import app  # noqa: E402
 ENVIO = {"Authorization": "Bearer t-envio"}
 ANALISTA = {"Authorization": "Bearer t-analista"}
 BASE = 900_000_000
+ANO = 2099
 SQL = Path(__file__).parents[2] / "scripts" / "sql" / "fila" / "001_fila_verificacao.sql"
 
 
 def item(n=1, **extra):
-    base = {"senador_id": BASE + n, "ano": 2024, "mes": 7, "nome_senador": f"Senador Teste {n}",
+    base = {"senador_id": BASE + n, "ano": ANO, "mes": 7, "nome_senador": f"Senador Teste {n}",
             "partido_competencia": "PODE", "uf_competencia": "RN", "valor_total": "253537.81",
             "media_pares_partido": "37321.10", "desvio_percentual_partido": "579.40",
             "media_pares_uf": "24037.00", "desvio_percentual_uf": "954.70", "limiar": "50"}
@@ -63,24 +66,28 @@ def api():
     return TestClient(app)
 
 
-def enviar(api, itens, lote="lote-1"):
-    return api.put(f"/v1/lotes/{lote}", json={"itens": itens}, headers=ENVIO)
+def enviar(api, itens, lote="lote-1", ano=ANO):
+    return api.put(f"/v1/lotes/{lote}", json={"ano": ano, "itens": itens}, headers=ENVIO)
 
 
-def listar(api, **params):
-    r = api.get("/v1/itens", params={"ano": 2024, "limite": 200, **params}, headers=ANALISTA)
+def listar(api, ano=ANO, **params):
+    r = api.get("/v1/itens", params={"ano": ano, "limite": 200, **params}, headers=ANALISTA)
     assert r.status_code == 200
     return [i for i in r.json()["itens"] if i["senador_id"] >= BASE]
+
+
+def contagem(r):
+    return tuple(r.json()[c] for c in ("inseridos", "atualizados", "inalterados", "retirados"))
 
 
 # ------------------------------------------------------------------ envio idempotente
 
 def test_primeiro_envio_insere_e_reenvio_nao_altera(api):
     r = enviar(api, [item(1), item(2)])
-    assert r.status_code == 200 and r.json() | {"lote_id": "lote-1"} == {
-        "lote_id": "lote-1", "recebidos": 2, "inseridos": 2, "atualizados": 0, "inalterados": 0}
+    assert r.status_code == 200 and r.json() == {
+        "lote_id": "lote-1", "recebidos": 2, "inseridos": 2, "atualizados": 0, "inalterados": 0, "retirados": 0}
     r = enviar(api, [item(1), item(2)], lote="lote-2")
-    assert (r.json()["inseridos"], r.json()["atualizados"], r.json()["inalterados"]) == (0, 0, 2)
+    assert contagem(r) == (0, 0, 2, 0)
     assert len(listar(api)) == 2
 
 
@@ -117,13 +124,79 @@ def test_lote_id_invalido(api):
     assert enviar(api, [item(1)], lote="com espaço").status_code == 422
 
 
+def test_lote_sem_ano_ou_com_item_de_outro_ano_e_rejeitado(api):
+    assert api.put("/v1/lotes/x", json={"itens": [item(1)]}, headers=ENVIO).status_code == 422
+    assert enviar(api, [item(1), item(2, ano=ANO - 1)]).status_code == 422
+    assert listar(api) == [] and listar(api, ano=ANO - 1) == []
+
+
+# ------------------------------------------------------------------ retirada (ADR 0006)
+
+def test_item_que_sai_da_fila_e_retirado_sem_perder_status_nem_acoes(api):
+    enviar(api, [item(1), item(2)])
+    item_id = next(i["item_id"] for i in listar(api) if i["senador_id"] == BASE + 2)
+    api.post(f"/v1/itens/{item_id}/acoes", headers=ANALISTA,
+             json={"resultado": "EM_ESCLARECIMENTO", "analista": "Ana"})
+    r = enviar(api, [item(1)], lote="lote-2")
+    assert contagem(r) == (0, 0, 1, 1)
+    assert [i["senador_id"] for i in listar(api)] == [BASE + 1]  # a listagem padrão traz só a fila atual
+    d = api.get(f"/v1/itens/{item_id}", headers=ANALISTA).json()
+    assert d["retirado_em"] is not None and d["status"] == "EM_ESCLARECIMENTO" and len(d["acoes"]) == 1
+    assert d["lote_id"] == "lote-2"
+    assert len(listar(api, incluir_retirados=True)) == 2
+
+
+def test_reenvio_depois_da_retirada_nao_retira_de_novo(api):
+    enviar(api, [item(1), item(2)])
+    enviar(api, [item(1)], lote="lote-2")
+    retirado = next(i for i in listar(api, incluir_retirados=True) if i["senador_id"] == BASE + 2)
+    r = enviar(api, [item(1)], lote="lote-3")
+    assert contagem(r) == (0, 0, 1, 0)
+    depois = next(i for i in listar(api, incluir_retirados=True) if i["senador_id"] == BASE + 2)
+    assert depois == retirado
+
+
+def test_item_retirado_que_volta_fica_ativo_com_o_mesmo_historico(api):
+    enviar(api, [item(1), item(2)])
+    item_id = next(i["item_id"] for i in listar(api) if i["senador_id"] == BASE + 2)
+    api.post(f"/v1/itens/{item_id}/acoes", headers=ANALISTA, json={"resultado": "JUSTIFICADO", "analista": "Ana"})
+    enviar(api, [item(1)], lote="lote-2")
+    r = enviar(api, [item(1), item(2)], lote="lote-3")
+    assert contagem(r) == (0, 1, 1, 0)  # voltar conta como atualizado, mesmo sem mudar valor
+    d = api.get(f"/v1/itens/{item_id}", headers=ANALISTA).json()
+    assert d["retirado_em"] is None and d["status"] == "JUSTIFICADO" and len(d["acoes"]) == 1
+
+
+def test_retirada_atinge_so_o_ano_do_lote(api):
+    enviar(api, [item(1, ano=ANO - 1)], ano=ANO - 1)
+    r = enviar(api, [item(2)])
+    assert contagem(r) == (1, 0, 0, 0)
+    assert len(listar(api, ano=ANO - 1)) == 1
+
+
+def test_lote_vazio_e_recusado_quando_o_ano_tem_itens_ativos(api):
+    enviar(api, [item(1), item(2)])
+    r = enviar(api, [], lote="lote-2")
+    assert r.status_code == 409
+    assert len(listar(api)) == 2  # nada foi retirado
+
+
+def test_lote_vazio_e_aceito_quando_o_ano_nao_tem_itens_ativos(api):
+    r = enviar(api, [])
+    assert r.status_code == 200 and contagem(r) == (0, 0, 0, 0)
+    enviar(api, [item(1)], lote="lote-2")
+    enviar(api, [item(2)], lote="lote-3")  # retira o item 1; o item 2 continua ativo
+    assert enviar(api, [], lote="lote-4").status_code == 409
+
+
 # ------------------------------------------------------------------ acesso
 
 def test_sem_token_ou_com_token_errado_e_negado(api):
-    assert api.put("/v1/lotes/x", json={"itens": []}).status_code == 401
+    lote = {"ano": ANO, "itens": []}
+    assert api.put("/v1/lotes/x", json=lote).status_code == 401
     assert api.get("/v1/itens").status_code == 401
     assert api.get("/v1/itens", headers=ENVIO).status_code == 401  # o ETL não lê a fila
-    assert api.put("/v1/lotes/x", json={"itens": []}, headers=ANALISTA).status_code == 401  # o analista não envia
+    assert api.put("/v1/lotes/x", json=lote, headers=ANALISTA).status_code == 401  # o analista não envia
 
 
 def test_sem_token_configurado_falha_fechada(api, monkeypatch):

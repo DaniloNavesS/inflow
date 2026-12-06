@@ -3,7 +3,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Resultado = Literal["SEM_INCONSISTENCIA", "JUSTIFICADO", "EM_ESCLARECIMENTO", "ENCAMINHADO"]
 Status = Literal["PENDENTE", "SEM_INCONSISTENCIA", "JUSTIFICADO", "EM_ESCLARECIMENTO", "ENCAMINHADO"]
@@ -35,8 +35,12 @@ class ItemEntrada(BaseModel):
 
 
 class LoteEntrada(BaseModel):
+    """A fila completa de um ano (ADR 0006): o item ativo desse ano que não vier no lote é retirado.
+    Um ano tem no máximo 81 cadeiras x 12 meses, bem abaixo do limite de itens."""
+
     model_config = ConfigDict(extra="forbid")
 
+    ano: int = Field(ge=2000, le=2100)
     itens: list[ItemEntrada] = Field(max_length=MAX_ITENS_POR_LOTE)
 
     @field_validator("itens")
@@ -47,13 +51,20 @@ class LoteEntrada(BaseModel):
             raise ValueError("o lote repete a mesma competência de um senador")
         return itens
 
+    @model_validator(mode="after")
+    def _itens_do_ano_do_lote(self):
+        if any(i.ano != self.ano for i in self.itens):
+            raise ValueError("todo item deve ser do ano do lote")
+        return self
+
 
 class ResumoLote(BaseModel):
     lote_id: str
     recebidos: int
     inseridos: int
-    atualizados: int
+    atualizados: int  # inclui o item retirado que voltou à fila
     inalterados: int
+    retirados: int    # ativos do ano que não vieram no lote
 
 
 class AcaoEntrada(BaseModel):
@@ -100,6 +111,7 @@ class ItemSaida(BaseModel):
     lote_id: str
     recebido_em: datetime
     atualizado_em: datetime
+    retirado_em: datetime | None
 
 
 class ItemDetalhe(ItemSaida):
