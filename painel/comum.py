@@ -1,0 +1,148 @@
+"""Peças compartilhadas pelas páginas do painel: cache das consultas, opções, navegação e tabelas.
+
+Nada aqui muda regra de negócio: as páginas só combinam e apresentam o que consultas.py devolve.
+"""
+import pandas as pd
+import streamlit as st
+
+import consultas
+
+FORMATO_DATA = "%d/%m/%Y %H:%M"
+SEM_FILTRO = {"anos": [], "partidos": [], "ufs": [], "senadores": [], "categorias": []}
+
+PAGINAS = {
+    "inicio": "paginas/inicio.py",
+    "partidos": "paginas/partidos.py",
+    "senador": "paginas/senador.py",
+    "dinheiro": "paginas/dinheiro.py",
+    "fila": "paginas/fila.py",
+    "atuacao": "paginas/atuacao.py",
+    "assistente": "paginas/assistente.py",
+}
+
+
+@st.cache_data(ttl=300, show_spinner=False)
+def consultar(nome, *args):
+    """Cache único para as funções de consultas.py (argumentos são hasheados pelo Streamlit)."""
+    return getattr(consultas, nome)(*args)
+
+
+def filtros(**valores):
+    """Dicionário de filtros no formato de consultas.py, com listas vazias para o que não foi escolhido."""
+    f = {chave: list(v) for chave, v in SEM_FILTRO.items()}
+    for chave, valor in valores.items():
+        if valor in (None, "", []):
+            continue
+        f[chave] = [int(v) for v in valor] if chave in ("anos", "senadores") else [str(v) for v in valor]
+    return f
+
+
+def formatar_data(valor):
+    return "indisponível" if pd.isna(valor) else pd.Timestamp(valor).strftime(FORMATO_DATA)
+
+
+def datas():
+    linha = consultar("ultima_atualizacao").iloc[0]
+    return formatar_data(linha["coleta"]), formatar_data(linha["modelos"])
+
+
+def opcoes():
+    return consultar("opcoes_filtros")
+
+
+def anos_disponiveis():
+    return sorted(opcoes()["anos"]["ano"].astype(int).tolist(), reverse=True)
+
+
+def senadores():
+    """{senador_id: nome}, em ordem alfabética."""
+    o = opcoes()["senadores"]
+    return dict(zip(o["senador_id"].astype(int), o["nome"]))
+
+
+def seletor_ano(chave, rotulo="Ano"):
+    anos = anos_disponiveis()
+    if not anos:
+        return None
+    return st.selectbox(rotulo, anos, index=0, key=chave)
+
+
+def abrir_senador(senador_id):
+    st.switch_page(PAGINAS["senador"], query_params={"senador": str(int(senador_id))})
+
+
+def perguntar_ao_assistente(pergunta):
+    st.session_state["agente_sugestao"] = pergunta
+    st.switch_page(PAGINAS["assistente"])
+
+
+def ranking_senadores(ano, partidos=(), ufs=()):
+    """Uma linha por senador no ano: gasto, média mensal e a comparação com os pares.
+
+    Junta duas consultas existentes (gestao_media_mensal e a comparação mensal) pelo senador e ano.
+    """
+    f = filtros(anos=[ano], partidos=partidos, ufs=ufs)
+    comp = consultar("comparacao_resumo", f)
+    if comp.empty:
+        return comp
+    media = consultar("media_mensal_senador", filtros(anos=[ano]))[
+        ["senador_id", "ano", "partido_atual", "uf_atual", "valor_total", "media_mensal", "meses_com_despesas"]]
+    media = media.rename(columns={"valor_total": "valor_total_ano"})
+    tabela = comp.merge(media, on=["senador_id", "ano"], how="left")
+    # valor_total: meses em exercício no recorte (partido/UF da competência); valor_total_ano: o ano todo (P1).
+    return tabela.sort_values("valor_total", ascending=False).reset_index(drop=True)
+
+
+# ---------------------------------------------------------------- tabelas
+
+def coluna_moeda(rotulo, ajuda=None):
+    return st.column_config.NumberColumn(rotulo, format="localized", help=ajuda)
+
+
+def coluna_barra(rotulo, maximo, ajuda=None):
+    return st.column_config.ProgressColumn(rotulo, format="localized", min_value=0,
+                                           max_value=float(maximo or 1), help=ajuda)
+
+
+def coluna_numero(rotulo, ajuda=None):
+    return st.column_config.NumberColumn(rotulo, format="localized", help=ajuda)
+
+
+def coluna_pct(rotulo, ajuda=None):
+    return st.column_config.NumberColumn(rotulo, format="%.1f%%", help=ajuda)
+
+
+def coluna_texto(rotulo, ajuda=None):
+    return st.column_config.TextColumn(rotulo, help=ajuda)
+
+
+def _para_exibir(df, colunas):
+    """Só apresentação: reais sem centavos e 'Sem partido' no lugar da sigla técnica."""
+    import ui  # noqa: PLC0415
+
+    df = df.copy()
+    for nome, cfg in colunas.items():
+        if nome not in df:
+            continue
+        tipo = (cfg or {}).get("type_config", {})
+        if tipo.get("format") == "localized" and pd.api.types.is_float_dtype(df[nome]):
+            df[nome] = df[nome].round(0)
+        if nome.startswith("partido"):
+            df[nome] = df[nome].map(lambda v: v if pd.isna(v) else ui.grupo(v))
+    return df
+
+
+def tabela(df, colunas, chave=None, selecionavel=False, altura="auto"):
+    """st.dataframe só com as colunas de `colunas` ({nome: column_config}), na ordem dada.
+
+    Com `selecionavel`, devolve o índice da linha clicada (ou None).
+    """
+    df = _para_exibir(df, colunas)
+    opcoes_df = {"hide_index": True, "column_order": list(colunas), "column_config": colunas,
+                 "width": "stretch", "height": altura}
+    if selecionavel:
+        evento = st.dataframe(df, key=chave, on_select="rerun", selection_mode="single-row", **opcoes_df)
+        linhas = evento.selection.rows if evento else []
+        return linhas[0] if linhas else None
+    st.dataframe(df, key=chave, **opcoes_df)
+    return None

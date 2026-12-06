@@ -59,3 +59,7 @@ textColor = "#E4EBF8"
 primaryColor = "#8FB0FF"
 borderColor = "#16213A"
 linkColor = "#B8CCFF"
+
+[client]
+# Sem botão "Deploy" nem menu de desenvolvedor: o painel é para o usuário final.
+toolbarMode = "minimal"
