@@ -72,12 +72,12 @@ def api(resumo=None, erro=None):
     def abrir(requisicao, timeout):
         corpo = json.loads(requisicao.data)
         chamadas.append({"url": requisicao.full_url, "metodo": requisicao.get_method(),
-                         "auth": requisicao.get_header("Authorization"), "itens": corpo["itens"],
-                         "timeout": timeout})
+                         "auth": requisicao.get_header("Authorization"), "ano": corpo["ano"],
+                         "itens": corpo["itens"], "timeout": timeout})
         if erro is not None:
             raise erro
         n = len(corpo["itens"])
-        dados = resumo or {"recebidos": n, "inseridos": n, "atualizados": 0, "inalterados": 0}
+        dados = resumo or {"recebidos": n, "inseridos": n, "atualizados": 0, "inalterados": 0, "retirados": 0}
         return Resposta(json.dumps(dados).encode())
 
     return abrir, chamadas
@@ -129,21 +129,34 @@ class EtlReversoTests(unittest.TestCase):
         run_id = "manual__2026-12-04T20:15:35.123+00:00"
         self.assertEqual(self.etl.id_lote(run_id), self.etl.id_lote(run_id))  # retry = mesmo lote
         self.assertRegex(self.etl.id_lote(run_id), r"^[A-Za-z0-9._:-]{1,100}$")
-        self.assertRegex(self.etl.id_lote("x" * 200, 2, 3), r"^x{1,100}\.p2de3$")
-        self.assertLessEqual(len(self.etl.id_lote("x" * 200, 2, 3)), 100)
+        self.assertEqual(len(self.etl.id_lote("x" * 200)), 100)
 
-    def test_splits_at_the_api_limit_and_sends_empty_queue(self):
-        self.assertEqual([len(p) for p in self.etl.dividir(list(range(5001)))], [5000, 1])
-        self.assertEqual(self.etl.dividir([]), [[]])
-
-    def test_sends_put_with_token_and_sums_summary(self):
-        abrir, chamadas = api()
+    def test_sends_the_whole_year_in_one_put_with_token(self):
+        abrir, chamadas = api(resumo={"recebidos": 1, "inseridos": 0, "atualizados": 0, "inalterados": 1,
+                                      "retirados": 3})
         resumo = self.etl.executar("run-1", env=ENV, conectar=lambda: Conexao([LINHA]), abrir=abrir)
+        self.assertEqual(len(chamadas), 1)
         self.assertEqual(chamadas[0]["url"], "http://fila:8000/v1/lotes/run-1")
         self.assertEqual(chamadas[0]["metodo"], "PUT")
         self.assertEqual(chamadas[0]["auth"], "Bearer token-envio")
-        self.assertEqual(resumo["recebidos"], 1)
-        self.assertEqual(resumo["lotes"], ["run-1"])
+        self.assertEqual(chamadas[0]["ano"], 2024)  # o destino retira o que não vier deste ano
+        self.assertEqual((resumo["lote"], resumo["recebidos"], resumo["retirados"]), ("run-1", 1, 3))
+
+    def test_empty_queue_is_sent_so_the_destination_decides(self):
+        abrir, chamadas = api()
+        resumo = self.etl.executar("run", env=ENV, conectar=lambda: Conexao([]), abrir=abrir)
+        self.assertEqual((chamadas[0]["itens"], resumo["recebidos"]), ([], 0))
+
+    def test_empty_queue_refused_by_destination_fails_without_retry(self):
+        abrir, _ = api(erro=http_error(409))
+        with self.assertRaises(self.etl.ErroDefinitivo) as captured:
+            self.etl.executar("run", env=ENV, conectar=lambda: Conexao([]), abrir=abrir)
+        self.assertIn("itens ativos", str(captured.exception))
+
+    def test_queue_above_the_batch_limit_is_not_split(self):
+        linhas = [{**LINHA, "mes": 1 + i % 12, "senador_id": i} for i in range(self.etl.MAX_ITENS_POR_LOTE + 1)]
+        with self.assertRaises(self.etl.ErroDefinitivo):
+            self.etl.executar("run", env=ENV, conectar=lambda: Conexao(linhas), abrir=self.fail)
 
     def test_destination_down_is_transient_so_airflow_retries(self):
         for erro in (urllib.error.URLError(ConnectionRefusedError()), TimeoutError(), http_error(503),
@@ -153,7 +166,7 @@ class EtlReversoTests(unittest.TestCase):
                 self.etl.executar("run", env=ENV, conectar=lambda: Conexao([LINHA]), abrir=abrir)
 
     def test_rejected_batch_or_bad_token_fails_without_retry(self):
-        for codigo in (401, 403, 404, 422):
+        for codigo in (401, 403, 404, 409, 422):
             abrir, _ = api(erro=http_error(codigo))
             with self.subTest(codigo=codigo), self.assertRaises(self.etl.ErroDefinitivo):
                 self.etl.executar("run", env=ENV, conectar=lambda: Conexao([LINHA]), abrir=abrir)
@@ -165,7 +178,8 @@ class EtlReversoTests(unittest.TestCase):
         self.assertNotIn("token-envio", str(captured.exception))
 
     def test_partial_confirmation_is_an_error(self):
-        abrir, _ = api(resumo={"recebidos": 0, "inseridos": 0, "atualizados": 0, "inalterados": 0})
+        abrir, _ = api(resumo={"recebidos": 0, "inseridos": 0, "atualizados": 0, "inalterados": 0,
+                               "retirados": 0})
         with self.assertRaises(self.etl.ErroDefinitivo):
             self.etl.executar("run", env=ENV, conectar=lambda: Conexao([LINHA]), abrir=abrir)
 

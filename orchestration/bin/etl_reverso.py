@@ -1,13 +1,16 @@
 """ETL reverso (E4): envia a fila de verificação (P1) dos marts para a API do destino.
 
-A fila é um indicador para um analista conferir, não uma acusação. O destino
-(`fila/`) aplica upsert por (senador_id, ano, mes) e nunca apaga o status nem as
-ações do analista; por isso reenviar é seguro e o retry fica a cargo do Airflow.
+A fila é um indicador para um analista conferir, não uma acusação. Cada envio é a
+fila completa de um ano, num só lote. O destino (`fila/`) concilia pela chave
+(senador_id, ano, mes), como decidido na ADR 0006: insere, atualiza e retira, sem
+apagar, o item do ano que não veio, e nunca toca no status nem nas ações do
+analista. Por isso reenviar é seguro e o retry fica a cargo do Airflow.
 
 Classificação das falhas, para o Airflow repetir só o que pode dar certo depois:
 - ErroTransitorio: destino fora do ar, timeout, 429 ou 5xx. A tarefa repete.
-- ErroDefinitivo: token inválido (401/403), lote rejeitado (422) ou outra 4xx.
-  Repetir daria o mesmo erro; a tarefa falha sem gastar as tentativas.
+- ErroDefinitivo: token inválido (401/403), lote rejeitado (422), fila vazia com
+  itens ativos no destino (409) ou outra 4xx. Repetir daria o mesmo erro; a
+  tarefa falha sem gastar as tentativas.
 """
 import json
 import os
@@ -116,21 +119,16 @@ def montar_item(linha, limiar):
     return {campo: item[campo] for campo in CAMPOS_ITEM}
 
 
-def id_lote(run_id, parte=1, total=1):
+def id_lote(run_id):
     """Identificador estável por execução: um retry reenvia com o mesmo id.
     A API aceita só letras, dígitos e . _ : - (até 100 caracteres)."""
-    base = re.sub(r"[^A-Za-z0-9._:-]", "_", run_id or "manual")
-    sufixo = f".p{parte}de{total}" if total > 1 else ""
-    return base[: 100 - len(sufixo)] + sufixo
+    return re.sub(r"[^A-Za-z0-9._:-]", "_", run_id or "manual")[:100]
 
 
-def dividir(itens, tamanho=MAX_ITENS_POR_LOTE):
-    return [itens[i:i + tamanho] for i in range(0, len(itens), tamanho)] or [[]]
-
-
-def enviar_lote(url, token, lote_id, itens, abrir=urllib.request.urlopen):
-    """PUT /v1/lotes/{lote_id}. Devolve o resumo da API (inseridos, atualizados, inalterados)."""
-    corpo = json.dumps({"itens": itens}, ensure_ascii=False).encode("utf-8")
+def enviar_lote(url, token, lote_id, ano, itens, abrir=urllib.request.urlopen):
+    """PUT /v1/lotes/{lote_id} com a fila completa do ano.
+    Devolve o resumo da API (inseridos, atualizados, inalterados, retirados)."""
+    corpo = json.dumps({"ano": ano, "itens": itens}, ensure_ascii=False).encode("utf-8")
     requisicao = urllib.request.Request(
         f"{url}/v1/lotes/{lote_id}", data=corpo, method="PUT",
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
@@ -141,6 +139,8 @@ def enviar_lote(url, token, lote_id, itens, abrir=urllib.request.urlopen):
     except urllib.error.HTTPError as erro:
         # Não repassa o corpo inteiro: pode ecoar dados do lote. O status basta para decidir.
         detalhe = f"HTTP {erro.code} ao enviar o lote {lote_id}"
+        if erro.code == 409:
+            detalhe += ": fila vazia e o destino ainda tem itens ativos no ano; confira os marts"
         if erro.code in STATUS_TRANSITORIOS:
             raise ErroTransitorio(detalhe) from None
         raise ErroDefinitivo(detalhe) from None
@@ -149,20 +149,25 @@ def enviar_lote(url, token, lote_id, itens, abrir=urllib.request.urlopen):
 
 
 def executar(run_id, env=None, conectar=None, abrir=urllib.request.urlopen):
-    """Lê a fila e envia em lotes. Devolve o resumo somado, ou None se o envio estiver desligado."""
+    """Lê a fila do ano e a envia num só lote. Devolve o resumo, ou None se o envio estiver desligado.
+
+    A fila vazia também é enviada: o destino a aceita se o ano não tem itens ativos e a recusa (409)
+    se tem, porque retiraria a fila inteira, como quando o contexto de partido não carrega.
+    """
     cfg = configuracao(env)
     if cfg is None:
         return None
     itens = ler_fila(cfg["ano"], cfg["limiar"], conectar=conectar)
-    partes = dividir(itens)
-    resumo = {"ano": cfg["ano"], "limiar": str(cfg["limiar"]), "lotes": [],
-              "recebidos": 0, "inseridos": 0, "atualizados": 0, "inalterados": 0}
-    for numero, parte in enumerate(partes, start=1):
-        lote_id = id_lote(run_id, numero, len(partes))
-        retorno = enviar_lote(cfg["url"], cfg["token"], lote_id, parte, abrir=abrir)
-        resumo["lotes"].append(lote_id)
-        for chave in ("recebidos", "inseridos", "atualizados", "inalterados"):
-            resumo[chave] += int(retorno.get(chave, 0))
+    # O destino retira o que não vier no lote, então a fila do ano não pode ser dividida. Um ano tem
+    # no máximo 81 cadeiras x 12 meses; passar do limite indica erro na regra da fila.
+    if len(itens) > MAX_ITENS_POR_LOTE:
+        raise ErroDefinitivo(f"A fila de {cfg['ano']} tem {len(itens)} itens, acima do limite de "
+                             f"{MAX_ITENS_POR_LOTE} por lote.")
+    lote_id = id_lote(run_id)
+    retorno = enviar_lote(cfg["url"], cfg["token"], lote_id, cfg["ano"], itens, abrir=abrir)
+    resumo = {"ano": cfg["ano"], "limiar": str(cfg["limiar"]), "lote": lote_id}
+    for chave in ("recebidos", "inseridos", "atualizados", "inalterados", "retirados"):
+        resumo[chave] = int(retorno.get(chave, 0))
     if resumo["recebidos"] != len(itens):
         raise ErroDefinitivo(f"O destino confirmou {resumo['recebidos']} de {len(itens)} itens enviados.")
     return resumo
