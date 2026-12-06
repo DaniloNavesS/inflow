@@ -338,6 +338,33 @@ def comissoes_por_senador(filtros=None):
     )
 
 
+def comissoes_do_senador(senador_id):
+    """Pergunta 7, detalhe: quais comissões o senador integra na data de referência do mart.
+
+    Mesma regra de gestao_comissoes_senador: só colegiados cujo nome começa por "Comissão" ou
+    "Subcomissão", vínculo sem fim ou com fim depois da data de referência. Vínculos sem data de
+    início saem com vigencia_confirmada = false (no mart, ficam fora da contagem e aparecem à parte).
+    """
+    return _consultar(
+        """
+        WITH referencia AS (
+            SELECT max(data_referencia) AS data_referencia FROM analytics_marts.gestao_comissoes_senador
+        )
+        SELECT c.comissao_id, c.sigla, c.nome, p.cargo, p.data_inicio, p.data_fim,
+               p.data_inicio IS NOT NULL AS vigencia_confirmada, r.data_referencia
+        FROM analytics_marts.fct_participacoes_comissao p
+        JOIN analytics_marts.dim_comissao c USING (comissao_id)
+        CROSS JOIN referencia r
+        WHERE p.senador_id = %(senador)s
+          AND (c.nome ILIKE 'comiss%%' OR c.nome ILIKE 'subcomiss%%')
+          AND (p.data_inicio IS NULL OR p.data_inicio <= r.data_referencia)
+          AND (p.data_fim IS NULL OR p.data_fim >= r.data_referencia)
+        ORDER BY vigencia_confirmada DESC, c.nome, p.cargo
+        """,
+        {"senador": int(senador_id)},
+    )
+
+
 def estrutura_gabinete(filtros=None):
     """Pergunta 12: quantitativos anuais de pessoal publicados pelo Senado."""
     f = _filtros(filtros)

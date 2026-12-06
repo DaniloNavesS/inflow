@@ -42,7 +42,14 @@ if tema == "Comissões":
         "vinculos_sem_inicio_conhecido": comum.coluna_numero("Sem data de início",
                                                              "Vínculos que não entram na contagem"),
     }, chave="atuacao_comissoes", selecionavel=True, altura=520)
-    _abrir(df, escolha)
+    if escolha is None:
+        ui.dica("Clique num senador para ver as comissões que ele integra.")
+    else:
+        linha = df.iloc[escolha]
+        ui.secao(f"Comissões de {linha['nome']}", f"{ui.grupo(linha['partido_atual'] or '—')} · {linha['uf_atual'] or '—'}")
+        comum.lista_comissoes(linha["senador_id"])
+        st.page_link(comum.PAGINAS["senador"], label="Abrir o perfil completo", icon=":material/arrow_forward:",
+                     query_params={"senador": str(int(linha["senador_id"]))})
     st.caption(
         f"Comissões e subcomissões distintas com vínculo vigente em {referencias} (data de referência da última "
         "publicação dos modelos); frentes, grupos parlamentares e conselhos não entram. Vínculos sem data de "

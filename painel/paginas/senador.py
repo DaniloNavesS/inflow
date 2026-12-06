@@ -143,5 +143,7 @@ ui.kpis([
     ("Presenças documentadas", ui.inteiro(presenca["sessoes_com_presenca_documentada"].sum()) if not presenca.empty else "—",
      "Nas sessões coletadas do Diário do Senado"),
 ])
+ui.secao("Comissões que integra", "titular ou suplente")
+comum.lista_comissoes(senador)
 st.caption("Presença não é taxa de comparecimento: só uma amostra de sessões do Diário do Senado foi coletada. "
            "Zero comissões confirmadas não prova ausência de vínculo.")

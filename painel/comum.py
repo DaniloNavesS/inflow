@@ -146,3 +146,31 @@ def tabela(df, colunas, chave=None, selecionavel=False, altura="auto"):
         return linhas[0] if linhas else None
     st.dataframe(df, key=chave, **opcoes_df)
     return None
+
+
+def lista_comissoes(senador_id):
+    """Comissões que o senador integra na data de referência (mesma regra da contagem da P7)."""
+    import ui  # noqa: PLC0415
+
+    df = consultar("comissoes_do_senador", int(senador_id))
+    if df.empty:
+        ui.vazio("Nenhuma comissão com vínculo vigente",
+                 "Zero comissões confirmadas não prova ausência de vínculo: a origem pode não trazer a data.")
+        return df
+    confirmada = df["vigencia_confirmada"].astype(bool)
+    confirmadas, sem_inicio = df.loc[confirmada], df.loc[~confirmada]
+    referencia = pd.Timestamp(df["data_referencia"].iloc[0]).strftime("%d/%m/%Y")
+    ui.dica(f"{confirmadas['comissao_id'].nunique()} comissão(ões) com vínculo vigente em {referencia}.")
+    colunas = {
+        "nome": coluna_texto("Comissão"),
+        "sigla": coluna_texto("Sigla"),
+        "cargo": coluna_texto("Cargo"),
+        "data_inicio": st.column_config.DateColumn("Desde", format="DD/MM/YYYY"),
+    }
+    if not confirmadas.empty:
+        tabela(confirmadas, colunas)
+    if not sem_inicio.empty:
+        with st.expander(f"Vínculos sem data de início ({len(sem_inicio)})", icon=":material/help:"):
+            st.caption("A origem não informa quando começaram; por isso ficam fora da contagem.")
+            tabela(sem_inicio, {k: v for k, v in colunas.items() if k != "data_inicio"})
+    return df

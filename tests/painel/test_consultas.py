@@ -150,6 +150,16 @@ def test_secoes_institucionais_trazem_todas_as_linhas(sql, funcao, mart):
     assert len(funcao()) == escalar(sql, f"SELECT count(*) FROM analytics_marts.{mart}")
 
 
+def test_comissoes_do_senador_batem_com_a_contagem_da_p7(sql):
+    contagem = consultas.comissoes_por_senador()
+    assert not contagem.empty
+    for linha in contagem.itertuples():
+        detalhe = consultas.comissoes_do_senador(linha.senador_id)
+        confirmada = detalhe["vigencia_confirmada"].astype(bool)
+        assert detalhe.loc[confirmada, "comissao_id"].nunique() == linha.comissoes_com_vigencia_confirmada, linha.nome
+        assert int((~confirmada).sum()) == linha.vinculos_sem_inicio_conhecido, linha.nome
+
+
 def _app():
     from streamlit.testing.v1 import AppTest
 

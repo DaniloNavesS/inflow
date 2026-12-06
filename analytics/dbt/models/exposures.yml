@@ -11,15 +11,16 @@ exposures:
     description: >-
       Painel em `painel/app.py`; as consultas ficam em `painel/consultas.py` e leem só
       `analytics_marts` (e `monitoring.pipeline_runs` para a data de atualização), numa sessão
-      somente leitura. A aba "Gastos (CEAPS)" abre com a pergunta central: o gasto mensal do
-      senador (`valor_total`) contra a média dos pares de partido e UF. Guia:
-      docs/consumo/painel.mdx.
+      somente leitura. As páginas ficam em `painel/paginas/`; a pergunta central (gasto mensal do
+      senador, `valor_total`, contra a média dos pares de partido e UF) aparece em Partidos e no
+      perfil do senador, que também lista as comissões de cada um. Guia: docs/consumo/painel.mdx.
     owner:
       name: Yan Guimarães
     depends_on:
       - ref('agg_despesas_mensais')
       - ref('agg_despesas_mensais_fornecedor_categoria')
       - ref('dim_categoria_despesa')
+      - ref('dim_comissao')
       - ref('dim_documento_dsf')
       - ref('dim_fornecedor')
       - ref('dim_senador')
@@ -27,6 +28,7 @@ exposures:
       - ref('fct_despesas')
       - ref('fct_despesas_mensais')
       - ref('fct_estrutura_gabinete')
+      - ref('fct_participacoes_comissao')
       - ref('gestao_comissoes_senador')
       - ref('gestao_comparacao_despesas_mensais')
       - ref('gestao_maior_categoria')
