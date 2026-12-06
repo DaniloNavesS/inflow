@@ -15,14 +15,23 @@ CHAVES_FILTRO = ("anos", "partidos", "ufs", "senadores", "categorias")
 
 
 def conectar():
+    """Local: DB_HOST, DB_PORT... do Compose. Em deploy: DATABASE_URL, a URL do Postgres gerenciado.
+
+    DB_SSLMODE (por exemplo `require`) vale nos dois casos; Postgres na nuvem costuma exigir SSL.
+    """
+    extras = {"connect_timeout": 5,
+              "options": "-c statement_timeout=10000 -c default_transaction_read_only=on"}
+    if os.getenv("DB_SSLMODE"):
+        extras["sslmode"] = os.getenv("DB_SSLMODE")
+    if os.getenv("DATABASE_URL"):
+        return psycopg2.connect(os.getenv("DATABASE_URL"), **extras)
     return psycopg2.connect(
         host=os.getenv("DB_HOST", "postgres"),
         port=os.getenv("DB_PORT", "5432"),
         dbname=os.getenv("DB_NAME", "inflow_db"),
         user=os.getenv("DB_USER", "inflow_user"),
         password=os.getenv("DB_PASSWORD", "inflow_pass"),
-        connect_timeout=5,
-        options="-c statement_timeout=10000 -c default_transaction_read_only=on",
+        **extras,
     )
 
 
