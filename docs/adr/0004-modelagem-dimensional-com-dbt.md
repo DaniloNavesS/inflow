@@ -183,6 +183,28 @@ Os limiares abaixo orientam uma nova avaliação; não são ganhos inferidos de 
 - Se houver leitores durante a carga ou mais de um escritor, revisar a publicação dos
   marts e a concorrência, em vez de presumir atomicidade do comando `dbt build`.
 
+## Revisão dos gatilhos na E4
+
+Revisão de 2026-12-06, feita por Vilmar Fagundes, com a série 2020–2025 carregada. Situação:
+**disparou** (o limiar foi atingido), **não disparou** ou **sem limiar** (o gatilho não tem número
+para comparar). Medição: `scripts/adr/revisao_gatilhos.py`, com o resultado em
+[gatilhos.txt](/data/adr-gatilhos/gatilhos.txt).
+
+| Gatilho | Medido | Situação | O que fizemos |
+|---|---|---|---|
+| Origem chegar a **100 mil despesas**; transformação acima de **10 min** em três execuções | 111.837 despesas; `dbt build` completo (223 nós) em 34 s, o último registrado em `analytics/dbt/logs/` | disparou | Reavaliado: a reconstrução integral continua barata, e modelos incrementais não se justificam |
+| Consulta de gestão acima de **2 s** em três medições; dimensão perdida no grão mensal | Maior consulta medida nesta revisão: 12 ms; leitura do mart completo: 40 ms ([ADR 0006](./0006-disponibilizacao-dos-dados-para-consumo.md)) | não disparou | Mantido |
+| Incluir outro ano sem revalidar o contexto | A série 2020–2025 entrou nos marts, mas o contexto de partido e UF só existe para 2024 | disparou | Regra seguida: o contexto não foi estendido, os outros anos ficam sem comparação (nenhuma competência comparável) e P1 se limita a 2024 |
+| Exigência de assiduidade, votos ou atipicidade | P1 a P4 não exigem | não disparou | Mantido |
+| Leitores durante a carga ou mais de um escritor | O painel, o agente e a fila leem enquanto o Airflow publica, às 06h | disparou | Medimos (ver abaixo). A publicação por recriação é mantida |
+
+**Leitores durante a publicação.** Numa cópia do mart, repetimos 20 vezes os comandos que o dbt
+executa para recriar uma tabela (criar `__dbt_tmp`, renomear, confirmar e apagar `__dbt_backup`),
+com 4 leitores consultando sem parar. Foram 14.601 leituras, **nenhum erro e nenhuma resposta
+diferente**; a maior espera de um leitor foi de 42 ms. O leitor vê a tabela antiga ou a nova,
+nunca uma metade. Quanto a escritores, ingestão, lake e dbt dividem o pool `inflow_exclusivo`, de
+uma vaga, e não rodam ao mesmo tempo.
+
 ## Evidências no repositório
 
 - [PR #35: integração da modelagem à develop](https://github.com/DaniloNavesS/inflow/pull/35).

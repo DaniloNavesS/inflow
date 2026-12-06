@@ -1,0 +1,41 @@
+# Benchmark de escala do lake
+
+reais: todas as linhas de oltp.despesas, sem alterar a origem
+
+Medianas com cache aquecido. Aceleração > 1 significa menor tempo que PostgreSQL.
+
+| Linhas | Consulta | Formato | Layout | PostgreSQL ms | Arquivo ms | Aceleração | Consultas para amortizar |
+|---:|---|---|---|---:|---:|---:|---:|
+| 111837 | agregacao_completa | parquet | ano_mes | 69.398 | 19.821 | 3.50x | 82 |
+| 111837 | agregacao_completa | delta | sem_particao | 69.398 | 26.734 | 2.60x | 75 |
+| 111837 | agregacao_completa | iceberg | sem_particao | 69.398 | 27.177 | 2.55x | 98 |
+| 111837 | agregacao_completa | delta | ano_mes | 69.398 | 23.377 | 2.97x | 63 |
+| 111837 | agregacao_completa | parquet | sem_particao | 69.398 | 19.735 | 3.52x | 65 |
+| 111837 | agregacao_completa | iceberg | ano_mes | 69.398 | 25.157 | 2.76x | 94 |
+| 111837 | filtro_mensal | parquet | ano_mes | 2.442 | 8.861 | 0.28x | não |
+| 111837 | filtro_mensal | delta | sem_particao | 2.442 | 16.951 | 0.14x | não |
+| 111837 | filtro_mensal | iceberg | sem_particao | 2.442 | 9.983 | 0.24x | não |
+| 111837 | filtro_mensal | delta | ano_mes | 2.442 | 13.311 | 0.18x | não |
+| 111837 | filtro_mensal | parquet | sem_particao | 2.442 | 8.468 | 0.29x | não |
+| 111837 | filtro_mensal | iceberg | ano_mes | 2.442 | 9.534 | 0.26x | não |
+| 111837 | busca_por_id | parquet | ano_mes | 0.954 | 11.608 | 0.08x | não |
+| 111837 | busca_por_id | delta | sem_particao | 0.954 | 28.232 | 0.03x | não |
+| 111837 | busca_por_id | iceberg | sem_particao | 0.954 | 20.491 | 0.05x | não |
+| 111837 | busca_por_id | delta | ano_mes | 0.954 | 13.185 | 0.07x | não |
+| 111837 | busca_por_id | parquet | sem_particao | 0.954 | 11.495 | 0.08x | não |
+| 111837 | busca_por_id | iceberg | ano_mes | 0.954 | 7.773 | 0.12x | não |
+
+## Primeiro volume observado com vantagem de consulta
+
+- agregacao_completa/sem_particao: 111,837 linhas.
+- filtro_mensal/sem_particao: não encontrado nos volumes testados.
+- busca_por_id/sem_particao: não encontrado nos volumes testados.
+- agregacao_completa/ano_mes: 111,837 linhas.
+- filtro_mensal/ano_mes: não encontrado nos volumes testados.
+- busca_por_id/ano_mes: não encontrado nos volumes testados.
+
+Esses pontos são observações, não limiares universais nem garantia de vantagem estável.
+Amortização considera consultas idênticas entre exportações. Atualizações frequentes podem eliminar a vantagem.
+O experimento não mede concorrência, cache frio, CDC ou custo operacional; não extrapole para outras distribuições.
+O tamanho PostgreSQL inclui índices; Iceberg usa catálogo SQLite cujo tamanho não está no tamanho do warehouse.
+Parquet é formato de arquivo; Delta e Iceberg gerenciam tabelas sobre arquivos. DuckDB executa as consultas.

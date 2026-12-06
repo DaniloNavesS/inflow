@@ -180,9 +180,37 @@ sem efeito sobre dados ou consumidores. Os resultados das consultas não mudam.
 - A publicação passar a ser incremental: rever o `post_hook`, porque o `ANALYZE` integral
   deixaria de ser proporcional à alteração.
 
+## Revisão dos gatilhos na E4
+
+Revisão de 2026-12-06, feita por Vilmar Fagundes, com a série 2020–2025 carregada. Situação:
+**disparou** (o limiar foi atingido), **não disparou** ou **sem limiar** (o gatilho não tem número
+para comparar). Medição: `scripts/adr/revisao_gatilhos.py`, com o resultado em
+[gatilhos.txt](/data/adr-gatilhos/gatilhos.txt).
+
+| Gatilho | Medido | Situação | O que fizemos |
+|---|---|---|---|
+| Consulta de gestão acima de **2 s** em três medições | Maior consulta medida nesta revisão: 12 ms | não disparou | Mantido |
+| Consulta seletiva sobre um agregado acima de **300 páginas** | "Maiores fornecedores" de um senador, no painel: **953 páginas** em `agg_despesas_mensais_fornecedor_categoria`, por Seq Scan | disparou | Índice `(senador_id, ano, mes)` declarado no `config` do agregado, com `analyze` no `post_hook` (ver abaixo) |
+| O painel filtrar a fato por outra combinação | O painel e o agente só leem `fct_despesas` para saber a data de atualização | não disparou | Mantido |
+| Publicação incremental | Nenhum modelo é incremental | não disparou | Mantido |
+
+**O índice no agregado.** Medido primeiro com um índice criado e desfeito na mesma transação:
+
+| Consulta | Sem índice | Com índice |
+|---|---|---|
+| Maiores fornecedores de um senador em 2024 (painel) | Seq Scan, 953 páginas, 12,0 ms | Bitmap Heap Scan, 170 páginas, 5,3 ms |
+| Fornecedores da fila de 2024 (P3, agente) | Seq Scan, 953 páginas, 11,0 ms | Bitmap Heap Scan, 1.167 páginas, 5,3 ms |
+
+O índice ocupa 624 kB. Ele foi declarado no modelo, publicado pelo dbt (os 4 testes do modelo
+passaram) e o plano do painel conferido depois. A consulta P3 ficou duas vezes mais rápida, mas
+continua acima de 300 páginas, porque a junção percorre o índice uma vez por competência da fila e
+repete páginas. Ela fica como o próximo ponto a observar, e não justifica outro índice enquanto
+estiver em milissegundos.
+
 ## Evidências no repositório
 
 - [Modelo `fct_despesas` com índice e `post_hook`](https://github.com/DaniloNavesS/inflow/blob/develop/analytics/dbt/models/marts/fct_despesas.sql).
+- [Modelo `agg_despesas_mensais_fornecedor_categoria` com índice e `post_hook`](https://github.com/DaniloNavesS/inflow/blob/develop/analytics/dbt/models/marts/agg_despesas_mensais_fornecedor_categoria.sql), da revisão na E4.
 - Script de medição: `scripts/adr/0005_planos_execucao.sh`.
 - Planos e resumo versionados em `documentation/static/data/adr-0005/`.
 - [Otimização de consultas](../analitica/otimizacao-consultas.mdx).

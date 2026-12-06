@@ -342,3 +342,31 @@ Migramos para insert-only (alternativa B) quando **qualquer** limiar for atingid
 
 Medir o primeiro limiar depende de tornar o UPDATE condicional, conforme a limitação acima; até lá
 o gatilho é verificado manualmente, comparando o total reembolsado do ano entre duas cargas.
+
+## Revisão dos gatilhos na E4
+
+Revisão de 2026-12-06, feita por Vilmar Fagundes, com a série 2020–2025 carregada. Situação:
+**disparou** (o limiar foi atingido), **não disparou** ou **sem limiar** (o gatilho não tem número
+para comparar). Medição: `scripts/adr/revisao_gatilhos.py`, com o resultado em
+[gatilhos.txt](/data/adr-gatilhos/gatilhos.txt).
+
+| Gatilho | Medido | Situação | O que fizemos |
+|---|---|---|---|
+| Despesas chegarem a cerca de **250 mil** | 111.837 (45% do limiar) | não disparou | Mantido |
+| Escrita ou reprocessamento virar gargalo; reprocessamento fora do SLA | Recarga da CEAPS em cerca de 10 s por ano (`ceaps_backfill`, 5 execuções); `dbt build` completo em 34 s; SLA de 26 h | não disparou | Mantido |
+| Armazenamento virar restrição | Banco inteiro com 166 MB; `oltp.despesas` com 37 MB | não disparou | Mantido |
+| Padrão de consultas mudar | O agente e a fila de verificação, novos na E4, leem os marts, não o OLTP | não disparou | Mantido |
+| Infraestrutura diferente da medida | A mesma: PostgreSQL 15 em Docker Compose | não disparou | Mantido |
+| Mais de **1%** das despesas mudar de **valor** entre duas cargas | Duas cargas seguidas de 2024 (05/10, 1 h de intervalo) com conteúdo idêntico. A fonte de hoje contra a última carga, de um a dois meses atrás: nenhum valor mudou em 111.837 | não disparou | Ver abaixo |
+| A pergunta exigir "o que a origem dizia na data X" | P1 a P4 não exigem | não disparou | Mantido |
+| `despesas` passar de **5 milhões** de linhas | 111.837 | não disparou | Mantido |
+
+**O gatilho de 1% olhava só o valor, e a fonte mudou outra coisa.** Desde a carga de 05/10, a
+CEAPS reclassificou a categoria de **786 dos 21.455 lançamentos de 2024 (3,7%)** e publicou 25
+lançamentos atrasados. Nos outros anos, só nomes e documentos de fornecedores mudaram, em 10 a 17
+lançamentos por ano. A próxima carga sobrescreve essas categorias no OLTP e muda as respostas por
+categoria (P2). Mesmo assim, não migramos para insert-only: o bronze guarda cada versão distinta
+do payload (chave `source_url` + SHA-256), e o CDC da [ADR 0002](./0002-adotamos-cdc-via-debezium-sobre-recarga-periodica.md)
+registra cada alteração quando está no ar. O que a origem dizia numa data continua recuperável. O gatilho passa a
+valer para **qualquer campo que os marts usam** (valor, categoria, fornecedor e data), medido entre
+duas cargas seguidas.
