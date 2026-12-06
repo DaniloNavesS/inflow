@@ -351,7 +351,9 @@ def secao_agente(_filtros):
         st.warning(_texto_seguro(resposta.texto))
     if resposta.aviso:
         st.caption(resposta.aviso)
-    modo = "Claude (API) com verificação automática" if resposta.modo == "claude" else "regras determinísticas"
+    rotulos = {"claude": "Claude (API)", "gpt": "GPT (API da OpenAI)"}
+    modo = (f"{rotulos[resposta.modo]} com verificação automática" if resposta.modo in rotulos
+            else "regras determinísticas")
     st.caption(f"Modo: {modo}.")
 
     if resposta.resultado is not None and resposta.resultado.linhas:

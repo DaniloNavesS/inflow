@@ -262,7 +262,7 @@ test-painel: start
 agente-test:
 	$(COMPOSE) --profile painel run --build --rm --no-deps -e ANTHROPIC_API_KEY= \
 		-v ./tests/painel:/tests/painel:ro painel \
-		python -m pytest -v -p no:cacheprovider /tests/painel/test_agente.py
+		python -m pytest -v -p no:cacheprovider /tests/painel/test_agente.py /tests/painel/test_llm.py
 
 # Destino do ETL reverso: API que recebe a fila de verificação e registra a ação do analista.
 migrate-fila: start

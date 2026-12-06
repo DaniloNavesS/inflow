@@ -17,15 +17,28 @@ e o que consegue responder.
 
 ```bash
 make painel        # http://localhost:8501, aba "Pergunte ao agente"
-make agente-test   # 93 testes de guardas, planejamento, resolução e autoavaliação (sem banco e sem LLM)
+make agente-test   # 122 testes de guardas, planejamento, resolução, autoavaliação e clientes de LLM (sem banco e sem LLM)
 make test-painel   # inclui a integração do agente com os marts publicados
 ```
 
 | Variável | Padrão | Efeito |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | vazia | Sem chave, o agente usa só regras determinísticas. Com chave, usa a API do Claude para entender perguntas livres e redigir a resposta |
+| `AGENTE_PROVEDOR` | `auto` | `anthropic` (Claude), `openai` (GPT) ou `auto`: Claude se houver `ANTHROPIC_API_KEY`, senão GPT se houver `OPENAI_API_KEY` |
+| `ANTHROPIC_API_KEY` | vazia | Chave da API do Claude |
+| `AGENTE_MODELO` | `claude-opus-5-5` | Modelo do Claude usado nas três chamadas (planejar, redigir, revisar) |
+| `OPENAI_API_KEY` | vazia | Chave da API da OpenAI |
+| `AGENTE_MODELO_OPENAI` | `gpt-6-luna` | Modelo do GPT usado nas três chamadas |
 | `AGENTE_LLM` | `ligado` | `desligado` força o modo determinístico mesmo com chave |
-| `AGENTE_MODELO` | `claude-opus-5-5` | Modelo usado nas três chamadas (planejar, redigir, revisar) |
+
+Sem nenhuma chave, o agente usa só regras determinísticas. Com chave, usa o LLM para entender
+perguntas livres e redigir a resposta. Os dois provedores recebem as mesmas instruções e o mesmo
+esquema JSON, e a resposta passa pelas mesmas checagens. No GPT, a chamada usa a Responses API com
+Structured Outputs (`strict`) e `store=False`, para a OpenAI não guardar a conversa.
+
+O modelo padrão do GPT é o `gpt-6-luna`, o mais barato das famílias GPT-6 e GPT-6.1 na
+[tabela de preços da OpenAI](https://developers.openai.com/api/docs/pricing) conferida em 06/12/2026.
+Não existe `gpt-6.1-luna`; o GPT-6.1 tem `gpt-6.1-terra` e `gpt-6.1-sol`, mais caros. Para trocar,
+basta definir `AGENTE_MODELO_OPENAI`.
 
 Nenhum serviço pago é obrigatório: sem chave, o agente responde às mesmas perguntas, com as mesmas
 consultas e checagens. O LLM só amplia o vocabulário aceito e deixa o texto mais natural. Não usamos
@@ -89,7 +102,8 @@ com os pares vem com o aviso de que estar acima da média é indicador, não irr
 
 A defesa não depende do LLM obedecer:
 
-1. **Sem capacidade a sequestrar.** O LLM só devolve JSON num esquema fechado (`output_config.format`):
+1. **Sem capacidade a sequestrar.** O LLM só devolve JSON num esquema fechado (`output_config.format` no
+   Claude, Structured Outputs `strict` no GPT):
    uma ferramenta entre oito e parâmetros em texto. Esses parâmetros passam pela resolução, que aceita
    apenas valores lidos dos marts. Não existe ferramenta de SQL livre, de rede ou de escrita.
 2. **Dado marcado como dado.** A pergunta vai entre `<pergunta>` e os resultados entre `<fatos>`, e as
@@ -136,6 +150,12 @@ Também há limite de 30 perguntas por sessão do painel e de 400 caracteres por
 - LLM fora do ar: o agente continua respondendo;
 - nome de fornecedor com instrução embutida: a ordem não chega à tela;
 - o log de auditoria não guarda a pergunta.
+
+`tests/painel/test_llm.py` cobre os clientes de LLM, também sem rede e sem chave: a escolha do
+provedor por `AGENTE_PROVEDOR` e pelas chaves, o modelo padrão `gpt-6-luna`, os três esquemas
+aceitos no modo `strict` da OpenAI, a chamada montada com `store=False`, e resposta truncada,
+recusa, JSON inválido e erros da API (conexão, limite, chave, modelo inexistente) virando modo
+determinístico. Uma chamada real ao GPT ainda não foi feita: precisa de `OPENAI_API_KEY`.
 
 `tests/painel/test_consultas.py` confere, contra os marts publicados, que a fila bate com SQL direto,
 que as categorias somam 100%, que nenhum fornecedor pessoa física sai com nome e que todas as

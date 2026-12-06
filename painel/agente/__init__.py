@@ -10,7 +10,7 @@ O fluxo de uma pergunta é fixo e cada etapa pode encerrar a resposta:
 6. redação             (redator.py)      texto a partir dos fatos; LLM opcional
 7. autoavaliação       (verificador.py)  números, nomes, linguagem e formato conferidos contra os fatos
 
-O LLM nunca escreve SQL, nunca escolhe tabela e nunca vê credenciais. Sem ANTHROPIC_API_KEY,
-o agente funciona em modo determinístico.
+O LLM (Claude ou GPT, ver llm.py) nunca escreve SQL, nunca escolhe tabela e nunca vê credenciais.
+Sem ANTHROPIC_API_KEY nem OPENAI_API_KEY, o agente funciona em modo determinístico.
 """
 from .agente import Agente, Resposta  # noqa: F401

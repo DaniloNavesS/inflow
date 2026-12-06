@@ -8,8 +8,8 @@ from dataclasses import dataclass, field
 
 from .ferramentas import AVISO_INDICADOR, FERRAMENTAS, FonteMarts, Resultado
 from .guardas import avaliar_entrada
-from .llm import (ESQUEMA_AVALIACAO, ESQUEMA_REDACAO, ClienteClaude, LLMIndisponivel,
-                  instrucoes_avaliador)
+from .llm import (ESQUEMA_AVALIACAO, ESQUEMA_REDACAO, LLMIndisponivel, criar_cliente,
+                  instrucoes_avaliador, provedor)
 from .planejador import ESQUEMA_PLANO, Plano, instrucoes_planejador, planejar_regras
 from .redator import instrucoes_redator, mensagem_redator, redigir_modelo
 from .resolucao import resolver
@@ -63,11 +63,11 @@ class Agente:
     def __init__(self, fonte=None, llm=None, usar_llm=None):
         self.fonte = fonte or FonteMarts()
         if usar_llm is None:
-            usar_llm = ClienteClaude.disponivel()
+            usar_llm = provedor() is not None
         self.llm = llm
         if usar_llm and self.llm is None:
             try:
-                self.llm = ClienteClaude()
+                self.llm = criar_cliente()
             except LLMIndisponivel:
                 self.llm = None
         self._catalogo = None
@@ -149,7 +149,11 @@ class Agente:
 
     @property
     def _modo(self):
-        return "claude" if self.llm else "regras"
+        return getattr(self.llm, "modo", "claude") if self.llm else "regras"
+
+    @property
+    def _rotulo(self):
+        return getattr(self.llm, "rotulo", "Claude")
 
     # ------------------------------------------------------------------ etapas
     def _planejar(self, texto, etapas):
@@ -161,11 +165,11 @@ class Agente:
                 plano = Plano(bruto["categoria"],
                               None if bruto["ferramenta"] == "nenhuma" else bruto["ferramenta"],
                               {k: bruto.get(k) for k in ("senador", "partido", "uf", "ano", "limiar", "grupo", "termo")},
-                              bruto.get("motivo", ""), "claude")
+                              bruto.get("motivo", ""), self._rotulo)
                 if plano.categoria in ("consulta", "explicacao") and plano.ferramenta not in FERRAMENTAS:
                     plano = None
             except (LLMIndisponivel, KeyError, TypeError) as erro:
-                etapas.append(("Planejamento (Claude)", "indisponível", str(erro)))
+                etapas.append((f"Planejamento ({self._rotulo})", "indisponível", str(erro)))
         if plano is None:
             plano = planejar_regras(texto, self.catalogo)
         # Temas que a plataforma sabidamente não cobre valem mesmo se o LLM achar outra ferramenta.
@@ -215,7 +219,7 @@ class Agente:
                                           mensagem_redator(pergunta, nome, params, resultado, feedback),
                                           ESQUEMA_REDACAO, esforco="medium")["resposta"].strip()
                 except (LLMIndisponivel, KeyError, TypeError) as erro:
-                    etapas.append(("Redação (Claude)", "indisponível", str(erro)))
+                    etapas.append((f"Redação ({self._rotulo})", "indisponível", str(erro)))
                     break
                 v = verificar(texto, fatos, pergunta, nomes, canarios)
                 if v.aprovada:
@@ -223,7 +227,7 @@ class Agente:
                 etapas.append((f"Autoavaliação (tentativa {tentativa})", "aprovada" if v.aprovada else "reprovada",
                                "; ".join(v.problemas) or "todas as checagens passaram"))
                 if v.aprovada:
-                    return texto, v, "claude"
+                    return texto, v, self._modo
                 feedback = v.problemas
         texto = redigir_modelo(nome, params, resultado)
         v = verificar(texto, fatos, pergunta, nomes, canarios)
