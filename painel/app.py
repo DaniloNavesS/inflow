@@ -25,6 +25,7 @@ PAGINAS = [
     st.Page(comum.PAGINAS["assistente"], title="Assistente", icon=":material/smart_toy:", url_path="assistente"),
 ]
 atual = st.navigation(PAGINAS, position="top")
+ui.botao_tema(["", *(p.url_path for p in PAGINAS if p.url_path)])
 
 try:
     comum.datas()

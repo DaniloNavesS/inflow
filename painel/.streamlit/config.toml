@@ -1,9 +1,7 @@
 # Tema do painel: tokens do design system do Mandato Aberto (docs/processo/design-system.mdx).
 # Azul profundo como cor de marca, neutros frios e acentos pontuais em verde e amarelo.
 
-# Tema único, claro: o painel não acompanha o modo escuro do sistema.
 [theme]
-base = "light"
 font = "Geist:https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap, system-ui, sans-serif"
 codeFont = "Geist Mono:https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&display=swap, ui-monospace, monospace"
 headingFontWeights = [650, 620, 600, 600, 600, 600]
@@ -13,6 +11,8 @@ baseRadius = "0.625rem"
 buttonRadius = "0.625rem"
 showSidebarBorder = false
 showWidgetBorder = true
+
+[theme.light]
 primaryColor = "#1846C7"
 backgroundColor = "#F5F7FB"
 secondaryBackgroundColor = "#EBF0F8"
@@ -28,6 +28,37 @@ redColor = "#D14343"
 chartCategoricalColors = ["#1846C7", "#0E9F6E", "#E0A800", "#5B8DEF", "#0B2A6F", "#2BB3A3", "#E07A1F", "#8C6CE0", "#9AA6BC", "#D14343", "#38A3D9", "#B08A2E", "#4F5D78", "#7FB2FF", "#5FC492", "#F2C94C"]
 chartSequentialColors = ["#EAF0FE", "#D2DFFC", "#B3C8F8", "#8FAEF3", "#6A91EC", "#4775E2", "#2D5DD6", "#1846C7", "#11379E", "#0B2A6F"]
 
+[theme.light.sidebar]
+backgroundColor = "#071A44"
+secondaryBackgroundColor = "#0E2A63"
+textColor = "#E4EBF8"
+primaryColor = "#8FB0FF"
+borderColor = "#1D3A78"
+linkColor = "#B8CCFF"
+
+[theme.dark]
+primaryColor = "#6E98FF"
+backgroundColor = "#070D1A"
+secondaryBackgroundColor = "#0F182C"
+textColor = "#E6ECF8"
+linkColor = "#8FB0FF"
+borderColor = "#1E2B45"
+dataframeBorderColor = "#1E2B45"
+dataframeHeaderBackgroundColor = "#0F182C"
+blueColor = "#6E98FF"
+greenColor = "#34C38F"
+yellowColor = "#F5C542"
+redColor = "#F06C6C"
+chartCategoricalColors = ["#6E98FF", "#34C38F", "#F5C542", "#A9C2FF", "#3E6FE8", "#2BC4B3", "#F0954A", "#A98DF0", "#7D8AA5", "#F06C6C", "#5BBCEB", "#D2AE52", "#B8C3D9", "#2F55C4", "#7AD9A9", "#F9DE8A"]
+chartSequentialColors = ["#0F1E3D", "#142A57", "#1A3773", "#21458F", "#2A55AC", "#3566C7", "#4778DD", "#6E98FF", "#99B6FF", "#C7D6FF"]
+
+[theme.dark.sidebar]
+backgroundColor = "#050B17"
+secondaryBackgroundColor = "#0F182C"
+textColor = "#E4EBF8"
+primaryColor = "#8FB0FF"
+borderColor = "#16213A"
+linkColor = "#B8CCFF"
 
 [client]
 # Sem botão "Deploy" nem menu de desenvolvedor: o painel é para o usuário final.

@@ -12,7 +12,7 @@ registra os tokens, os componentes e o mascote, para que uma tela nova pareça p
 
 | Arquivo | O que define |
 |---|---|
-| `painel/.streamlit/config.toml` | Tema claro e escuro, fontes, raios, paleta dos gráficos e barra de ferramentas mínima (sem "Deploy") |
+| `painel/.streamlit/config.toml` | Tema claro e escuro, fontes, raios, paleta dos gráficos e barra de ferramentas mínima (sem "Deploy"). O seletor "Claro / Escuro" no cabeçalho (`ui.botao_tema`) grava a escolha no navegador, para todas as páginas |
 | `painel/ui.py` | Tokens `--ma-*`, CSS global e componentes (`pagina`, `secao`, `kpis`, `ranking`, `atalhos`, `vazio`, `erro`, `perfil`, chat) |
 | `painel/comum.py` | Cache das consultas, navegação entre páginas e configuração das tabelas |
 | `painel/chat.py` | Conversa com o agente, usada no balão flutuante e na página do assistente |

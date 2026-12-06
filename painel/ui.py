@@ -5,6 +5,7 @@ montam as telas com estes componentes. Os tokens estão documentados em
 docs/processo/design-system.mdx e o tema base em .streamlit/config.toml.
 """
 import base64
+import json
 from html import escape
 from pathlib import Path
 
@@ -38,11 +39,11 @@ TOKENS = {
 
 
 def tema():
-    """Tema do painel: fixo no claro (config.toml). Os tokens escuros ficam para uso futuro.
-
-    st.context.theme segue a preferência do sistema, não o tema fixo do app; por isso não é usado.
-    """
-    return "light"
+    """'light' ou 'dark': o tema ativo no navegador (escolhido no botão de tema ou pelo sistema)."""
+    try:
+        return "dark" if st.context.theme.type == "dark" else "light"
+    except Exception:  # noqa: BLE001 - AppTest e versões sem st.context.theme
+        return "light"
 
 
 def grupo(nome):
@@ -85,6 +86,10 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 [data-testid="stHeader"] { background: color-mix(in srgb, var(--ma-fundo) 86%%, transparent);
   backdrop-filter: saturate(150%%) blur(14px); border-bottom: 1px solid var(--ma-borda); }
 [data-testid="stHeader"] a { text-decoration: none; }
+
+/* Botão de tema, fixo à direita do cabeçalho */
+.st-key-ma-tema { position: fixed !important; top: 11px; right: 18px; z-index: 1000001; width: 176px !important; }
+.st-key-ma-tema iframe { display: block; color-scheme: normal; }
 
 /* ---------- Página ---------- */
 .ma-pagina { margin: .5rem 0 2rem; }
@@ -283,6 +288,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   .ma-kpi, .ma-kpi + .ma-kpi { padding: .9rem .75rem .9rem 0; }
   .ma-kpi:nth-child(even) { padding-left: .75rem; }
   .st-key-ma-balao { right: 16px; bottom: 16px; }
+  .st-key-ma-tema { right: 10px; }
   .st-key-ma-balao::before { display: none; }
   .st-key-ma-balao button { width: 58px !important; height: 58px; border-radius: 18px; background-size: 46px 46px !important; }
   [data-testid="stChatMessage"]:has(.ma-msg-usuario) [data-testid="stChatMessageContent"] { max-width: 90%%; }
@@ -296,6 +302,60 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 def aplicar_estilos():
     variaveis = " ".join(f"--ma-{k}: {v};" for k, v in TOKENS[tema()].items())
     st.html(f"<style>{_CSS % {'vars': variaveis, 'mascote': _data_uri('mascote')}}</style>")
+
+
+# ---------------------------------------------------------------- botão de tema
+
+_SOL = ('<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" '
+        'stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7'
+        'l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>')
+_LUA = ('<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" '
+        'stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>')
+
+
+def botao_tema(caminhos):
+    """Seletor Claro | Escuro no cabeçalho.
+
+    O Streamlit não troca o tema por Python: o botão grava a escolha onde o próprio Streamlit a guarda
+    (localStorage, chave stActiveTheme-<caminho>-v2, para todas as páginas) e recarrega a página.
+    """
+    import streamlit.components.v1 as components  # noqa: PLC0415
+
+    t = TOKENS[tema()]
+    atual = "Dark" if tema() == "dark" else "Light"
+    html = f"""<!doctype html><html><head><style>
+html, body {{ margin: 0; background: transparent; font-family: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif; }}
+.seg {{ display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: {t['superficie-2']};
+  border: 1px solid {t['borda']}; }}
+button {{ display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0;
+  border-radius: 7px; background: transparent; color: {t['texto-3']}; font: 560 12.5px inherit; font-family: inherit;
+  cursor: pointer; transition: background .15s ease, color .15s ease; }}
+button:hover {{ color: {t['texto']}; }}
+button.on {{ background: {t['superficie']}; color: {t['texto']}; box-shadow: 0 1px 2px rgba(0,0,0,.12); cursor: default; }}
+button:focus-visible {{ outline: 2px solid {t['marca']}; outline-offset: 1px; }}
+</style></head><body>
+<div class="seg" role="group" aria-label="Tema">
+  <button data-tema="Light" aria-pressed="{str(atual == 'Light').lower()}">{_SOL}Claro</button>
+  <button data-tema="Dark" aria-pressed="{str(atual == 'Dark').lower()}">{_LUA}Escuro</button>
+</div>
+<script>
+const atual = {json.dumps(atual)};
+const caminhos = {json.dumps(list(caminhos))};
+document.querySelectorAll("button").forEach((b) => {{
+  if (b.dataset.tema === atual) b.classList.add("on");
+  b.addEventListener("click", () => {{
+    if (b.dataset.tema === atual) return;
+    const pai = window.parent;
+    const aqui = pai.location.pathname;
+    const base = aqui.slice(0, aqui.lastIndexOf("/") + 1);
+    const todos = new Set([aqui, ...caminhos.map((c) => base + c)]);
+    todos.forEach((c) => pai.localStorage.setItem(`stActiveTheme-${{c}}-v2`, JSON.stringify(b.dataset.tema)));
+    pai.location.reload();
+  }});
+}});
+</script></body></html>"""
+    with st.container(key="ma-tema"):
+        components.html(html, height=38)
 
 
 # ---------------------------------------------------------------- formatação (padrão brasileiro)
