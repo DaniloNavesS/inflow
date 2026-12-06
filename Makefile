@@ -45,6 +45,7 @@ help:
 		'  make test-lake        Roda os testes da camada analítica' \
 		'  make models           Publica os modelos dimensionais com dbt' \
 		'  make models-docs      Gera catálogo e linhagem dos modelos dbt' \
+		'  make catalogo         Gera o catálogo e a linhagem publicados no site (em /catalogo/)' \
 		'  make models-context   Atualiza contexto histórico oficial do ano (padrão 2024)' \
 		'  make test-models      Valida os modelos em PostgreSQL descartável' \
 		'  make quality          Roda os testes de qualidade nos modelos publicados e resume por dimensão' \
@@ -211,7 +212,7 @@ db-shell:
 clean:
 	$(COMPOSE) down -v
 
-.PHONY: models models-docs models-prepare test-models
+.PHONY: models models-docs models-prepare test-models catalogo
 models-prepare:
 	mkdir -p analytics/dbt/target analytics/dbt/logs
 
@@ -223,6 +224,10 @@ test-models:
 
 models-docs: start models-prepare
 	$(COMPOSE) run --build --rm modeling docs generate
+
+# Catálogo publicado: HTML único gerado em PostgreSQL descartável e copiado para o site.
+catalogo:
+	bash scripts/catalogo/gerar.sh
 
 # Qualidade: testa os marts já publicados (sem reconstruir) e resume por dimensão.
 # run_results.json é apagado antes para que uma falha de conexão não reporte o resultado

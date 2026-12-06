@@ -44,3 +44,6 @@ Thumbs.db
 analytics/dbt/target/
 analytics/dbt/logs/
 analytics/dbt/dbt_packages/
+
+# Catálogo gerado por `make catalogo` (no site, é gerado pelo workflow de deploy)
+documentation/static/catalogo/
