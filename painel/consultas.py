@@ -375,3 +375,115 @@ def cobertura_dsf():
         ORDER BY ss.data_sessao, d.codigo_diario
         """
     )
+
+
+# ------------------------------------------------- Fila de verificação (perguntas P1 a P3)
+# Competência na fila: em exercício, comparável ao partido e à UF, e com desvio percentual igual ou
+# acima do limiar nas duas comparações. O limiar é parâmetro da métrica (padrão 50%), não constante.
+
+_FILA = """
+    SELECT senador_id, ano, mes
+    FROM analytics_marts.gestao_comparacao_despesas_mensais
+    WHERE em_exercicio_no_mes AND ano = %(ano)s
+      AND status_comparacao_partido = 'COMPARAVEL' AND status_comparacao_uf = 'COMPARAVEL'
+      AND desvio_percentual_partido >= %(limiar)s AND desvio_percentual_uf >= %(limiar)s
+"""
+
+
+def fila_verificacao(ano, limiar=50, partidos=(), ufs=()):
+    """P1: competências 'limiar'% ou mais acima da média dos pares do partido e da UF."""
+    params = {"ano": int(ano), "limiar": float(limiar), "partidos": list(partidos), "ufs": list(ufs)}
+    return _consultar(
+        f"""
+        SELECT s.senador_id, s.nome, c.competencia, c.partido_competencia, c.uf_competencia,
+               c.valor_total, c.media_pares_partido, c.desvio_percentual_partido,
+               c.diferenca_media_partido, c.quantidade_pares_partido,
+               c.media_pares_uf, c.desvio_percentual_uf, c.quantidade_pares_uf
+        FROM analytics_marts.gestao_comparacao_despesas_mensais c
+        JOIN ({_FILA}) f USING (senador_id, ano, mes)
+        JOIN analytics_marts.dim_senador s USING (senador_id)
+        WHERE {_clausula('c.partido_competencia', 'partidos', params['partidos'], 'text')}
+          AND {_clausula('c.uf_competencia', 'ufs', params['ufs'], 'text')}
+        ORDER BY c.diferenca_media_partido DESC, s.nome, c.competencia
+        """,
+        params,
+    )
+
+
+def categorias_fila(ano, limiar=50):
+    """P2: participação de cada categoria no gasto das competências da fila e nas demais."""
+    return _consultar(
+        f"""
+        WITH fila AS ({_FILA}),
+        base AS (
+            SELECT a.categoria_id, (f.senador_id IS NOT NULL) AS na_fila, sum(a.valor_total) AS valor
+            FROM analytics_marts.agg_despesas_mensais a
+            LEFT JOIN fila f USING (senador_id, ano, mes)
+            WHERE a.ano = %(ano)s
+            GROUP BY 1, 2
+        )
+        SELECT c.tipo_despesa,
+               coalesce(sum(valor) FILTER (WHERE na_fila), 0) AS valor_fila,
+               round(100 * coalesce(sum(valor) FILTER (WHERE na_fila), 0)
+                     / nullif(sum(sum(valor) FILTER (WHERE na_fila)) OVER (), 0), 1) AS pct_fila,
+               round(100 * coalesce(sum(valor) FILTER (WHERE NOT na_fila), 0)
+                     / nullif(sum(sum(valor) FILTER (WHERE NOT na_fila)) OVER (), 0), 1) AS pct_demais
+        FROM base JOIN analytics_marts.dim_categoria_despesa c USING (categoria_id)
+        GROUP BY c.tipo_despesa
+        ORDER BY pct_fila DESC NULLS LAST, c.tipo_despesa
+        """,
+        {"ano": int(ano), "limiar": float(limiar)},
+    )
+
+
+def fornecedores_fila(ano, limiar=50, limite=10):
+    """P3: fornecedores que mais receberam nas competências da fila.
+
+    Fornecedor pessoa física (CPF, mascarado ou não) sai sem nome nem documento: o dado pessoal
+    não é necessário para priorizar a verificação (minimização, LGPD art. 6º, III).
+    """
+    return _consultar(
+        f"""
+        WITH fila AS ({_FILA})
+        SELECT d.fornecedor_id,
+               CASE WHEN fo.documento LIKE '%%*%%'
+                         OR length(regexp_replace(fo.documento, '[^0-9]', '', 'g')) = 11
+                    THEN 'Pessoa física (nome omitido)' ELSE fo.razao_social END AS fornecedor,
+               count(DISTINCT d.senador_id) AS senadores,
+               count(DISTINCT (d.senador_id, d.mes)) AS competencias,
+               sum(d.valor_total) AS valor_total
+        FROM analytics_marts.agg_despesas_mensais_fornecedor_categoria d
+        JOIN fila f USING (senador_id, ano, mes)
+        JOIN analytics_marts.dim_fornecedor fo USING (fornecedor_id)
+        WHERE d.ano = %(ano)s
+        GROUP BY 1, 2
+        ORDER BY valor_total DESC, d.fornecedor_id
+        LIMIT %(limite)s
+        """,
+        {"ano": int(ano), "limiar": float(limiar), "limite": int(limite)},
+    )
+
+
+def catalogo_agente():
+    """Valores válidos para o agente resolver parâmetros (lista fechada, lida dos marts)."""
+    return {
+        "senadores": _consultar(
+            "SELECT senador_id, nome, partido_atual, uf_atual FROM analytics_marts.dim_senador ORDER BY nome"
+        ),
+        "anos": _consultar(
+            """
+            SELECT ano,
+                   bool_or(status_contexto_partido <> 'NAO_COLETADO') AS com_contexto
+            FROM analytics_marts.gestao_comparacao_despesas_mensais
+            GROUP BY ano ORDER BY ano
+            """
+        ),
+        "partidos": _consultar(
+            "SELECT DISTINCT partido_competencia AS partido FROM analytics_marts.fct_despesas_mensais "
+            "WHERE partido_competencia IS NOT NULL ORDER BY 1"
+        ),
+        "ufs": _consultar(
+            "SELECT DISTINCT uf_competencia AS uf FROM analytics_marts.fct_despesas_mensais "
+            "WHERE uf_competencia IS NOT NULL ORDER BY 1"
+        ),
+    }

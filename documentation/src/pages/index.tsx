@@ -5,9 +5,9 @@ import Heading from '@theme/Heading';
 import styles from './index.module.css';
 
 const chapters = [
-  {number: '01', title: 'Escopo e perguntas', description: 'As perguntas válidas, o recorte e a situação de implementação da E1.', path: '/docs/escopo-e-perguntas', tag: 'O ponto de partida'},
-  {number: '02', title: 'Dos dados ao modelo', description: 'As relações entre senadores, histórico, despesas, fornecedores e presença.', path: '/docs/arquitetura-pipeline', tag: 'A estrutura'},
-  {number: '03', title: 'Fontes verificadas', description: 'APIs, endpoints e documentos oficiais usados na carga.', path: '/docs/fontes-e-endpoints', tag: 'A rastreabilidade'},
+  {number: '01', title: 'Perguntas de gestão', description: 'A decisão que a plataforma apoia, a pergunta central e o valor de cada pergunta de apoio.', path: '/docs/negocio/perguntas', tag: 'O ponto de partida'},
+  {number: '02', title: 'Do dado bruto ao painel', description: 'Fonte transacional, CDC, lake, modelagem dimensional e orquestração.', path: '/docs/intro', tag: 'A plataforma'},
+  {number: '03', title: 'Entregas E1 a E4', description: 'Cada item exigido, sua situação e onde está a evidência no repositório.', path: '/docs/entregas', tag: 'A rastreabilidade'},
 ];
 
 export default function Home(): ReactNode {

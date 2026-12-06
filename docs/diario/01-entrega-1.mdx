@@ -1,0 +1,44 @@
+---
+title: Diário de bordo — Entrega 1
+sidebar_label: Entrega 1 e integrantes
+sidebar_position: 1
+---
+
+# Diário de bordo — Entrega 1 — Mandato Aberto
+
+**Grupo:** 11 — Banco de Dados 2 / UnB
+
+## Escopo
+
+Registro da **E1 — Fonte transacional modelada e populada**, reunindo as frentes de
+trabalho dos integrantes e o processo adotado pelo squad na construção do Mandato Aberto.
+A documentação técnica da entrega fica na aba [Documentação](../intro.mdx).
+
+## Integrantes e frentes de trabalho
+
+A tabela abaixo resume as principais frentes em que cada pessoa atuou na E1. Ela não representa
+uma divisão rígida: todos podem abrir PR em qualquer parte do projeto.
+
+| Integrante | Frentes principais na E1 |
+|---|---|
+| Ana Luiza | Modelagem do histórico parlamentar, presença via DSF, identidade de fornecedores, modularização da ingestão, testes de qualidade, consolidação do escopo, criação das perguntas e definição dos perfis |
+| Danilo Naves | Site de documentação (Docusaurus + GitHub Pages), Makefile e fluxo de inicialização, camada Bronze, monitoramento, integração das branches, criação das perguntas e definição dos perfis |
+| Manuella Valadares | DDL relacional inicial, orquestração com Docker Compose, primeira versão da carga, criação das perguntas e definição dos perfis |
+| Victor Câmara | Revisão da documentacão e testes das APIs, criação das perguntas e definição dos perfis|
+| Yan Guimarães | Testes dos endpoints das APIs do Senado para avaliar se respondiam às perguntas propostas; identificação das lacunas nas perguntas 5, 6 e 10, sobre presença dos senadores, criação das perguntas e definição dos perfis |
+| Yzabella Miranda | Migrações versionadas, ADR 0001, caracterização da carga de trabalho com medições, criação das perguntas e definição dos perfis |
+| Vilmar Fagundes | Ajuste da documentação, criação das perguntas e definição dos perfis |
+
+## Ciclo de uma entrega
+
+1. **Leitura do enunciado.** O squad transforma o checklist de aceite em itens rastreáveis
+   que compõem a definição de pronto da entrega.
+2. **Divisão por domínio.** Cada frente vira uma branch própria (ex.: modelagem, ingestão, ADR,
+   documentação). Domínios do banco, como parlamentar, comissões, presença, CEAPS e gabinete,
+   são unidades naturais de divisão, porque cada um tem job, tabelas e testes próprios.
+3. **Integração contínua em `main`.** Branches pequenas, integradas por Pull Request assim que o
+   item está de pé, em vez de uma grande integração no último dia.
+4. **Verificação do zero.** Antes de fechar a entrega, alguém que não escreveu o código clona o
+   repositório, sobe o ambiente com `docker compose` a partir de um volume vazio e roda os testes.
+5. **Retrospectiva curta.** O que funcionou, o que quebrou e o que muda na próxima entrega fica
+   registrado como lições aprendidas.

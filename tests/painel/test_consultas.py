@@ -156,4 +156,65 @@ def test_app_renderiza_todas_as_secoes_sem_erro(sql):
     at = AppTest.from_file(str(Path(consultas.__file__).with_name("app.py"))).run(timeout=120)
     assert not at.exception
     assert not at.error
-    assert [t.label for t in at.tabs] == ["Gastos (CEAPS)", "Comissões e gabinete", "Presença"]
+    assert [t.label for t in at.tabs] == ["Gastos (CEAPS)", "Comissões e gabinete", "Presença",
+                                          "Pergunte ao agente"]
+
+
+def test_agente_responde_pela_interface(sql):
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(Path(consultas.__file__).with_name("app.py"))).run(timeout=120)
+    at.text_input[0].input("Quais competências ficaram 50% acima da média dos pares em 2024?")
+    at.button[0].click().run(timeout=120)
+    assert not at.exception and not at.error
+    assert any("competências" in m.value for m in at.markdown)
+
+
+# ------------------------------------------------------ fila de verificação e agente (E4)
+
+def test_fila_verificacao_confere_com_sql_direto(sql):
+    fila = consultas.fila_verificacao(2024, 50)
+    [(esperado,)] = sql(
+        """SELECT count(*) FROM analytics_marts.gestao_comparacao_despesas_mensais
+           WHERE em_exercicio_no_mes AND ano = 2024
+             AND status_comparacao_partido = 'COMPARAVEL' AND status_comparacao_uf = 'COMPARAVEL'
+             AND desvio_percentual_partido >= 50 AND desvio_percentual_uf >= 50"""
+    )
+    assert len(fila) == esperado
+    assert (fila["desvio_percentual_partido"] >= 50).all() and (fila["desvio_percentual_uf"] >= 50).all()
+
+
+def test_categorias_da_fila_somam_100(sql):
+    cat = consultas.categorias_fila(2024, 50)
+    if cat["valor_fila"].sum() == 0:
+        pytest.skip("fila vazia")
+    assert abs(cat["pct_fila"].sum() - 100) < 0.5 and abs(cat["pct_demais"].sum() - 100) < 0.5
+
+
+def test_fornecedor_pessoa_fisica_sai_sem_nome(sql):
+    forn = consultas.fornecedores_fila(2024, 0.01, 10_000)
+    nomes_pf = {r[0] for r in sql(
+        """SELECT razao_social FROM analytics_marts.dim_fornecedor
+           WHERE documento LIKE '%%*%%' OR length(regexp_replace(documento, '[^0-9]', '', 'g')) = 11"""
+    )}
+    assert not nomes_pf & set(forn["fornecedor"])
+
+
+def test_ferramentas_do_agente_rodam_nos_marts(sql):
+    from agente import Agente  # noqa: PLC0415
+
+    agente = Agente(usar_llm=False)
+    perguntas = [
+        "Quais competências ficaram 50% acima da média dos pares em 2024?",
+        "Quais categorias concentram o gasto da fila de verificação?",
+        "Quais fornecedores mais receberam nas competências da fila?",
+        "Qual a média de gasto por partido?",
+        "O que é a média dos pares?",
+    ]
+    senador = sql("SELECT nome FROM analytics_marts.dim_senador ORDER BY senador_id LIMIT 1")[0][0]
+    perguntas += [f"Como o gasto de {senador} se compara aos pares?", f"Qual a média mensal de {senador}?",
+                  f"Com o que {senador} mais gastou?"]
+    for pergunta in perguntas:
+        r = agente.responder(pergunta)
+        assert r.status in ("respondida", "esclarecer"), (pergunta, r.texto)
+        assert all(ok for ok, _ in r.verificacao.values()), (pergunta, r.verificacao)

@@ -31,6 +31,7 @@ services:
       - ./scripts/sql/oltp/015_janela_despesas.sql:/migrations/015_janela_despesas.sql:roZ
       - ./scripts/sql/monitoring/001_monitoring.sql:/docker-entrypoint-initdb.d/010_monitoring.sql:roZ
       - ./scripts/sql/bronze/001_raw_payloads.sql:/docker-entrypoint-initdb.d/020_bronze.sql:roZ
+      - ./scripts/sql/fila/001_fila_verificacao.sql:/migrations/030_fila_verificacao.sql:roZ
     healthcheck:
       test:
         [
@@ -249,9 +250,40 @@ services:
       DB_NAME: ${POSTGRES_DB:-inflow_db}
       DB_USER: ${POSTGRES_USER:-inflow_user}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-inflow_pass}
+      # Agente: sem chave, roda só com regras determinísticas (nenhum serviço pago é obrigatório).
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AGENTE_LLM: ${AGENTE_LLM:-ligado}
+      AGENTE_MODELO: ${AGENTE_MODELO:-claude-opus-5-5}
     depends_on:
       postgres:
         condition: service_healthy
+    networks:
+      - inflow_network
+
+  fila:
+    profiles: ["fila"]
+    build:
+      context: .
+      dockerfile: fila/Dockerfile
+    ports:
+      - "${FILA_PORT:-8502}:8000"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB:-inflow_db}
+      DB_USER: ${POSTGRES_USER:-inflow_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-inflow_pass}
+      # Dois perfis: o ETL reverso só envia lotes; o analista só lê a fila e registra ações.
+      FILA_TOKEN_ENVIO: ${FILA_TOKEN_ENVIO:-}
+      FILA_TOKEN_ANALISTA: ${FILA_TOKEN_ANALISTA:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/saude', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
     networks:
       - inflow_network
 
@@ -259,8 +291,8 @@ services:
     profiles: ["docs"]
     container_name: inflow_docs
     build:
-      context: ./documentation
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: documentation/Dockerfile
     ports:
       - "${DOCS_PORT:-3000}:80"
     restart: unless-stopped
