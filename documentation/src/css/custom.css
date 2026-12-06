@@ -1,41 +1,121 @@
+/* Design system do Mandato Aberto (docs/processo/design-system.mdx).
+   Os mesmos tokens alimentam o painel (painel/ui.py e painel/.streamlit/config.toml). */
 :root {
-  --ifm-color-primary: #0866c6;
-  --ifm-color-primary-dark: #075cb2;
-  --ifm-color-primary-darker: #0757a8;
-  --ifm-color-primary-darkest: #06478b;
-  --ifm-color-primary-light: #0970da;
-  --ifm-color-primary-lighter: #0975e4;
-  --ifm-color-primary-lightest: #2086f6;
-  --ifm-background-color: #f5f6f8;
-  --ifm-font-color-base: #202126;
-  --ifm-font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --ifm-heading-font-weight: 600;
+  --ma-fonte: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ma-fonte-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ma-fundo: #f5f7fb;
+  --ma-superficie: #ffffff;
+  --ma-superficie-2: #f2f5fa;
+  --ma-borda: #dfe6f0;
+  --ma-texto: #0b1426;
+  --ma-texto-2: #46536b;
+  --ma-texto-3: #6b7891;
+  --ma-marca: #1846c7;
+  --ma-marca-forte: #0b2a6f;
+  --ma-marca-suave: #eaf0fe;
+  --ma-marca-texto: #1846c7;
+  --ma-verde: #0e9f6e;
+  --ma-verde-suave: #e6f6ef;
+  --ma-amarelo: #e0a800;
+
+  --ifm-color-primary: #1846c7;
+  --ifm-color-primary-dark: #163fb3;
+  --ifm-color-primary-darker: #153ca9;
+  --ifm-color-primary-darkest: #11318b;
+  --ifm-color-primary-light: #1f52df;
+  --ifm-color-primary-lighter: #2b5be3;
+  --ifm-color-primary-lightest: #4d76e8;
+  --ifm-background-color: var(--ma-fundo);
+  --ifm-background-surface-color: var(--ma-superficie);
+  --ifm-font-color-base: var(--ma-texto);
+  --ifm-font-family-base: var(--ma-fonte);
+  --ifm-font-family-monospace: var(--ma-fonte-mono);
+  --ifm-heading-font-weight: 640;
+  --ifm-font-weight-semibold: 600;
+  --ifm-global-radius: 10px;
   --ifm-navbar-height: 64px;
-  --ifm-navbar-background-color: #ffffffed;
-  --ifm-navbar-shadow: 0 1px 0 #2021260d;
-  --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: #0000000d;
+  --ifm-navbar-background-color: rgba(245, 247, 251, .82);
+  --ifm-navbar-shadow: 0 1px 0 rgba(11, 20, 38, .06);
+  --ifm-toc-border-color: var(--ma-borda);
+  --ifm-hr-background-color: var(--ma-borda);
+  --ifm-table-border-color: var(--ma-borda);
+  --ifm-table-stripe-background: transparent;
+  --ifm-code-font-size: 90%;
+  --ifm-code-background: #eef2f9;
+  --ifm-menu-color-background-active: var(--ma-marca-suave);
+  --docusaurus-highlighted-code-line-bg: rgba(24, 70, 199, .08);
 }
 [data-theme='dark'] {
-  --ifm-color-primary: #70b4ff;
-  --ifm-color-primary-dark: #4c9fff;
-  --ifm-color-primary-darker: #3a96ff;
-  --ifm-color-primary-darkest: #0476ff;
-  --ifm-color-primary-light: #94c9ff;
-  --ifm-color-primary-lighter: #a6d2ff;
-  --ifm-color-primary-lightest: #dceeff;
-  --ifm-background-color: #111216;
-  --ifm-font-color-base: #f0f1f4;
-  --ifm-navbar-background-color: #111216ed;
-  --ifm-navbar-shadow: 0 1px 0 #ffffff14;
-  --docusaurus-highlighted-code-line-bg: #ffffff0d;
+  --ma-fundo: #070d1a;
+  --ma-superficie: #0d1628;
+  --ma-superficie-2: #111c33;
+  --ma-borda: #1e2b45;
+  --ma-texto: #e6ecf8;
+  --ma-texto-2: #aeb9cf;
+  --ma-texto-3: #8391ab;
+  --ma-marca: #6e98ff;
+  --ma-marca-forte: #c7d6ff;
+  --ma-marca-suave: #13254d;
+  --ma-marca-texto: #8fb0ff;
+  --ma-verde: #34c38f;
+  --ma-verde-suave: #0f2a22;
+  --ma-amarelo: #f5c542;
+
+  --ifm-color-primary: #8fb0ff;
+  --ifm-color-primary-dark: #6e98ff;
+  --ifm-color-primary-darker: #5d8bff;
+  --ifm-color-primary-darkest: #3e6fe8;
+  --ifm-color-primary-light: #a9c2ff;
+  --ifm-color-primary-lighter: #b8ccff;
+  --ifm-color-primary-lightest: #dce6ff;
+  --ifm-navbar-background-color: rgba(7, 13, 26, .82);
+  --ifm-navbar-shadow: 0 1px 0 rgba(255, 255, 255, .06);
+  --ifm-code-background: #111c33;
+  --docusaurus-highlighted-code-line-bg: rgba(143, 176, 255, .1);
 }
-.navbar { backdrop-filter: blur(16px); }
-.navbar__inner { max-width: 1056px; margin: auto; }
-.navbar__title { font-size: 24px; letter-spacing: -.06em; }
-.navbar__link { font-size: 13px; font-weight: 500; }
-.footer { --ifm-footer-background-color: var(--ifm-background-color); --ifm-footer-color: var(--ifm-color-emphasis-700); --ifm-footer-link-color: var(--ifm-color-emphasis-700); border-top: 1px solid var(--ifm-color-emphasis-200); padding: 28px 24px; font-size: 12px; }
-:where(a, button):focus-visible { outline: 3px solid var(--ifm-color-primary); outline-offset: 4px; }
+
+body { -webkit-font-smoothing: antialiased; font-feature-settings: 'ss01', 'cv11'; }
+h1, h2, h3 { letter-spacing: -.025em; }
+
+.navbar { backdrop-filter: saturate(160%) blur(16px); }
+.navbar__inner { max-width: 1180px; margin: auto; }
+.navbar__logo { height: 30px; margin-right: 10px; }
+.navbar__title { font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
+.navbar__link { font-size: 14px; font-weight: 520; color: var(--ma-texto-2); }
+.navbar__link:hover, .navbar__link--active { color: var(--ma-marca-texto); }
+
+.footer {
+  --ifm-footer-background-color: #061533;
+  --ifm-footer-color: rgba(230, 236, 248, .66);
+  --ifm-footer-link-color: rgba(230, 236, 248, .82);
+  --ifm-footer-link-hover-color: #fff;
+  --ifm-footer-title-color: #fff;
+  padding: 56px 32px 40px;
+  font-size: 14px;
+}
+.footer__links { max-width: 1180px; margin: 0 auto 24px; text-align: left; }
+.footer__link-separator { opacity: .35; }
+.navbar__link svg[class*='iconExternalLink'], .footer__link-item svg[class*='iconExternalLink'] { display: none; }
+.footer__title { font-size: 12px; font-weight: 560; letter-spacing: .1em; text-transform: uppercase; color: rgba(230, 236, 248, .55); }
+.footer__item { margin: 6px 0; }
+.footer__bottom { max-width: 1180px; margin: 0 auto; padding-top: 24px; border-top: 1px solid rgba(143, 176, 255, .14); text-align: left; }
+.footer__copyright { font-size: 13px; }
+[data-theme='dark'] .footer { --ifm-footer-background-color: #050b17; }
+
+:where(a, button):focus-visible { outline: 3px solid var(--ifm-color-primary); outline-offset: 3px; border-radius: 6px; }
+
+/* Páginas de documentação */
+.theme-doc-markdown h1 { font-weight: 650; letter-spacing: -.035em; }
+.theme-doc-markdown table { border-radius: 12px; border: 1px solid var(--ma-borda); border-collapse: separate; border-spacing: 0; }
+.theme-doc-markdown table thead tr { background: var(--ma-superficie-2); }
+.theme-doc-markdown table th { font-weight: 600; font-size: .92em; }
+.theme-doc-markdown table :where(th, td) { border-width: 0 0 1px 0; }
+.theme-doc-markdown table tr:last-child td { border-bottom: 0; }
+.theme-doc-markdown code { border: 0; }
+.menu__link { border-radius: 8px; font-size: 14.5px; }
+.menu__link--active:not(.menu__link--sublist) { font-weight: 560; }
+.table-of-contents__link--active { color: var(--ma-marca-texto); font-weight: 560; }
+.alert { border-radius: 12px; }
 
 /* Mantém páginas técnicas utilizáveis em telas estreitas. */
 .main-wrapper,
