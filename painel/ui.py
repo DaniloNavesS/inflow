@@ -38,11 +38,11 @@ TOKENS = {
 
 
 def tema():
-    """'light' ou 'dark', conforme o tema ativo no navegador."""
-    try:
-        return "dark" if st.context.theme.type == "dark" else "light"
-    except Exception:  # noqa: BLE001 - AppTest e versões sem st.context.theme
-        return "light"
+    """Tema do painel: fixo no claro (config.toml). Os tokens escuros ficam para uso futuro.
+
+    st.context.theme segue a preferência do sistema, não o tema fixo do app; por isso não é usado.
+    """
+    return "light"
 
 
 def grupo(nome):
