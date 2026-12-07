@@ -6,8 +6,10 @@ sidebar_position: 6
 
 # 0006: Leitura direta dos marts e ETL reverso empurrado com conciliação pela chave
 
-- **Status:** proposto, para aceite do squad na revisão do PR
-- **Data:** 2026-11-25 (contexto e critérios); 2026-12-06 (medição e decisão)
+- **Status:** aceito, com a integração do [PR #48](https://github.com/DaniloNavesS/inflow/pull/48);
+  as três condições foram implementadas em seguida
+- **Data:** 2026-11-25 (contexto e critérios); 2026-12-06 (medição, decisão e implementação das
+  condições)
 - **Decisor:** Vilmar Fagundes, frente da ADR da E4
 - **Entrega:** E4, disponibilização por consumo analítico e ETL reverso
 
@@ -229,8 +231,10 @@ ar.
   hora, como a medição mostrou. Mudar o mart passa a exigir conferir painel, agente e envio.
 - O pipeline guarda o token de envio do destino, que precisa ser trocado se vazar.
 - A API aceita duas casas decimais. A fila é igual ao mart até o centavo, não até a 16ª casa.
-- Até as condições 1 e 3 serem implementadas, a fila pode ter competências que já saíram de P1, e
-  uma queda maior que 12,5 min às 06h atrasa a entrega em um dia.
+- O reenvio de hora em hora só vale com o DAG `inflow_etl_reverso` despausado. Pausado, uma queda
+  maior que 12,5 min às 06h volta a atrasar a entrega em um dia.
+- Esvaziar de propósito a fila de um ano com itens ativos deixa de ser possível pela API, que recusa
+  a lista vazia; exige marcar a retirada direto no banco.
 
 **O que se torna irreversível:** o registro de quem verifica fica preso à chave
 `(senador_id, ano, mes)`. Mudar o grão do mart ou a chave da fila exige migrar esse histórico, e
@@ -240,6 +244,24 @@ reconstruir o destino do zero, como "substituir" faria, deixa de ser uma opção
 medida. Médio no ETL reverso: puxar exigiria agendador no destino e um papel no banco que enxergue
 só a lista.
 
+## Implementação das condições
+
+Implementadas em 06/12/2026, depois do aceite: as condições 1 e 2 por Ana Luiza e Yzabella Miranda,
+na API da fila e no envio ([PR #49](https://github.com/DaniloNavesS/inflow/pull/49)), e a condição 3
+por Vilmar Fagundes e Manuella Valadares, no Airflow. Na integração, Vilmar acrescentou a trava de
+um lote por vez. O código integrado foi validado em 07/12/2026 com o envio real contra a API real
+([validação](../consumo/fila-verificacao.md#validação-das-condições-da-adr-0006-em-07122026)).
+
+| Condição | Como ficou | Verificação |
+|---|---|---|
+| 1. Retirar sem apagar | O lote declara a fila completa de um `ano` (`lista_completa`); o item ativo do ano que não vier recebe `retirado_em`, sai da listagem padrão e guarda status e ações. Se voltar, fica ativo de novo. Cada saída e volta fica em `movimentos` | Limiar de 50% para 60%: 13 retirados, com o status e a ação do analista intactos; de volta a 50%, os 13 voltaram |
+| 2. Recusar lista vazia | A API responde `409` à lista completa vazia de um ano com itens ativos; o envio falha sem retry | Fila vazia: `409`, e os 65 itens continuaram ativos |
+| 3. Reenviar depois da janela | O DAG `inflow_etl_reverso` roda de hora em hora, aos 30 minutos | Horário conferido no DAG carregado pelo Airflow e em teste |
+
+Como a retirada depende de o lote trazer o ano inteiro, o envio só declara a lista completa quando
+a fila cabe num lote; uma fila partida só insere e atualiza. Cada lote também trava os demais até
+gravar, para que o envio do pipeline e o de hora em hora não retirem o que o outro acabou de gravar.
+
 ## Gatilho de revisão
 
 - Uma consulta de gestão passar de **2 s em três medições**: medir L3 Parquet tipado para o
@@ -248,7 +270,8 @@ só a lista.
   Parquet tipado, com manifesto.
 - A entrega da fila passar de **26 h após a publicação duas vezes em 30 dias**: rever a política
   de reenvio ou passar a puxar.
-- A fila passar de **5.000 itens** em um envio, o limite de um lote da API.
+- A fila passar de **5.000 itens** em um envio, o limite de um lote da API. A fila partida não
+  retira o que saiu dela, e a condição 1 deixa de valer.
 - Surgir um **segundo destino** de ETL reverso: cada um exigiria um token no pipeline, e um
   arquivo publicado (R0) ou o puxar passam a disputar.
 
@@ -258,5 +281,8 @@ só a lista.
   cabeçalho de cada um traz o comando para repetir.
 - Resultados: [leitura](/data/adr-0006/leitura.txt) e [ETL reverso](/data/adr-0006/etl_reverso.txt),
   em `documentation/static/data/adr-0006/`.
-- [Fila de verificação](../consumo/fila-verificacao.md): contrato da API, envio e validação de
-  04/12/2026.
+- [Fila de verificação](../consumo/fila-verificacao.md): contrato da API, envio e validações de
+  04/12/2026 e de 07/12/2026.
+- Implementação das condições: `fila/app/`, `scripts/sql/fila/001_fila_verificacao.sql`,
+  `orchestration/bin/etl_reverso.py`, `orchestration/dags/inflow.py` e os testes em `tests/fila/` e
+  `orchestration/tests/`.

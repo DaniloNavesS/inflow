@@ -87,7 +87,8 @@ ETL_REVERSO_PATH = "/opt/inflow/orchestration/etl_reverso.py"
 
 # ETL reverso: o destino pode ficar fora do ar por minutos, então esta tarefa tem mais
 # tentativas, com espera crescente (30 s, 1, 2, 4 e 5 min). Reenviar é seguro: o destino
-# faz upsert por (senador, ano, mês) e não toca no que o analista registrou.
+# concilia pela chave (senador, ano, mês) e não toca no que o analista registrou.
+# As tentativas cobrem cerca de 12,5 min; quedas maiores ficam para o reenvio de hora em hora.
 ETL_REVERSO_RETRY = {
     "retries": 5,
     "retry_delay": timedelta(seconds=30),
@@ -107,7 +108,7 @@ def _carregar_etl_reverso():
 
 
 def enviar_fila(run_id, params=None):
-    """Envia a fila de P1 ao destino. Erro definitivo (401, 422) falha sem retry;
+    """Envia a fila de P1 ao destino. Erro definitivo (401, 409, 422) falha sem retry;
     destino fora do ar levanta erro comum e o Airflow repete com o mesmo lote_id."""
     from airflow.sdk.exceptions import AirflowFailException, AirflowSkipException
 
@@ -225,13 +226,16 @@ with DAG(
     ]
 
 
-# ETL reverso sob demanda: reenvia a fila dos marts já publicados, sem recarregar nada.
-# Serve para reenviar depois que o destino volta e para mudar ano ou limiar.
+# ETL reverso de hora em hora (condição 3 da ADR 0006): reenvia a fila dos marts já publicados,
+# sem recarregar nada. Cobre a queda do destino maior que as tentativas do pipeline das 06h, que
+# sem isso atrasaria a entrega em um dia. Não precisa saber se o envio anterior chegou, porque o
+# reenvio é seguro. Também pode ser disparado à mão, com outro ano ou limiar; a execução agendada
+# seguinte volta a FILA_ANO e FILA_LIMIAR, que definem a fila oficial.
 with DAG(
     dag_id="inflow_etl_reverso",
-    description="Envia a fila de verificação (P1) dos marts para a API do destino.",
+    description="Envia a fila de verificação (P1) dos marts para a API do destino, de hora em hora.",
     start_date=pendulum.datetime(2026, 11, 1, tz="America/Sao_Paulo"),
-    schedule=None,
+    schedule=os.getenv("INFLOW_ETL_REVERSO_SCHEDULE", "30 * * * *"),
     catchup=False,
     max_active_runs=1,
     is_paused_upon_creation=True,

@@ -70,6 +70,9 @@ def aplicar_lote(cur, lote_id: str, itens: list[dict], ano: int | None = None, l
     é marcado como retirado (nunca apagado) e o que voltou é reativado, com o movimento registrado.
     Lista completa vazia com itens ativos no ano é recusada (ListaVaziaRecusada).
     """
+    # Um lote por vez (ADR 0006): o envio do pipeline e o reenvio de hora em hora podem chegar juntos,
+    # e uma lista completa retiraria o que o outro lote acabou de gravar. A trava dura até o commit.
+    cur.execute("SELECT pg_advisory_xact_lock(hashtext('fila_verificacao.lote'))")
     if lista_completa and not itens:
         cur.execute("SELECT count(*) AS ativos FROM fila_verificacao.item WHERE ano = %s AND retirado_em IS NULL",
                     (ano,))
