@@ -38,7 +38,7 @@ o app direto do GitHub, sem o Dockerfile.
    `CREATE ROLE painel_leitura LOGIN PASSWORD '<senha forte>';`
 2. **Publique os marts.** Na máquina local, com a base carregada:
    ```bash
-   make ingestion && make models
+   make ingestion && make agenda-comissoes && make models
    DESTINO_URL='postgresql://neondb_owner:<senha>@<host>.neon.tech/neondb?sslmode=require' \
    LEITOR=painel_leitura make publicar-marts
    ```
@@ -66,7 +66,7 @@ A imagem tem `HEALTHCHECK` em `/_stcore/health`, o mesmo caminho que o `render.y
 ## Limites conhecidos
 
 - **Dados defasados.** A nuvem mostra o que foi publicado por último. Publicar faz parte do ciclo:
-  `make ingestion && make models && make publicar-marts`.
+  `make ingestion && make agenda-comissoes && make models && make publicar-marts`.
 - **Disco efêmero.** O estado do disjuntor do agente e o limite global de perguntas por hora ficam
   no contêiner e zeram quando ele dorme ou reinicia (ver [Agente](./agente.mdx#sem-créditos-na-api)).
 - **Uma instância.** O plano gratuito roda uma instância; com mais de uma, cada uma tem o próprio
