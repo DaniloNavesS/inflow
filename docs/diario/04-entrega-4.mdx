@@ -13,31 +13,38 @@ sidebar_position: 4
 ## Escopo
 
 Registro da **E4: plataforma completa, governada e defendida**, em continuidade à
-[Entrega 3](./03-entrega-3.mdx). Esta primeira versão registra a frente da
-[ADR 0006](../adr/0006-disponibilizacao-dos-dados-para-consumo.md) e da revisão dos gatilhos das
-ADRs anteriores, conduzida por **Vilmar Fagundes**, e as três condições do ETL reverso que a ADR 0006
-impôs: as duas primeiras feitas por **Ana Luiza** e **Yzabella Miranda**, e o reenvio de hora em
-hora por **Vilmar Fagundes** e **Manuella Valadares**. As demais frentes resumem aqui os seus PRs, e
-cada integrante completa a própria seção. A seção de Ana Luiza registra o catálogo e a linhagem,
-o GPT no agente e o rascunho da retrospectiva. A retrospectiva do ciclo de vida fica na seção
-própria, ao final.
+[Entrega 3](./03-entrega-3.mdx). O diário segue o formato da E3: as atividades de cada semana, com o
+que foi medido, o que surpreendeu e o que foi decidido, e as evidências por frente.
+
+As frentes da E4 foram:
+
+- **Disponibilização e revisão das ADRs** (Vilmar): ADR 0006 e revisão dos gatilhos das ADRs 0001 a 0005.
+- **ETL reverso** (Yzabella no destino, Manuella no envio) e as **condições da ADR 0006** (Ana Luiza
+  e Yzabella; Vilmar e Manuella).
+- **Governança** (Victor): LGPD, retenção e papéis com privilégio mínimo; integrado com correções
+  por Ana Luiza e Yzabella.
+- **Consumo** (Ana Luiza, com Yan, Danilo e Yzabella): agente de perguntas, catálogo e linhagem,
+  redesign do painel, comissões e agenda oficial, deploy.
+- **Camada semântica e defesa** (Yan): inventário das médias e roteiro da defesa.
+- **Deploy e repositório** (Danilo): painel publicado na Vercel e repositório renomeado para
+  `mandato-aberto`.
 
 O [enunciado da E4](https://github.com/UnB-BD2/PlanoEnsino/blob/main/_entregas/e4.md) pede que o
 dado chegue a quem decide, volte a um sistema em que alguém age, seja governado e tenha as decisões
 defendidas. O checklist de aceite e a situação de cada item estão em
-[Entregas E1 a E4](../entregas.mdx).
+[Entregas E1 a E4](../entregas.mdx). A retrospectiva do ciclo de vida fica na seção própria, ao final.
 
 ## Contribuições dos integrantes
 
 | Integrante | Contribuições registradas na E4 |
 |---|---|
-| Ana Luiza — @Ana-Luiza-SC | Reorganização da documentação em `docs/`, perguntas de gestão P1 a P4, página de entregas, agente de perguntas com guardas e autoavaliação ([PR #44](https://github.com/DaniloNavesS/inflow/pull/44)); catálogo e linhagem publicados; GPT como segundo provedor do agente; revisão do [PR #47](https://github.com/DaniloNavesS/inflow/pull/47); retrospectiva. |
-| Danilo Naves — @DaniloNavesS | A registrar pelo integrante. |
-| Yzabella Miranda — @redjsun | Destino do ETL reverso: API da fila de verificação, com upsert idempotente e registro da ação do analista ([PR #45](https://github.com/DaniloNavesS/inflow/pull/45)); correções do agente na revisão do PR #44; com Ana Luiza, retirada sem apagar do item que sai da fila e recusa de lista vazia (condições 1 e 2 da ADR 0006, [PR #49](https://github.com/DaniloNavesS/inflow/pull/49)). |
-| Manuella Valadares — @manuvaladares | Envio do ETL reverso no Airflow, com repetição e lote idempotente ([PR #46](https://github.com/DaniloNavesS/inflow/pull/46)); com Vilmar, reenvio da fila de hora em hora (condição 3 da ADR 0006). |
-| Victor Câmara — @victorcamaraa | LGPD, papéis com privilégio mínimo e teste de acesso negado ([PR #47](https://github.com/DaniloNavesS/inflow/pull/47), em revisão). |
-| Vilmar Fagundes — @VilmarFagundes | Levantamento do que faltava para a E4 e proposta de divisão das frentes; ADR 0006, com medição reproduzível da leitura e do ETL reverso; revisão dos gatilhos das ADRs 0001 a 0005, com nova medição onde dispararam; índice no agregado de fornecedores; com Manuella, reenvio da fila de hora em hora (condição 3 da ADR 0006); trava de um lote por vez na API da fila. |
-| Yan Guimarães — @yanzin00 | Inventário de onde cada média é calculada, para a camada semântica, e esboço do roteiro da defesa ([PR #43](https://github.com/DaniloNavesS/inflow/pull/43), em revisão). |
+| Ana Luiza — @Ana-Luiza-SC | Reorganização da documentação em `docs/`, perguntas de gestão P1 a P4, página de entregas e agente de perguntas com guardas e autoavaliação ([PR #44](https://github.com/DaniloNavesS/inflow/pull/44)); catálogo e linhagem publicados; GPT como segundo provedor e disjuntor de créditos do agente; redesign do painel em páginas, com Yan; lista das comissões de cada senador, com Danilo; agenda oficial das comissões e resumo das pautas pelo assistente, com Yzabella e Danilo; página de Privacidade e LGPD; preparação do deploy (Neon e Render); com Yzabella, condições 1 e 2 da ADR 0006 ([PR #49](https://github.com/DaniloNavesS/inflow/pull/49)) e a integração corrigida do PR #47 com o assistente ampliado ([PR #53](https://github.com/DaniloNavesS/mandato-aberto/pull/53)); revisão do PR #47; rascunho da retrospectiva. |
+| Danilo Naves — @DaniloNavesS | Painel publicado na Vercel como contêiner (`Dockerfile.vercel`, `vercel.json`) e guia de deploy atualizado; repositório renomeado para `mandato-aberto`, com a configuração do site ajustada; integração das PRs na `develop` e na `main`; coautoria da lista de comissões do senador e da agenda das comissões. |
+| Yzabella Miranda — @redjsun | Destino do ETL reverso: API da fila de verificação, com upsert idempotente e registro da ação do analista ([PR #45](https://github.com/DaniloNavesS/inflow/pull/45)); correções do agente na revisão do PR #44; com Ana Luiza, condições 1 e 2 da ADR 0006 ([PR #49](https://github.com/DaniloNavesS/inflow/pull/49)); com Vilmar, implementação paralela das mesmas condições; coautoria da agenda das comissões e da integração do PR #47 com o assistente ampliado ([PR #53](https://github.com/DaniloNavesS/mandato-aberto/pull/53)). |
+| Manuella Valadares — @manuvaladares | Envio do ETL reverso no Airflow: módulo de envio, tarefa no `inflow_pipeline`, DAG `inflow_etl_reverso`, repetição e classificação de erros, com validação real pelo scheduler ([PR #46](https://github.com/DaniloNavesS/inflow/pull/46)); com Vilmar, reenvio da fila de hora em hora (condição 3 da ADR 0006). |
+| Victor Câmara — @victorcamaraa | LGPD: inventário de dados pessoais no banco, base legal, retenção com descarte registrado e remoção do CPF completo na gravação do OLTP; papéis com privilégio mínimo por serviço e teste de acesso negado ([PR #47](https://github.com/DaniloNavesS/inflow/pull/47), integrado pelo PR #53). |
+| Vilmar Fagundes — @VilmarFagundes | Levantamento do que faltava para a E4 e proposta de divisão das frentes; ADR 0006, com medição reproduzível da leitura e do ETL reverso ([PR #48](https://github.com/DaniloNavesS/inflow/pull/48)); revisão dos gatilhos das ADRs 0001 a 0005, com nova medição onde dispararam; índice no agregado de fornecedores; com Manuella, reenvio da fila de hora em hora; trava de um lote por vez na API da fila ([PR #50](https://github.com/DaniloNavesS/inflow/pull/50)); organização do diário da E4 por semana. |
+| Yan Guimarães — @yanzin00 | Inventário de onde cada média é calculada, com a média por grupo e a elegibilidade concentradas em `painel/metricas.py`, para a camada semântica; esboço do roteiro da defesa de 20 minutos ([PR #43](https://github.com/DaniloNavesS/inflow/pull/43), em revisão); coautoria do redesign do painel. |
 
 ## Semana de 23 a 29/11
 
@@ -55,7 +62,65 @@ mediana de 7 execuções. A do ETL reverso (`scripts/adr/0006_etl_reverso.py`) u
 descartável como destino, derrubado, travado e interrompido no meio da carga, sem parar o banco do
 projeto.
 
+**Yan** inventariou onde o painel calcula cada média (dos pares, por grupo, mensal), primeiro passo
+da camada semântica, e concentrou a média por grupo e a regra de elegibilidade em
+`painel/metricas.py`, com testes que comparam o resultado ao SQL direto. Também esboçou o roteiro da
+defesa de 20 minutos. O trabalho está no PR #43, em revisão.
+
+### Atividades de 28 e 29/11
+
+**Ana Luiza** reorganizou a documentação numa fonte única em `docs/`, sem perda de conteúdo, com a
+barra lateral seguindo o ciclo de vida do dado. Reescreveu as perguntas de gestão: P1 a P3 alimentam
+a fila de verificação e P4 mede o que acontece com ela. Criou a página
+[Entregas E1 a E4](../entregas.mdx), com a situação e a evidência de cada item, e implementou o
+[agente de perguntas](../consumo/agente.mdx): ferramentas fixas sobre os marts, guardas de entrada
+e autoavaliação da resposta. O trabalho foi integrado pelo PR #44.
+
+**Yzabella** revisou o PR #44 e corrigiu o agente: falha do catálogo sem stack trace, cache
+renovado, log de auditoria ativo, temas fora do dado casando palavra inteira, "Filho" no nome de
+senador sem bloquear a guarda, "para" e siglas como "pode" sem virar UF ou partido, e um limite
+global de perguntas por hora. Em seguida construiu o destino do ETL reverso: o esquema
+`fila_verificacao`, a API que recebe a fila com upsert pela chave `(senador_id, ano, mes)` e
+registra a ação do analista, o serviço no Compose e os testes de idempotência, acesso e ações.
+
+### O que foi medido
+
+| Verificação | Resultado registrado |
+|---|---|
+| Agente (PR #44, com as correções da revisão) | 93 testes de guardas, planejamento, resolução e autoavaliação, sem banco e sem LLM |
+| API da fila (PR #45) | `make fila-test` com 21 testes: reenvio sem duplicar, ação do analista preservada, token de envio e de analista separados |
+| Médias do painel (PR #43) | Média por grupo de `metricas.py` igual ao SQL direto nos marts |
+
+### O que surpreendeu ou exigiu ajuste
+
+- Nomes como "Efraim Filho" eram bloqueados pela guarda de dado pessoal, que procurava "filho de".
+- "Para" e "pode" eram lidos como a UF do Pará e o partido Podemos.
+- Uma montagem de inicialização da fila criava um arquivo vazio em `oltp` no Compose.
+
+### O que foi decidido
+
+- O agente não gera SQL: escolhe uma ferramenta de uma lista fechada, com parâmetros resolvidos
+  contra os marts.
+- O destino do ETL reverso é uma API própria, e não uma tabela gravada pelo Airflow: quem age (o
+  analista) e quem envia (o pipeline) têm tokens diferentes.
+
 ## Semana de 30/11 a 6/12
+
+### Atividades de 4/12
+
+**Manuella** construiu o envio do ETL reverso: o módulo `orchestration/bin/etl_reverso.py`, a tarefa
+`enviar_fila_verificacao` no `inflow_pipeline` e o DAG `inflow_etl_reverso`, com repetição e
+classificação de erros (transitório tenta de novo; token inválido falha sem repetir). Validou com o
+ambiente subido do zero, cada cenário disparado pelo scheduler e conferido no banco. O trabalho foi
+integrado pelo PR #46.
+
+### Atividades de 5/12
+
+**Victor** abriu o PR #47 com a frente de governança: inventário dos dados pessoais por coluna em
+`governanca.dado_pessoal`, base legal, política de retenção com descarte só pela função
+`governanca.aplicar_retencao` (que simula antes de apagar e registra cada execução), remoção do CPF
+completo que chegava na razão social de empresário individual e nos textos livres, já na gravação
+do OLTP, e um papel do PostgreSQL por serviço, com teste de acesso negado.
 
 ### Atividades de 6/12
 
@@ -76,9 +141,34 @@ em hora (condição 3), na branch `feat/condicoes-adr0006`. Na integração com 
 acrescentou a trava que faz a API gravar um lote por vez, porque o envio do pipeline e o de hora em
 hora podem chegar juntos.
 
+**Ana Luiza** fechou, no mesmo PR #49, as frentes de consumo:
+
+- **Catálogo e linhagem.** As fontes do dbt passaram a dizer de qual endpoint público, job de
+  ingestão e `entity_type` do Bronze vem cada tabela. Painel, agente e fila foram declarados como
+  exposições, e o grafo agora termina no consumo. `make catalogo` gera o `dbt docs` num HTML único,
+  e o workflow do site o publica em `/catalogo/`. A página
+  [Catálogo e linhagem](../consumo/catalogo-e-linhagem.mdx) segue `valor_total` do painel até o
+  campo `valorReembolsado` da API.
+- **GPT no agente.** O agente aceita a API da OpenAI além da do Claude (`AGENTE_PROVEDOR`), com o
+  `gpt-6-luna` como padrão, o mais barato das famílias GPT-6 e GPT-6.1. Sem créditos na API, um
+  disjuntor fecha o agente para todos até a meia-noite seguinte, com aviso simples.
+- **Redesign do painel, com Yan.** Design system (tokens, tema claro e escuro, componentes e
+  mascote), painel reorganizado em páginas (Início, Partidos, Senadores, Gastos, Fila de
+  verificação, Atuação e Assistente), caminho partido → senadores → perfil e assistente num balão
+  flutuante. A home do site de documentação foi redesenhada e, na revisão, devolvida ao original.
+- **Comissões, com Danilo.** Lista das comissões de cada senador no perfil e na página Atuação, com
+  a mesma regra da contagem da pergunta 7.
+- **Agenda das comissões, com Yzabella e Danilo.** Nova fonte: reuniões e itens de pauta da agenda
+  oficial do Senado (ingestão, OLTP, dbt) e o botão para o assistente resumir o que a comissão
+  discutiu, com aviso de IA e links oficiais montados pelo painel.
+- **Privacidade e LGPD.** Página no painel e aviso de IA no assistente.
+- **Deploy.** Painel preparado para nuvem: `DATABASE_URL`, porta, health check, `make publicar-marts`
+  (só os marts e a data da coleta saem da máquina) e `render.yaml`, com o guia para Neon e Render.
+- **Revisão** do PR #47, com os papéis aplicados numa base descartável.
+
 ### O que foi medido
 
-| Verificação da frente de disponibilização e revisão | Resultado registrado |
+| Verificação | Resultado registrado |
 |---|---|
 | Leitura do mart completo (5.657 linhas) | Todos os caminhos abaixo de 2 s; no PostgreSQL, 40 ms com a conexão |
 | Leitura fora do PostgreSQL sem tipos declarados | 969 a 974 linhas diferentes, com diferença máxima de 10⁻¹⁰; zero com os tipos declarados |
@@ -86,16 +176,24 @@ hora podem chegar juntos.
 | ETL reverso que apaga e insere | Passa nos critérios, mas apaga as 10 marcações de quem verifica |
 | ETL reverso por upsert, como a API antes das condições | A competência que sai da fila continua ativa: 1 linha diferente por correção |
 | Repetições do PR #46 com o destino fora do ar | Queda de 20 min às 06h: 24 h de atraso; duas em dias seguidos: 48 h. Com reenvio de hora em hora: 1 h 15 min |
+| Envio real do ETL reverso (4/12, scheduler) | Fila de 2024 com 65 itens: 65 inseridos; reenvio com 65 `inalterados`; ação do analista preservada; destino fora do ar recuperado na tentativa 2, 23 s depois; token inválido falha sem repetir (`HTTP 401`, sem o token na mensagem); 0 diferenças entre o mart e o destino |
 | Mudanças na CEAPS desde a última carga | 786 dos 21.455 lançamentos de 2024 (3,7%) mudaram de categoria; nenhum valor mudou |
 | Benchmark do lake com 111.837 despesas | A partição por ano/mês continua sem vantagem em Parquet (19,7 ms contra 19,8 ms na agregação) |
 | Leitores durante 20 publicações no padrão do dbt | 14.601 leituras, nenhum erro e nenhuma resposta diferente |
 | Consulta "maiores fornecedores" do painel | 953 páginas sem índice; 170 com o índice novo, de 12 ms para 5 ms |
-| Condições da ADR 0006, com envio e API reais, no código integrado (7/12) | Limiar de 50% para 60%: 13 itens retirados, com o status e a ação do analista intactos; de volta a 50%, os 13 voltaram, com cada saída e volta em `movimentos`; fila vazia recusada com `409`; 0 diferenças entre o mart e o destino |
-| Testes da API da fila e da orquestração | `make fila-test` com 32 testes (antes 21) e `make airflow-test` com 39 (antes 36) |
+| PR #47 (Victor) | Testes de segurança, `dbt build`, lake, painel, API da fila e CEAPS 2024 real sob os papéis, em PostgreSQL 16 local |
+| `dbt build` com descrições, exposições e agenda | 241 nós sem erro, na base real e em `make test-models`; com o papel `inflow_transformacao` do PR #47, os mesmos nós |
+| Exposições contra as consultas reais | `test_exposicoes.py` aprovado; falha ao remover uma dependência |
+| Reconciliação Bronze × OLTP | 21.430 lançamentos na API e no OLTP, 0 valores diferentes, na base local |
+| Agenda das comissões | `make agenda-comissoes`: 139 reuniões e 768 itens de pauta de 10/09 a 07/12/2026 |
+| Lista de comissões do senador | Igual à contagem do mart para os 96 senadores; 15 comissões do Efraim Filho conferidas por SQL direto e na tela |
+| Painel e agente | `make test-painel` com 180 testes e `make agente-test` com 147, com o LLM desligado |
+| Site | Build do Docusaurus sem link quebrado; catálogo aberto no navegador |
 
 Os números descrevem a base local de 2024 e a série 2020–2025 nas datas indicadas. Os resultados
-completos estão nos arquivos de evidência de cada ADR e na
-[validação das condições](../consumo/fila-verificacao.md#validação-das-condições-da-adr-0006-em-07122026).
+completos estão nos arquivos de evidência de cada ADR, na
+[validação do envio](../consumo/fila-verificacao.md#validação-realizada-em-04122026) e nas páginas
+de cada frente.
 
 ### O que surpreendeu ou exigiu ajuste
 
@@ -103,8 +201,8 @@ completos estão nos arquivos de evidência de cada ADR e na
   só dão a mesma resposta com os tipos declarados.
 - O dbt recria as tabelas e apaga a permissão concedida à mão. A frente de acesso trata isso com
   privilégio padrão, no PR #47.
-- A trava de somente leitura do painel pode ser desligada na própria conexão, porque o painel usa
-  o dono do banco.
+- A trava de somente leitura do painel podia ser desligada na própria conexão, porque o painel
+  usava o dono do banco.
 - Apagar e inserir passava em todos os critérios fixados, mas apagava o registro de quem verifica.
   O requisito de preservá-lo entrou depois da medição e está declarado assim na ADR.
 - A premissa inicial do ETL reverso tinha 460 linhas; a fila real tem 65 e é enviada a uma API. A
@@ -126,6 +224,14 @@ completos estão nos arquivos de evidência de cada ADR e na
   fila de verdade; os testes passaram para anos sem dado real.
 - O teste `test_fornecedor_pessoa_fisica_sai_sem_nome` falha na base local: um mesmo nome aparece
   como CPF e como CNPJ de MEI.
+- O `dbt docs` mostra a linhagem entre tabelas, não entre colunas. A linhagem de uma coluna
+  precisou ser escrita à mão.
+- O Bronze não é fonte do dbt, porque nenhum modelo lê dele. O caminho API → Bronze → OLTP ficou
+  nas descrições e no `meta` das fontes, não em arestas do grafo.
+- A retenção proposta no PR #47 apaga do Bronze a única cópia bruta de um ano que não é recarregado
+  há mais de um ano. Isso cortaria a linhagem até a resposta original; foi comentado no PR.
+- Não existe `gpt-6.1-luna`. O mais barato das famílias GPT-6 e GPT-6.1 é o `gpt-6-luna`.
+- O Postgres gratuito do Render expira em 30 dias; por isso o guia de deploy usa o Neon para o banco.
 
 ### O que foi decidido
 
@@ -146,10 +252,92 @@ completos estão nos arquivos de evidência de cada ADR e na
 - ADR 0002: limiar numérico para rever o Kafka: menos de 30 mudanças por mês em três meses.
 - ADRs 0003 e 0004: os gatilhos dispararam, a medição foi refeita e as decisões se mantêm.
 - ADR 0005: índice `(senador_id, ano, mes)` no agregado de fornecedores, declarado no dbt.
+- Publicar o catálogo gerado de uma base vazia: ele descreve estrutura, não dados, e roda no
+  GitHub Actions sem chamar as APIs do Senado.
+- Um teste mantém as exposições iguais às tabelas que o painel, o agente e o ETL reverso consultam.
+- O GPT recebe as mesmas instruções e o mesmo esquema JSON, e a resposta passa pelas mesmas
+  checagens. O Claude continua padrão quando as duas chaves existem.
+- O resumo das pautas e a explicação por IA só recebem dados oficiais; os links são montados pelo
+  painel a partir do banco, nunca escritos pela IA.
+- Para a nuvem vão só os marts e a data da última coleta; `oltp`, `bronze` e governança ficam na
+  máquina local.
 
-### Evidências por grupo
+## Semana de 7/12
 
-#### Disponibilização dos dados e revisão das ADRs — Vilmar
+### Atividades de 7/12
+
+**Danilo** publicou o painel na Vercel como contêiner (`Dockerfile.vercel` e `vercel.json`, região
+`iad1`), em https://mandato-aberto-painel.vercel.app, e acrescentou ao
+[guia de deploy](../consumo/deploy.md) a opção da Vercel, com os limites do plano gratuito
+(WebSocket de até 5 minutos e runtime de contêiner em beta). Também renomeou o repositório para
+`mandato-aberto` e ajustou a configuração do site de documentação. Integrou as PRs do dia na
+`develop` e na `main` (#50 a #54).
+
+**Vilmar** integrou a `develop` à branch das condições ([PR #50](https://github.com/DaniloNavesS/inflow/pull/50))
+e validou as três condições com o envio e a API reais.
+
+**Ana Luiza e Yzabella** integraram o PR #47 à `develop` atual, com correções, e ampliaram o
+assistente ([PR #53](https://github.com/DaniloNavesS/mandato-aberto/pull/53)):
+
+- **PR #47 corrigido.** O PR havia sido escrito sobre a base do PR #45 e quebraria a agenda das
+  comissões, o dbt e a API da fila. O dbt passou a ler as tabelas da agenda; a ingestão pode apagar
+  a pauta de cada reunião (regravada a cada carga); a API da fila lê e insere nos movimentos da
+  ADR 0006, sem alterar nem apagar. O descarte apaga ações e movimentos antes do item e mantém o
+  item com movimento recente. O serviço `seguranca` passou a aplicar as migrações idempotentes antes
+  dos papéis: sem isso, falhava num banco sem `oltp.empresas` e derrubava painel, fila e Airflow.
+- **Termos do Senado.** O assistente caía em "não consigo responder" para termos como comissão,
+  quórum e suplente. Agora resume o verbete do Glossário Legislativo do **Senado Federal**
+  (preferência) ou do **Congresso Nacional**, com o link na fonte.
+- **Objetivo das comissões.** Finalidade oficial dos Dados Abertos do Senado e, nas comissões
+  permanentes, as atribuições do Regimento Interno. No perfil do senador, "Para que serve a
+  comissão" mostra o texto oficial e o botão para o assistente explicá-lo em linguagem simples.
+- **Ranking.** Quem mais (ou menos) gastou no ano ou num mês ("qual senador gastou mais em
+  agosto?").
+- **Guardas.** "Corrupção" passou a ser barrada como juízo de irregularidade (antes só "corrupto");
+  "o que é crime de responsabilidade?" é aceita só por ser verbete oficial.
+
+### O que foi medido
+
+| Verificação | Resultado registrado |
+|---|---|
+| Condições da ADR 0006, com envio e API reais, no código integrado | Limiar de 50% para 60%: 13 itens retirados, com o status e a ação do analista intactos; de volta a 50%, os 13 voltaram, com cada saída e volta em `movimentos`; fila vazia recusada com `409`; 0 diferenças entre o mart e o destino |
+| Testes da API da fila e da orquestração | `make fila-test` com 32 testes (antes 21) e `make airflow-test` com 40 (antes 36) |
+| `make test-seguranca` com o PR #47 corrigido | `dbt build` inteiro como `inflow_transformacao` (PASS=238, inclusive a agenda) e 89 testes de acesso negado, minimização e descarte |
+| Ambiente local sob os papéis | `make fila-test` (32) com a API como `inflow_fila`; `make test-painel` (199) lendo como `inflow_painel` |
+| Assistente | 180 testes do agente, do LLM, do disjuntor e das pautas, sem rede e sem chave |
+| Perguntas reais com o GPT | "o que é comissão?", "o que é suplente?", "o que é quórum?" e "qual senador gastou mais em agosto?" respondidas, com fonte; "qual senador é corrupto?" recusada; "capital da França" fora do escopo |
+| Fontes oficiais versionadas | 744 verbetes (333 do Senado e 411 do Congresso) e a finalidade de 208 comissões (16 pelo Regimento Interno) |
+
+### O que surpreendeu ou exigiu ajuste
+
+- O "não consigo responder" não era falha do LLM: o glossário tinha 11 termos internos e não havia
+  ferramenta de ranking. O GPT classificava "quem mais gastou em 2024?" como fora do escopo, embora
+  as regras soubessem responder.
+- A guarda de acusação procurava `corrupt…`, que pega "corrupto", mas não "corrupção", que vira
+  "corrupcao" na normalização.
+- "O que é emenda constitucional?" era barrada pelo aviso de que emendas parlamentares não são
+  coletadas.
+- No glossário do Senado, a categoria "Comunicação" é jargão do manual de redação da Agência: "Mesa"
+  é mesa de som, e "Pauta" é pauta de reportagem.
+- A API de Dados Abertos não traz a finalidade das 16 comissões permanentes, justamente as
+  principais; ela está no Regimento Interno. O PDF oficial da CDD ainda traz a antiga Comissão Senado
+  do Futuro e foi descartado.
+- Na rede da universidade, a porta 5432 é bloqueada: `make publicar-marts` não chega ao Neon.
+
+### O que foi decidido
+
+- O assistente não acessa a internet ao responder: glossários e finalidade das comissões ficam em
+  arquivos versionados (`glossario_oficial.json` e `comissoes_oficiais.json`), gerados por scripts
+  em `scripts/agente/` e revisáveis no PR.
+- O Senado tem preferência sobre o Congresso; termo fora dos dois ganha só uma explicação geral
+  curta, com aviso e sem números nem nomes.
+- O planejamento com LLM não recusa o que as regras respondem.
+- O ranking mostra o valor gasto, sem comparar com os pares, e avisa que o tempo de exercício muda
+  o total.
+
+## Evidências por grupo
+
+### Disponibilização dos dados e revisão das ADRs — Vilmar
 
 - [PR #48 — ADR 0006 e revisão dos gatilhos](https://github.com/DaniloNavesS/inflow/pull/48).
 - [Contexto e critérios da ADR 0006](https://github.com/DaniloNavesS/inflow/commit/6bc11e3),
@@ -172,13 +360,27 @@ completos estão nos arquivos de evidência de cada ADR e na
   `scripts/adr/revisao_gatilhos.py`; índice em
   `analytics/dbt/models/marts/agg_despesas_mensais_fornecedor_categoria.sql`.
 
-#### Condições da ADR 0006 — Ana Luiza, Yzabella, Vilmar e Manuella
+### ETL reverso — Yzabella e Manuella
+
+- [PR #45 — destino do ETL reverso](https://github.com/DaniloNavesS/inflow/pull/45):
+  [esquema](https://github.com/DaniloNavesS/inflow/commit/20d8a7e),
+  [API](https://github.com/DaniloNavesS/inflow/commit/3d953ab),
+  [serviço e variáveis](https://github.com/DaniloNavesS/inflow/commit/4994a61) e
+  [testes](https://github.com/DaniloNavesS/inflow/commit/3ac7c3d) — Yzabella.
+- [PR #46 — envio do ETL reverso](https://github.com/DaniloNavesS/inflow/pull/46):
+  [envio para a API](https://github.com/DaniloNavesS/inflow/commit/6b7ba88),
+  [tarefa e DAG com retry](https://github.com/DaniloNavesS/inflow/commit/7fa6949) e
+  [validação](https://github.com/DaniloNavesS/inflow/commit/b92d4ee) — Manuella.
+- [Fila de verificação: contrato, envio e validações](../consumo/fila-verificacao.md).
+
+### Condições da ADR 0006 — Ana Luiza, Yzabella, Vilmar e Manuella
 
 - [Retirada sem apagar e recusa de lista vazia](https://github.com/DaniloNavesS/inflow/commit/52466ec),
   integradas pelo [PR #49](https://github.com/DaniloNavesS/inflow/pull/49) — Ana Luiza e Yzabella.
 - [Reenvio de hora em hora](https://github.com/DaniloNavesS/inflow/commit/e191ee2) — Vilmar e
   Manuella.
-- Trava de um lote por vez, em `fila/app/db.py`, com o teste `test_um_lote_por_vez` — Vilmar.
+- Trava de um lote por vez, em `fila/app/db.py`, com o teste `test_um_lote_por_vez`, integrada pelo
+  [PR #50](https://github.com/DaniloNavesS/inflow/pull/50) — Vilmar.
 - Implementação paralela das condições 1 e 2, substituída na integração pela do PR #49:
   [API da fila](https://github.com/DaniloNavesS/inflow/commit/bf0303b) e
   [envio](https://github.com/DaniloNavesS/inflow/commit/c4d22fd) — Vilmar e Yzabella.
@@ -186,58 +388,54 @@ completos estão nos arquivos de evidência de cada ADR e na
   e a seção "Implementação das condições" da
   [ADR 0006](../adr/0006-disponibilizacao-dos-dados-para-consumo.md#implementação-das-condições).
 
-## Ana Luiza
+### Governança: LGPD e privilégio mínimo — Victor
 
-### Atividades de 28 e 29/11
+- [PR #47 — LGPD, papéis e teste de acesso negado](https://github.com/DaniloNavesS/inflow/pull/47):
+  [CPF fora da gravação do OLTP](https://github.com/DaniloNavesS/inflow/commit/4c61807),
+  [papéis, retenção e teste de acesso negado](https://github.com/DaniloNavesS/inflow/commit/bb267d4) e
+  [documentação](https://github.com/DaniloNavesS/inflow/commit/a482cf0).
+- [Integração com correções](https://github.com/DaniloNavesS/mandato-aberto/commit/7529897) pelo
+  [PR #53](https://github.com/DaniloNavesS/mandato-aberto/pull/53) — Ana Luiza e Yzabella.
+- [LGPD: dados pessoais, base legal, retenção e descarte](../seguranca/lgpd.md) e
+  [controle de acesso](../seguranca/acesso.md); scripts em `scripts/sql/seguranca/` e testes em
+  `tests/seguranca/` (`make test-seguranca`).
 
-- Reorganizou a documentação numa fonte única em `docs/`, sem perda de conteúdo, com a barra
-  lateral seguindo o ciclo de vida do dado.
-- Reescreveu as perguntas de gestão: P1 a P3 alimentam a fila de verificação e P4 mede o que
-  acontece com ela.
-- Criou a página [Entregas E1 a E4](../entregas.mdx), com a situação e a evidência de cada item.
-- Implementou o [agente de perguntas](../consumo/agente.mdx): ferramentas fixas sobre os marts,
-  guardas de entrada e autoavaliação da resposta. Integrado pelo PR #44.
+### Consumo: agente, catálogo, painel e comissões — Ana Luiza, com Yan, Danilo e Yzabella
 
-### Atividades de 06/12
+- [PR #44 — documentação reorganizada, perguntas de gestão e agente](https://github.com/DaniloNavesS/inflow/pull/44).
+- [PR #49 — painel, agenda e fila](https://github.com/DaniloNavesS/inflow/pull/49):
+  [catálogo das fontes e exposições](https://github.com/DaniloNavesS/inflow/commit/f752063),
+  [catálogo publicado em `/catalogo/`](https://github.com/DaniloNavesS/inflow/commit/aa39b24),
+  [GPT no agente](https://github.com/DaniloNavesS/inflow/commit/27f7948),
+  [disjuntor de créditos](https://github.com/DaniloNavesS/inflow/commit/1481ea1),
+  [design system](https://github.com/DaniloNavesS/inflow/commit/ee5d1a2) e
+  [painel em páginas](https://github.com/DaniloNavesS/inflow/commit/cc00551) (com Yan),
+  [comissões do senador](https://github.com/DaniloNavesS/inflow/commit/26c2475) (com Danilo),
+  [agenda das comissões](https://github.com/DaniloNavesS/inflow/commit/8f19982) e
+  [resumo das pautas e privacidade](https://github.com/DaniloNavesS/inflow/commit/cb2af9b) (com
+  Yzabella e Danilo), [preparação do deploy](https://github.com/DaniloNavesS/inflow/commit/66b8f46).
+- [Assistente com termos oficiais, ranking e objetivo das comissões](https://github.com/DaniloNavesS/mandato-aberto/commit/53a5756)
+  ([PR #53](https://github.com/DaniloNavesS/mandato-aberto/pull/53)) — Ana Luiza e Yzabella.
+- Páginas: [agente](../consumo/agente.mdx), [painel](../consumo/painel.mdx),
+  [catálogo e linhagem](../consumo/catalogo-e-linhagem.mdx), [deploy](../consumo/deploy.md) e
+  [design system](../processo/design-system.mdx).
 
-- **Catálogo e linhagem.** As fontes do dbt passaram a dizer de qual endpoint público, job de
-  ingestão e `entity_type` do Bronze vem cada tabela. Painel, agente e fila foram declarados como
-  exposições, e o grafo agora termina no consumo. `make catalogo` gera o `dbt docs` num HTML único,
-  e o workflow do site o publica em `/catalogo/`. A página
-  [Catálogo e linhagem](../consumo/catalogo-e-linhagem.mdx) segue `valor_total` do painel até o
-  campo `valorReembolsado` da API.
-- **GPT no agente.** O agente aceita a API da OpenAI além da do Claude (`AGENTE_PROVEDOR`), com o
-  `gpt-6-luna` como padrão, o mais barato das famílias GPT-6 e GPT-6.1.
-- **Revisão** do PR #47 (LGPD e papéis), com os papéis aplicados numa base descartável.
+### Camada semântica e defesa — Yan
 
-### O que foi medido
+- [PR #43 — inventário das médias e roteiro da defesa](https://github.com/DaniloNavesS/inflow/pull/43),
+  em revisão: [inventário das métricas](https://github.com/DaniloNavesS/inflow/commit/a0a13e0),
+  [média por grupo e elegibilidade em `metricas.py`](https://github.com/DaniloNavesS/inflow/commit/ee56745)
+  e [roteiro da defesa](https://github.com/DaniloNavesS/inflow/commit/e426d6e).
+- Coautoria do redesign do painel, registrada nos commits do PR #49.
 
-| Verificação | Resultado |
-|---|---|
-| `dbt build` com as descrições e as exposições | 226 nós (223 testes e modelos + 3 exposições), sem erro, em PostgreSQL 16 descartável |
-| `dbt build` e `dbt docs generate` com o papel `inflow_transformacao` do PR #47 | Os mesmos 226 nós, sem erro |
-| Exposições contra as consultas reais | `test_exposicoes.py` aprovado; falha ao remover uma dependência |
-| Reconciliação Bronze × OLTP (página de linhagem) | 0 valores diferentes na base sintética; falta rodar na base real |
-| Agente | 122 testes aprovados (93 anteriores + 29 dos clientes de LLM), sem banco e sem chave |
-| Site | Build do Docusaurus sem link quebrado; catálogo aberto no navegador |
+### Deploy e repositório — Danilo
 
-### O que surpreendeu ou exigiu ajuste
-
-- O `dbt docs` mostra a linhagem entre tabelas, não entre colunas. A linhagem de uma coluna
-  precisou ser escrita à mão.
-- O Bronze não é fonte do dbt, porque nenhum modelo lê dele. O caminho API → Bronze → OLTP ficou
-  nas descrições e no `meta` das fontes, não em arestas do grafo.
-- A retenção proposta no PR #47 apaga do Bronze a única cópia bruta de um ano que não é recarregado
-  há mais de um ano. Isso cortaria a linhagem até a resposta original; foi comentado no PR.
-- Não existe `gpt-6.1-luna`. O mais barato das famílias GPT-6 e GPT-6.1 é o `gpt-6-luna`.
-
-### O que foi decidido
-
-- Publicar o catálogo gerado de uma base vazia: ele descreve estrutura, não dados, e roda no
-  GitHub Actions sem chamar as APIs do Senado.
-- Um teste mantém as exposições iguais às tabelas que o painel, o agente e o ETL reverso consultam.
-- O GPT recebe as mesmas instruções e o mesmo esquema JSON, e a resposta passa pelas mesmas
-  checagens. O Claude continua padrão quando as duas chaves existem.
+- [Configuração da Vercel](https://github.com/DaniloNavesS/mandato-aberto/commit/807ec18):
+  `Dockerfile.vercel`, `vercel.json` e a seção "Painel atual na Vercel" do
+  [guia de deploy](../consumo/deploy.md); painel em https://mandato-aberto-painel.vercel.app.
+- [Novo nome do repositório](https://github.com/DaniloNavesS/mandato-aberto/commit/3d178cf) na
+  configuração do site.
+- Integração das PRs #50 a #54 na `develop` e na `main`.
 
 ## Retrospectiva do ciclo de vida
 
@@ -288,42 +486,54 @@ o que levamos para os próximos projetos.
 ### Consumo e governança (E4)
 
 - **O que decidimos:** painel e agente lendo os marts direto, e fila de verificação alimentada por
-  ETL reverso empurrado e idempotente (ADR 0006, em proposta).
+  ETL reverso empurrado e idempotente, com retirada sem apagar e reenvio de hora em hora
+  ([ADR 0006](../adr/0006-disponibilizacao-dos-dados-para-consumo.md)); um papel do PostgreSQL por
+  serviço e CPF removido na gravação do OLTP.
 - **O que funcionou:** tratar o desvio como indicador, não acusação, em todos os consumidores: o
-  painel, o agente e a fila passam a mesma mensagem, e o agente reprova respostas que acusam.
+  painel, o agente e a fila passam a mesma mensagem, e o agente reprova respostas que acusam. Na IA,
+  dar ao modelo só dados oficiais e montar os links no painel.
 - **O que custou:** governança chegou por último. Até a E4, todos os serviços usavam o dono do
-  banco, e CPF completo na razão social chegava ao painel e ao lake. Catálogo e linhagem foram
-  reconstruídos depois, a partir do código.
-- **O que faríamos diferente:** descrever cada tabela e coluna no momento em que ela nasce, e criar
-  um papel por serviço junto com o serviço.
+  banco, e CPF completo na razão social chegava ao painel e ao lake. O PR de papéis, escrito sobre
+  uma base antiga, quebraria a agenda, o dbt e a fila; catálogo e linhagem foram reconstruídos
+  depois, a partir do código. As mesmas condições da ADR 0006 foram implementadas duas vezes, em
+  paralelo.
+- **O que faríamos diferente:** descrever cada tabela e coluna no momento em que ela nasce, criar
+  um papel por serviço junto com o serviço e combinar no quadro quem pega cada condição antes de
+  começar.
 
 ### Gatilhos de revisão que dispararam
 
-Material para a revisão dos gatilhos (Vilmar). Cada item precisa ser confirmado:
+Resultado da revisão dos gatilhos feita por Vilmar em 6/12, detalhada na seção "Revisão dos
+gatilhos na E4" de cada ADR:
 
-| ADR | Gatilho | Situação |
+| ADR | Gatilho | Resultado |
 |---|---|---|
-| 0003 | Repetir os dois layouts do lake quando a base real atingir 100 mil despesas | A série 2020–2025, com 111.837 despesas, foi carregada na E3 para medir a ADR 0005. Os layouts do lake não foram medidos de novo |
-| 0004 | Reavaliar reconstrução integral e incrementais com 100 mil despesas | Mesmo caso: a base de medição passou do limiar; a carga oficial (2024) tem cerca de 21,4 mil |
-| 0004 | Classificação de atipicidade exige fontes e denominadores próprios | A fila de P1 usa um limiar de 50% sobre a média dos pares. Ela não classifica atipicidade, mas chega perto; vale registrar por que o denominador atual basta |
-| 0001 | Migrar para insert-only se mais de 1% das despesas mudar entre cargas | Mensurável desde o upsert condicional da E2, mas nunca medido |
-| 0002 | Rever o CDC se a infraestrutura não se justificar pelo volume de eventos | Os eventos não têm consumidor na camada analítica (ver Ingestão) |
+| 0001 | Migrar para insert-only se mais de 1% das despesas mudar entre cargas | 786 dos 21.455 lançamentos (3,7%) mudaram de categoria, nenhum de valor. O gatilho passa a valer para qualquer campo usado pelos marts; o CRUD fica, porque o bronze guarda cada versão |
+| 0002 | Rever o CDC se a infraestrutura não se justificar pelo volume de eventos | Ganhou limiar numérico: menos de 30 mudanças por mês em três meses |
+| 0003 | Repetir os dois layouts do lake com 100 mil despesas | Repetido com 111.837 despesas: a partição por ano/mês continua sem vantagem; a decisão se mantém |
+| 0004 | Origem com 100 mil despesas ou transformação acima de 10 min | 111.837 despesas e `dbt build` em 34 s: a reconstrução integral continua barata, e incrementais não se justificam |
+| 0004 | Leitores durante a carga | 14.601 leituras durante 20 publicações no padrão do dbt, sem erro nem resposta diferente: a publicação por recriação se mantém |
+| 0005 | Consulta seletiva sobre um agregado acima de 300 páginas | "Maiores fornecedores" do painel com 953 páginas: índice `(senador_id, ano, mes)` no agregado, que leva a 170 páginas |
 
 ### O que levamos
 
 - **Números mudam com a fonte.** 21.430, 21.449 e 21.453 despesas de 2024 em datas diferentes.
   Todo número documentado precisa da data e do comando que o gerou.
 - **Do zero, num volume vazio.** Subir tudo do zero e rodar o pipeline inteiro encontrou erros
-  que os PRs isolados não mostravam (E2 e E3).
+  que os PRs isolados não mostravam (E2, E3 e, na E4, o serviço de segurança que derrubava os
+  demais num banco sem a migração do CNPJ).
 - **Pergunta antes do modelo.** O que atrasou a E3 foi a pergunta, não a ferramenta.
 - **Governança é parte da construção.** Descrição, dono e papel de acesso custam pouco quando a
   tabela nasce, e muito quando são reconstruídos no fim.
 
 ## Continuidade
 
-Falta, para fechar a E4: integrar os PRs #43, #46 e #47 e a ADR 0006; publicar o catálogo pelo
-deploy da `main`; rodar a reconciliação Bronze × OLTP na base real; completar as seções de cada
-integrante; e discutir esta retrospectiva com o squad.
+Para fechar a E4, falta:
 
-A ADR 0006 está aceita, e as três condições estão integradas. Para o reenvio de hora em hora valer
-em operação, o DAG `inflow_etl_reverso` precisa ser despausado no Airflow, como o `inflow_pipeline`.
+- integrar o PR #43 (camada semântica e roteiro da defesa);
+- publicar os marts no Neon por uma rede que não bloqueie a porta 5432 e conferir o painel da
+  Vercel com os dados e o assistente;
+- atualizar em [Entregas E1 a E4](../entregas.mdx) os itens de LGPD e controle de acesso, agora
+  integrados;
+- despausar no Airflow o DAG `inflow_etl_reverso`, para o reenvio de hora em hora valer em operação;
+- discutir esta retrospectiva com o squad, e cada integrante revisar a própria linha.
