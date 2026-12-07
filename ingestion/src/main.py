@@ -2,10 +2,11 @@ import logging
 import sys
 import time
 from clients.senate import get_resilient_session
-from config import ENABLE_CNPJ_OWNERS, INGESTION_YEAR, INGESTION_YEARS
+from config import AGENDA_COMISSOES_DIAS, ENABLE_CNPJ_OWNERS, INGESTION_YEAR, INGESTION_YEARS
 from database.postgres import wait_for_database
 from jobs.attendance import ingest_dsf_attendance
 from jobs.cnpj_owners import ingest_cnpj_owners
+from jobs.committee_agenda import ingest_agenda_comissoes
 from jobs.committees import ingest_comissoes_e_participacoes
 from jobs.expenses import ingest_ceaps_despesas
 from jobs.late_data import process_expense_windows
@@ -276,6 +277,26 @@ def main_cnpj():
     finally:
         conn.close()
 
+def main_agenda():
+    """Executa só a agenda das comissões (reuniões e pautas), fora da carga principal."""
+    pipeline_start = time.perf_counter()
+    conn = wait_for_database()
+    session = get_resilient_session()
+    run_id = start_pipeline(conn=conn, pipeline_name="committee_agenda")
+    try:
+        execute_monitored_job(conn, run_id, "committee_agenda", ingest_agenda_comissoes, session, conn, run_id,
+                              dias=AGENDA_COMISSOES_DIAS)
+        finish_pipeline(conn=conn, run_id=run_id, duration_seconds=time.perf_counter() - pipeline_start)
+    except Exception as exc:
+        conn.rollback()
+        fail_pipeline(conn=conn, run_id=run_id, duration_seconds=time.perf_counter() - pipeline_start,
+                      error_message=str(exc))
+        logger.exception("Erro na agenda das comissões: %s", exc)
+        sys.exit(1)
+    finally:
+        conn.close()
+
+
 def main_janela(reiniciar: bool = False):
     """Processa só as janelas de despesas; com --reiniciar, recomeça o fluxo do zero."""
     pipeline_start = time.perf_counter()
@@ -307,6 +328,8 @@ def main_janela(reiniciar: bool = False):
 if __name__ == "__main__":
     if sys.argv[1:] == ["cnpj"]:
         main_cnpj()
+    elif sys.argv[1:] == ["agenda"]:
+        main_agenda()
     elif sys.argv[1:2] == ["janela"]:
         main_janela(reiniciar="--reiniciar" in sys.argv[2:])
     else:

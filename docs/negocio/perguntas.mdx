@@ -1,0 +1,170 @@
+---
+title: Perguntas de gestão
+---
+
+# Perguntas de gestão
+
+## Por que esta página foi reescrita
+
+A versão da E1 listava 13 perguntas no mesmo nível. Várias eram contagens ("quantas comissões cada
+senador integra?", "qual o quantitativo de pessoal?") que não mudam nenhuma decisão de quem as lê. A
+avaliação apontou isso: algumas perguntas, sozinhas, não agregam valor.
+
+O critério do plano de ensino é que a pergunta seja **específica o bastante para ter resposta e
+importante o bastante para alguém querer a resposta**. Por isso, cada pergunta abaixo passa por quatro
+testes antes de entrar:
+
+1. **Quem usa:** existe uma pessoa ou um papel que vai ler a resposta.
+2. **Que decisão muda:** a resposta altera o que essa pessoa faz em seguida.
+3. **Ação possível:** a decisão vira uma ação concreta (verificar, priorizar, registrar).
+4. **Dado disponível:** a plataforma consegue responder com o dado que coleta, sem inventar
+   denominador ou classificação.
+
+Pergunta que falha em (1) a (3) não sai da plataforma: vira **indicador de contexto** no painel ou é
+descartada. A tabela final mostra o destino de cada uma das 13 perguntas originais.
+
+## Quem usa e para quê
+
+**Consumidor:** a pessoa que acompanha os gastos de CEAPS e tem tempo limitado para verificar notas e
+documentos, como um analista de controle interno, uma ouvidoria, uma organização de transparência ou um
+jornalista de dados.
+
+**Decisão:** em que ordem verificar. Com 21,4 mil lançamentos em 2024, não dá para olhar tudo; a
+plataforma ordena as competências (senador × mês) pela distância em relação aos pares comparáveis.
+
+**Ação:** a competência entra numa **fila de verificação** (ETL reverso da E4), e quem verifica
+registra o resultado. Estar acima da média é um indicador, **não uma acusação**.
+
+## Pergunta central
+
+**Quanto cada senador em exercício gastou por mês com a CEAPS em 2024, em quais categorias e com quais
+fornecedores, e quais senadores se desviam da média do próprio partido e da própria UF?**
+
+Sujeito: senadores em exercício na 57ª Legislatura. Recorte: CEAPS de 2024, por mês, categoria e
+fornecedor, comparados aos outros senadores do mesmo partido e da mesma UF na mesma competência. As
+regras de comparação estão em
+[Modelagem dbt: pergunta central](../analitica/modelagem-dbt.mdx#pergunta-central-comparação-mensal-por-partido-e-uf).
+
+## Perguntas de apoio
+
+Cada pergunta de apoio responde a um passo da decisão. Os números vêm da base de 2024 carregada do
+zero em 28/11/2026 (`gestao_comparacao_despesas_mensais` e `agg_despesas_mensais`).
+
+| # | Pergunta | Decisão que apoia | Fonte nos marts | Situação |
+|---|---|---|---|---|
+| P1 | Quais competências de 2024 ficaram **50% ou mais acima** da média dos pares do mesmo partido **e** da mesma UF? | O que entra na fila de verificação | `gestao_comparacao_despesas_mensais` | Respondida (painel e agente) |
+| P2 | Nessas competências, **quais categorias** concentram o gasto, em comparação com as demais competências? | Que tipo de documento abrir primeiro | `agg_despesas_mensais` + P1 | Respondida (agente); painel mostra a composição por senador |
+| P3 | Nessas competências, **quais fornecedores** receberam mais e quantos senadores pagam a cada um? | Que fornecedor verificar e se o padrão é isolado ou recorrente | `agg_despesas_mensais_fornecedor_categoria`, `dim_fornecedor` | Parcial: o quadro societário (dono final do CNPJ) ainda não está nos marts |
+| P4 | Dos itens enviados à fila, **quantos foram verificados e com que resultado**? | Se o limiar de P1 está bom e se a fila está em dia | destino do ETL reverso | Pendente: depende do ETL reverso da E4 |
+
+### Por que P1 tem limiar e exige partido e UF
+
+"Acima da média" sozinho não prioriza nada: em 2024, **325 das 970** competências em exercício
+(um terço) ficaram acima da média do partido e da UF ao mesmo tempo. Uma fila com um terço de tudo
+não ajuda quem verifica.
+
+Com o limiar de 50% nas duas comparações, a fila cai para **65 competências de 34 senadores**,
+que somam **R$ 2,46 milhões acima da média dos pares do partido**. Esse tamanho uma pessoa consegue
+verificar. O limiar de 50% é a **proposta inicial**. Quem verifica deve calibrá-lo pela taxa de
+itens confirmados (P4); ele é um parâmetro da métrica, não uma constante escondida no código.
+
+Exigir as duas comparações reduz o efeito de grupos pequenos. A UF tem só três senadores, e um único
+par fora do padrão desloca a média.
+
+### O que P2 já revela
+
+Nas 65 competências de P1, **Divulgação da atividade parlamentar** responde por **28,6%** do gasto,
+contra **15,0%** nas demais competências de 2024. Aluguel de escritório faz o movimento oposto
+(6,9% contra 16,4%). A diferença aponta onde começar: notas de divulgação. Ela não prova que haja
+problema nessas notas.
+
+| Categoria | % do gasto nas competências de P1 | % nas demais |
+|---|---:|---:|
+| Divulgação da atividade parlamentar | 28,6 | 15,0 |
+| Consultorias, assessorias, pesquisas e trabalhos técnicos | 26,4 | 20,9 |
+| Locomoção, hospedagem, alimentação e combustíveis | 19,5 | 24,6 |
+| Passagens aéreas, aquáticas e terrestres nacionais | 16,1 | 18,1 |
+| Aluguel de imóveis para escritório político | 6,9 | 16,4 |
+| Material de consumo, software, postais e publicações | 1,3 | 4,1 |
+| Outras | 1,1 | 0,9 |
+| Serviços de segurança privada | 0,2 | 0,0 |
+
+As 65 competências envolvem 718 fornecedores (P3).
+
+## Indicadores de contexto
+
+Não dirigem a decisão sozinhos, mas qualificam a comparação: explicam por que um senador pode estar
+fora do padrão, e o painel e o agente os mostram ao lado da resposta.
+
+| Indicador | Por que ajuda | Onde está |
+|---|---|---|
+| Média mensal por senador | Base da comparação; sozinha não diz se o valor é alto para o contexto | `gestao_media_mensal` (aba Gastos) |
+| Média por partido e por UF (senador-mês) | Mostra o patamar de cada grupo; difere da "média dos pares", que exclui o próprio senador | `fct_despesas_mensais` (aba Gastos) |
+| Categoria de maior gasto do senador | Explica a composição de um senador já selecionado | `gestao_maior_categoria` |
+| Dias em exercício no mês e troca de partido | Evita comparar mês parcial ou partido ambíguo | `gestao_comparacao_despesas_mensais` (estados `SEM_PARES`, `MULTIPLOS`) |
+| Comissões, estrutura de gabinete e presenças documentadas | Atuação do senador; não explicam gasto de CEAPS nem mudam a fila | aba Comissões e gabinete, aba Presença |
+
+## Destino das 13 perguntas da E1
+
+| Nº E1 | Pergunta original | Destino | Motivo |
+|---|---|---|---|
+| 1 | Despesa média mensal de CEAPS de cada senador | Indicador de contexto | Base da comparação, mas não prioriza nada sozinha |
+| 2 | Despesas mensais atípicas em relação aos demais, avaliadas por uma LLM | Substituída por **P1** | Classificação por LLM não é reproduzível nem auditável; P1 usa regra determinística, com limiar declarado |
+| 3 | Categorias que mais contribuem para os valores atípicos | Substituída por **P2** | Mesma intenção, sobre a regra de P1 |
+| 4 | Despesa média mensal por partido | Indicador de contexto | Patamar do grupo; a decisão usa a média dos pares, não a do partido |
+| 5 | Taxa de comparecimento de cada senador às sessões deliberativas | Indicador de contexto (parcial) | Só há amostra de sessões do DSF e não há denominador de sessões obrigatórias; não vira taxa |
+| 6 | Taxa média de comparecimento por partido | Descartada | Depende da taxa da pergunta 5, que não tem denominador confiável |
+| 7 | Quantas comissões cada senador integra | Indicador de contexto | Contagem sem decisão associada |
+| 8 | Vagas em comissões ocupadas por partido | Descartada | Sem regra oficial de vagas e sem decisão associada |
+| 9 | Votos nominais abertos de cada senador | Descartada | A fonte não tem granularidade de voto nominal; presença não é voto (ADR 0001) |
+| 10 | Despesa média mensal por UF | Indicador de contexto | Igual à pergunta 4, por UF |
+| 11 | Categoria que representa a maior parcela da CEAPS de cada senador | Indicador de contexto | Útil para um senador já selecionado; a pergunta de decisão é P2 |
+| 12 | Quantitativo de pessoal associado a cada senador | Indicador de contexto | Não explica gasto de CEAPS |
+| 13 | Donos de empresa que mais receberam CEAPS | Incorporada em **P3** | Fornecedores já estão nos marts; o dono final depende da carga CNPJ transformada |
+
+<details>
+<summary>Registro histórico: a tabela da E1 como foi escrita</summary>
+
+| Nº | Pergunta | Dados necessários |
+|---|---|---|
+| 1 | Qual é a despesa média mensal de CEAPS de cada senador? | senador, valor da despesa, mês e exercício |
+| 2 | Quais despesas mensais de CEAPS dos senadores foram classificadas como atípicas em relação aos demais? Avaliado por uma LLM | senador, valor da despesa, partido vigente, mês e exercício |
+| 3 | Quais categorias de despesa mais contribuem para os valores atípicos mensais de CEAPS? | senador, categoria da despesa, valor, mês, exercício e resultado da identificação de valores atípicos |
+| 4 | Qual é a despesa média mensal de CEAPS por partido? | valor da despesa, partido vigente, mês e exercício |
+| 5 | Qual é a taxa de comparecimento de cada senador às sessões deliberativas? | senador, sessões deliberativas e registros de presença |
+| 6 | Qual é a taxa média de comparecimento às sessões deliberativas por partido? | presença, senador, partido vigente e sessões deliberativas |
+| 7 | Quantas comissões cada senador integra? | senador, comissão e período do vínculo |
+| 8 | Quantas vagas em comissões são ocupadas por cada partido? | comissão, senador, partido vigente, tipo da vaga e período do vínculo |
+| 9 | Quantos votos nominais abertos cada senador registrou no período analisado? | senador, votação, voto nominal e exercício |
+| 10 | Qual é a despesa média mensal de CEAPS por UF? | valor da despesa, UF do senador, mês e exercício |
+| 11 | Qual categoria de despesa representa a maior parcela da CEAPS de cada senador? | senador, categoria, valor da despesa e total da CEAPS no período |
+| 12 | Qual é o quantitativo de pessoal associado a cada senador? | senador, registros de pessoal e período |
+| 13 | Quais são os donos de empresa que tiveram mais subsídio do CEAPS pelos senadores? | senador, registros de pessoal e período (na E1; o correto é fornecedor, CNPJ, quadro societário e valor) |
+
+</details>
+
+## Reproduzir os números
+
+```sql
+-- P1: tamanho da fila com limiar de 50% sobre partido e UF
+SELECT count(*) AS competencias, count(DISTINCT senador_id) AS senadores,
+       round(sum(diferenca_media_partido)) AS acima_da_media_do_partido
+FROM analytics_marts.gestao_comparacao_despesas_mensais
+WHERE em_exercicio_no_mes AND ano = 2024
+  AND desvio_percentual_partido >= 50 AND desvio_percentual_uf >= 50;
+
+-- P2: composição por categoria dentro e fora da fila
+WITH fila AS (
+  SELECT senador_id, ano, mes FROM analytics_marts.gestao_comparacao_despesas_mensais
+  WHERE em_exercicio_no_mes AND desvio_percentual_partido >= 50 AND desvio_percentual_uf >= 50)
+SELECT c.tipo_despesa,
+       round(100 * sum(a.valor_total) FILTER (WHERE f.senador_id IS NOT NULL)
+             / sum(sum(a.valor_total) FILTER (WHERE f.senador_id IS NOT NULL)) OVER (), 1) AS pct_fila,
+       round(100 * sum(a.valor_total) FILTER (WHERE f.senador_id IS NULL)
+             / sum(sum(a.valor_total) FILTER (WHERE f.senador_id IS NULL)) OVER (), 1) AS pct_demais
+FROM analytics_marts.agg_despesas_mensais a
+LEFT JOIN fila f USING (senador_id, ano, mes)
+JOIN analytics_marts.dim_categoria_despesa c USING (categoria_id)
+WHERE a.ano = 2024
+GROUP BY c.tipo_despesa ORDER BY pct_fila DESC;
+```

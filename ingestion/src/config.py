@@ -40,6 +40,9 @@ INGESTION_YEARS = resolve_ingestion_years()
 INGESTION_YEAR = INGESTION_YEARS[-1]
 LIMIT_SENADORES = int(os.getenv("LIMIT_SENADORES", "0"))  # 0 para processar todos
 
+# Agenda das comissões: quantos dias antes de hoje buscar (make agenda-comissoes).
+AGENDA_COMISSOES_DIAS = int(os.getenv("AGENDA_COMISSOES_DIAS", "90"))
+
 # Dados abertos do CNPJ (Receita Federal): sócios e empresas dos fornecedores da CEAPS
 ENABLE_CNPJ_OWNERS = os.getenv("ENABLE_CNPJ_OWNERS", "1") == "1"
 RFB_CNPJ_BASE_URL = os.getenv(
@@ -52,7 +55,7 @@ CNPJ_CACHE_DIR = os.getenv("CNPJ_CACHE_DIR", "/cache/cnpj")
 CNPJ_OWNER_MAX_DEPTH = int(os.getenv("CNPJ_OWNER_MAX_DEPTH", "5"))
 
 # Dado atrasado: meses que uma janela mensal de despesas segue aberta depois que a
-# competência avança (medição em documentation/docs/metrics/dado-atrasado.mdx)
+# competência avança (medição em docs/ingestao/dado-atrasado.mdx)
 LATE_DATA_ALLOWED_MONTHS = int(os.getenv("LATE_DATA_ALLOWED_MONTHS", "2"))
 
 REQUEST_HEADERS = {

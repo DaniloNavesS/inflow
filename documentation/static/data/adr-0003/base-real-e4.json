@@ -1,0 +1,1634 @@
+{
+  "metadados": {
+    "versao_experimento": 2,
+    "dados": "reais: todas as linhas de oltp.despesas, sem alterar a origem",
+    "origem": "oltp",
+    "script_sha256": "138182aefcb38b6934bb625f4d167dbf8fcaed5822c4bb21d166cece7dcd1f1d",
+    "gerado_em": "2026-12-06T05:49:13.909045+00:00",
+    "sistema": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "cpus_visiveis": 12,
+    "postgres": "PostgreSQL 15.19 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "duckdb": "1.5.6",
+    "pyarrow": "26.0.0",
+    "deltalake": "1.6.6",
+    "pyiceberg": "0.12.0",
+    "repeticoes": 7,
+    "cache": "aquecido, ordem alternada com semente 42",
+    "comparacao": "PostgreSQL via rede Docker x DuckDB local com arquivos; inclui fetch e índices PG",
+    "layouts": [
+      "sem_particao",
+      "ano_mes"
+    ],
+    "layout": "Todos sem partição e todos por identidade em ano/mes; ZSTD nos seis caminhos",
+    "referencia_postgres": "Uma amostra PostgreSQL por consulta/repetição, compartilhada pelos dois layouts",
+    "iceberg_exportacao": "Inclui inicialização do catálogo, namespace, tabela, partições e append",
+    "amortizacao": "ceil((leitura do PostgreSQL + escrita do formato) / economia por consulta); sem manutenção"
+  },
+  "preparacao": [
+    {
+      "linhas": 111837,
+      "geracao_e_indices_ms": null,
+      "leitura_origem_ms": 2526.3623250000364,
+      "escritas": [
+        {
+          "formato": "parquet",
+          "layout": "ano_mes",
+          "escrita_ms": 1491.117542999973,
+          "formato_bytes": 2709027,
+          "catalogo_bytes": 0,
+          "arquivos_parquet": 72,
+          "particoes_esperadas": 72
+        },
+        {
+          "formato": "delta",
+          "layout": "sem_particao",
+          "escrita_ms": 659.4796859999406,
+          "formato_bytes": 2596704,
+          "catalogo_bytes": 0,
+          "arquivos_parquet": 1,
+          "particoes_esperadas": 0
+        },
+        {
+          "formato": "iceberg",
+          "layout": "sem_particao",
+          "escrita_ms": 1572.6174589999573,
+          "formato_bytes": 2582464,
+          "catalogo_bytes": 20480,
+          "arquivos_parquet": 1,
+          "particoes_esperadas": 0
+        },
+        {
+          "formato": "delta",
+          "layout": "ano_mes",
+          "escrita_ms": 348.0319850000342,
+          "formato_bytes": 3328361,
+          "catalogo_bytes": 0,
+          "arquivos_parquet": 72,
+          "particoes_esperadas": 72
+        },
+        {
+          "formato": "parquet",
+          "layout": "sem_particao",
+          "escrita_ms": 678.6667790001957,
+          "formato_bytes": 2100697,
+          "catalogo_bytes": 0,
+          "arquivos_parquet": 1,
+          "particoes_esperadas": 0
+        },
+        {
+          "formato": "iceberg",
+          "layout": "ano_mes",
+          "escrita_ms": 1594.3764229998578,
+          "formato_bytes": 3372331,
+          "catalogo_bytes": 20480,
+          "arquivos_parquet": 72,
+          "particoes_esperadas": 72
+        }
+      ]
+    }
+  ],
+  "resultados": [
+    {
+      "linhas": 111837,
+      "consulta": "agregacao_completa",
+      "formato": "parquet",
+      "layout": "ano_mes",
+      "postgres_ms": 69.39829800012376,
+      "consulta_ms": 19.820521999918128,
+      "aceleracao": 3.501335534977859,
+      "exportacao_ms": 4017.4798680000094,
+      "consultas_para_amortizar": 82,
+      "amostras_postgres_ms": [
+        76.66896299997461,
+        69.39829800012376,
+        67.20013599988306,
+        74.17648099999496,
+        46.18886200000816,
+        80.03558400014299,
+        56.67243299990332
+      ],
+      "amostras_formato_ms": [
+        16.302984000049037,
+        25.17942199983736,
+        16.161375999899974,
+        22.2708710000461,
+        23.914330000025075,
+        15.904798999827108,
+        19.820521999918128
+      ],
+      "linhas_resultado": 766,
+      "id_consultado": null,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Sort",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 5521.0,
+            "Total Cost": 5523.84,
+            "Plan Rows": 1136,
+            "Plan Width": 120,
+            "Sort Key": [
+              "senador_id",
+              "tipo_despesa"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Aggregate",
+                "Strategy": "Hashed",
+                "Partial Mode": "Simple",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 5449.15,
+                "Total Cost": 5463.35,
+                "Plan Rows": 1136,
+                "Plan Width": 120,
+                "Group Key": [
+                  "senador_id",
+                  "tipo_despesa"
+                ],
+                "Planned Partitions": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "despesas",
+                    "Alias": "despesas",
+                    "Startup Cost": 0.0,
+                    "Total Cost": 4610.37,
+                    "Plan Rows": 111837,
+                    "Plan Width": 94
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│          ORDER_BY         │\n│    ────────────────────   │\n│       senador_id ASC      │\n│      tipo_despesa ASC     │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│       HASH_GROUP_BY       │\n│    ────────────────────   │\n│          Groups:          │\n│             #0            │\n│             #1            │\n│                           │\n│    Aggregates: sum(#2)    │\n│                           │\n│       ~112,823 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│         senador_id        │\n│        tipo_despesa       │\n│           valor           │\n│                           │\n│       ~112,824 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│        READ_PARQUET       │\n│    ────────────────────   │\n│         Function:         │\n│        READ_PARQUET       │\n│                           │\n│        Projections:       │\n│         senador_id        │\n│        tipo_despesa       │\n│           valor           │\n│                           │\n│       ~112,824 rows       │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 2709027,
+      "catalogo_bytes": 0,
+      "arquivos_parquet": 72,
+      "particoes_esperadas": 72
+    },
+    {
+      "linhas": 111837,
+      "consulta": "agregacao_completa",
+      "formato": "delta",
+      "layout": "sem_particao",
+      "postgres_ms": 69.39829800012376,
+      "consulta_ms": 26.733551999996052,
+      "aceleracao": 2.595925075730079,
+      "exportacao_ms": 3185.842010999977,
+      "consultas_para_amortizar": 75,
+      "amostras_postgres_ms": [
+        76.66896299997461,
+        69.39829800012376,
+        67.20013599988306,
+        74.17648099999496,
+        46.18886200000816,
+        80.03558400014299,
+        56.67243299990332
+      ],
+      "amostras_formato_ms": [
+        28.95324300016,
+        28.83173500003977,
+        33.7065139999595,
+        26.733551999996052,
+        20.26221300002362,
+        22.75956599987694,
+        25.213838000126998
+      ],
+      "linhas_resultado": 766,
+      "id_consultado": null,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Sort",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 5521.0,
+            "Total Cost": 5523.84,
+            "Plan Rows": 1136,
+            "Plan Width": 120,
+            "Sort Key": [
+              "senador_id",
+              "tipo_despesa"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Aggregate",
+                "Strategy": "Hashed",
+                "Partial Mode": "Simple",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 5449.15,
+                "Total Cost": 5463.35,
+                "Plan Rows": 1136,
+                "Plan Width": 120,
+                "Group Key": [
+                  "senador_id",
+                  "tipo_despesa"
+                ],
+                "Planned Partitions": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "despesas",
+                    "Alias": "despesas",
+                    "Startup Cost": 0.0,
+                    "Total Cost": 4610.37,
+                    "Plan Rows": 111837,
+                    "Plan Width": 94
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│          ORDER_BY         │\n│    ────────────────────   │\n│       senador_id ASC      │\n│      tipo_despesa ASC     │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│       HASH_GROUP_BY       │\n│    ────────────────────   │\n│          Groups:          │\n│             #0            │\n│             #1            │\n│                           │\n│    Aggregates: sum(#2)    │\n│                           │\n│       ~111,836 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│         senador_id        │\n│        tipo_despesa       │\n│           valor           │\n│                           │\n│       ~111,837 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         DELTA_SCAN        │\n│    ────────────────────   │\n│        Projections:       │\n│         senador_id        │\n│        tipo_despesa       │\n│           valor           │\n│                           │\n│       ~111,837 rows       │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 2596704,
+      "catalogo_bytes": 0,
+      "arquivos_parquet": 1,
+      "particoes_esperadas": 0
+    },
+    {
+      "linhas": 111837,
+      "consulta": "agregacao_completa",
+      "formato": "iceberg",
+      "layout": "sem_particao",
+      "postgres_ms": 69.39829800012376,
+      "consulta_ms": 27.177375000064785,
+      "aceleracao": 2.553532046415753,
+      "exportacao_ms": 4098.979783999994,
+      "consultas_para_amortizar": 98,
+      "amostras_postgres_ms": [
+        76.66896299997461,
+        69.39829800012376,
+        67.20013599988306,
+        74.17648099999496,
+        46.18886200000816,
+        80.03558400014299,
+        56.67243299990332
+      ],
+      "amostras_formato_ms": [
+        29.130804000033095,
+        27.628491999848848,
+        30.25782600002458,
+        27.177375000064785,
+        25.580522999916866,
+        22.956455999974423,
+        20.20907300016006
+      ],
+      "linhas_resultado": 766,
+      "id_consultado": null,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Sort",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 5521.0,
+            "Total Cost": 5523.84,
+            "Plan Rows": 1136,
+            "Plan Width": 120,
+            "Sort Key": [
+              "senador_id",
+              "tipo_despesa"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Aggregate",
+                "Strategy": "Hashed",
+                "Partial Mode": "Simple",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 5449.15,
+                "Total Cost": 5463.35,
+                "Plan Rows": 1136,
+                "Plan Width": 120,
+                "Group Key": [
+                  "senador_id",
+                  "tipo_despesa"
+                ],
+                "Planned Partitions": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "despesas",
+                    "Alias": "despesas",
+                    "Startup Cost": 0.0,
+                    "Total Cost": 4610.37,
+                    "Plan Rows": 111837,
+                    "Plan Width": 94
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│          ORDER_BY         │\n│    ────────────────────   │\n│       senador_id ASC      │\n│      tipo_despesa ASC     │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│       HASH_GROUP_BY       │\n│    ────────────────────   │\n│          Groups:          │\n│             #0            │\n│             #1            │\n│                           │\n│    Aggregates: sum(#2)    │\n│                           │\n│       ~111,836 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│         senador_id        │\n│        tipo_despesa       │\n│           valor           │\n│                           │\n│       ~111,837 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│        ICEBERG_SCAN       │\n│    ────────────────────   │\n│         Function:         │\n│        ICEBERG_SCAN       │\n│                           │\n│        Projections:       │\n│         senador_id        │\n│        tipo_despesa       │\n│           valor           │\n│                           │\n│       ~111,837 rows       │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 2582464,
+      "catalogo_bytes": 20480,
+      "arquivos_parquet": 1,
+      "particoes_esperadas": 0
+    },
+    {
+      "linhas": 111837,
+      "consulta": "agregacao_completa",
+      "formato": "delta",
+      "layout": "ano_mes",
+      "postgres_ms": 69.39829800012376,
+      "consulta_ms": 23.376890000008643,
+      "aceleracao": 2.968671110660918,
+      "exportacao_ms": 2874.3943100000706,
+      "consultas_para_amortizar": 63,
+      "amostras_postgres_ms": [
+        76.66896299997461,
+        69.39829800012376,
+        67.20013599988306,
+        74.17648099999496,
+        46.18886200000816,
+        80.03558400014299,
+        56.67243299990332
+      ],
+      "amostras_formato_ms": [
+        44.48115099989991,
+        22.49565200008874,
+        20.32837899992046,
+        30.405271000063294,
+        23.376890000008643,
+        22.601380999958565,
+        29.219251000085933
+      ],
+      "linhas_resultado": 766,
+      "id_consultado": null,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Sort",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 5521.0,
+            "Total Cost": 5523.84,
+            "Plan Rows": 1136,
+            "Plan Width": 120,
+            "Sort Key": [
+              "senador_id",
+              "tipo_despesa"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Aggregate",
+                "Strategy": "Hashed",
+                "Partial Mode": "Simple",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 5449.15,
+                "Total Cost": 5463.35,
+                "Plan Rows": 1136,
+                "Plan Width": 120,
+                "Group Key": [
+                  "senador_id",
+                  "tipo_despesa"
+                ],
+                "Planned Partitions": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "despesas",
+                    "Alias": "despesas",
+                    "Startup Cost": 0.0,
+                    "Total Cost": 4610.37,
+                    "Plan Rows": 111837,
+                    "Plan Width": 94
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│          ORDER_BY         │\n│    ────────────────────   │\n│       senador_id ASC      │\n│      tipo_despesa ASC     │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│       HASH_GROUP_BY       │\n│    ────────────────────   │\n│          Groups:          │\n│             #0            │\n│             #1            │\n│                           │\n│    Aggregates: sum(#2)    │\n│                           │\n│       ~111,836 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│         senador_id        │\n│        tipo_despesa       │\n│           valor           │\n│                           │\n│       ~111,837 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         DELTA_SCAN        │\n│    ────────────────────   │\n│        Projections:       │\n│         senador_id        │\n│        tipo_despesa       │\n│           valor           │\n│                           │\n│       ~111,837 rows       │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 3328361,
+      "catalogo_bytes": 0,
+      "arquivos_parquet": 72,
+      "particoes_esperadas": 72
+    },
+    {
+      "linhas": 111837,
+      "consulta": "agregacao_completa",
+      "formato": "parquet",
+      "layout": "sem_particao",
+      "postgres_ms": 69.39829800012376,
+      "consulta_ms": 19.735123999907955,
+      "aceleracao": 3.5164865445206948,
+      "exportacao_ms": 3205.029104000232,
+      "consultas_para_amortizar": 65,
+      "amostras_postgres_ms": [
+        76.66896299997461,
+        69.39829800012376,
+        67.20013599988306,
+        74.17648099999496,
+        46.18886200000816,
+        80.03558400014299,
+        56.67243299990332
+      ],
+      "amostras_formato_ms": [
+        24.570188000097914,
+        24.78505299995959,
+        25.131216000090717,
+        19.735123999907955,
+        18.347583000149825,
+        18.801962999987154,
+        14.680561999966812
+      ],
+      "linhas_resultado": 766,
+      "id_consultado": null,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Sort",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 5521.0,
+            "Total Cost": 5523.84,
+            "Plan Rows": 1136,
+            "Plan Width": 120,
+            "Sort Key": [
+              "senador_id",
+              "tipo_despesa"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Aggregate",
+                "Strategy": "Hashed",
+                "Partial Mode": "Simple",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 5449.15,
+                "Total Cost": 5463.35,
+                "Plan Rows": 1136,
+                "Plan Width": 120,
+                "Group Key": [
+                  "senador_id",
+                  "tipo_despesa"
+                ],
+                "Planned Partitions": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "despesas",
+                    "Alias": "despesas",
+                    "Startup Cost": 0.0,
+                    "Total Cost": 4610.37,
+                    "Plan Rows": 111837,
+                    "Plan Width": 94
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│__internal_decompress_integ│\n│    ral_integer(#0, 22)    │\n│             #1            │\n│             #2            │\n│                           │\n│          ~0 rows          │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│          ORDER_BY         │\n│    ────────────────────   │\n│       senador_id ASC      │\n│      tipo_despesa ASC     │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│__internal_compress_integra│\n│    l_usmallint(#0, 22)    │\n│             #1            │\n│             #2            │\n│                           │\n│       ~111,836 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│__internal_decompress_integ│\n│    ral_integer(#0, 22)    │\n│             #1            │\n│             #2            │\n│                           │\n│       ~111,836 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│       HASH_GROUP_BY       │\n│    ────────────────────   │\n│          Groups:          │\n│             #0            │\n│             #1            │\n│                           │\n│    Aggregates: sum(#2)    │\n│                           │\n│       ~111,836 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│         senador_id        │\n│        tipo_despesa       │\n│           valor           │\n│                           │\n│       ~111,837 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│__internal_compress_integra│\n│    l_usmallint(#0, 22)    │\n│             #1            │\n│             #2            │\n│                           │\n│       ~111,837 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│        READ_PARQUET       │\n│    ────────────────────   │\n│         Function:         │\n│        READ_PARQUET       │\n│                           │\n│        Projections:       │\n│         senador_id        │\n│        tipo_despesa       │\n│           valor           │\n│                           │\n│       ~111,837 rows       │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 2100697,
+      "catalogo_bytes": 0,
+      "arquivos_parquet": 1,
+      "particoes_esperadas": 0
+    },
+    {
+      "linhas": 111837,
+      "consulta": "agregacao_completa",
+      "formato": "iceberg",
+      "layout": "ano_mes",
+      "postgres_ms": 69.39829800012376,
+      "consulta_ms": 25.156775999903402,
+      "aceleracao": 2.7586324257285684,
+      "exportacao_ms": 4120.738747999894,
+      "consultas_para_amortizar": 94,
+      "amostras_postgres_ms": [
+        76.66896299997461,
+        69.39829800012376,
+        67.20013599988306,
+        74.17648099999496,
+        46.18886200000816,
+        80.03558400014299,
+        56.67243299990332
+      ],
+      "amostras_formato_ms": [
+        25.156775999903402,
+        37.348139999949126,
+        22.188034999999218,
+        29.667106000033527,
+        23.99669500005075,
+        30.661282999972173,
+        17.836428999999043
+      ],
+      "linhas_resultado": 766,
+      "id_consultado": null,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Sort",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 5521.0,
+            "Total Cost": 5523.84,
+            "Plan Rows": 1136,
+            "Plan Width": 120,
+            "Sort Key": [
+              "senador_id",
+              "tipo_despesa"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Aggregate",
+                "Strategy": "Hashed",
+                "Partial Mode": "Simple",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 5449.15,
+                "Total Cost": 5463.35,
+                "Plan Rows": 1136,
+                "Plan Width": 120,
+                "Group Key": [
+                  "senador_id",
+                  "tipo_despesa"
+                ],
+                "Planned Partitions": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Seq Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "despesas",
+                    "Alias": "despesas",
+                    "Startup Cost": 0.0,
+                    "Total Cost": 4610.37,
+                    "Plan Rows": 111837,
+                    "Plan Width": 94
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│          ORDER_BY         │\n│    ────────────────────   │\n│       senador_id ASC      │\n│      tipo_despesa ASC     │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│       HASH_GROUP_BY       │\n│    ────────────────────   │\n│          Groups:          │\n│             #0            │\n│             #1            │\n│                           │\n│    Aggregates: sum(#2)    │\n│                           │\n│       ~111,836 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│         senador_id        │\n│        tipo_despesa       │\n│           valor           │\n│                           │\n│       ~111,837 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│        ICEBERG_SCAN       │\n│    ────────────────────   │\n│         Function:         │\n│        ICEBERG_SCAN       │\n│                           │\n│        Projections:       │\n│         senador_id        │\n│        tipo_despesa       │\n│           valor           │\n│                           │\n│       ~111,837 rows       │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 3372331,
+      "catalogo_bytes": 20480,
+      "arquivos_parquet": 72,
+      "particoes_esperadas": 72
+    },
+    {
+      "linhas": 111837,
+      "consulta": "filtro_mensal",
+      "formato": "parquet",
+      "layout": "ano_mes",
+      "postgres_ms": 2.4415410000528937,
+      "consulta_ms": 8.861325999987457,
+      "aceleracao": 0.2755277257665895,
+      "exportacao_ms": 4017.4798680000094,
+      "consultas_para_amortizar": null,
+      "amostras_postgres_ms": [
+        1.7068160000235366,
+        2.6197089998731826,
+        1.575622000018484,
+        1.9928849999359954,
+        2.580004000037661,
+        2.513459000056173,
+        2.4415410000528937
+      ],
+      "amostras_formato_ms": [
+        9.371120999958293,
+        12.716299999965486,
+        9.672551999983625,
+        8.861325999987457,
+        7.687854000096195,
+        8.039883000037662,
+        7.157929000186414
+      ],
+      "linhas_resultado": 81,
+      "id_consultado": null,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Sort",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 3041.2,
+            "Total Cost": 3041.56,
+            "Plan Rows": 142,
+            "Plan Width": 36,
+            "Sort Key": [
+              "senador_id"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Aggregate",
+                "Strategy": "Hashed",
+                "Partial Mode": "Simple",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 3034.35,
+                "Total Cost": 3036.12,
+                "Plan Rows": 142,
+                "Plan Width": 36,
+                "Group Key": [
+                  "senador_id"
+                ],
+                "Planned Partitions": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Bitmap Heap Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "despesas",
+                    "Alias": "despesas",
+                    "Startup Cost": 30.62,
+                    "Total Cost": 3025.41,
+                    "Plan Rows": 1788,
+                    "Plan Width": 10,
+                    "Recheck Cond": "((ano = 2024) AND (mes = 6))",
+                    "Plans": [
+                      {
+                        "Node Type": "Bitmap Index Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Index Name": "idx_despesas_ano_mes",
+                        "Startup Cost": 0.0,
+                        "Total Cost": 30.17,
+                        "Plan Rows": 1788,
+                        "Plan Width": 0,
+                        "Index Cond": "((ano = 2024) AND (mes = 6))"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│          ORDER_BY         │\n│    ────────────────────   │\n│       senador_id ASC      │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│       HASH_GROUP_BY       │\n│    ────────────────────   │\n│         Groups: #0        │\n│    Aggregates: sum(#1)    │\n│                           │\n│         ~744 rows         │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│         senador_id        │\n│           valor           │\n│                           │\n│        ~1,177 rows        │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│        READ_PARQUET       │\n│    ────────────────────   │\n│         Function:         │\n│        READ_PARQUET       │\n│                           │\n│        Projections:       │\n│         senador_id        │\n│           valor           │\n│                           │\n│       File Filters:       │\n│   (ano = 2024)(mes = 6)   │\n│                           │\n│    Scanning Files: 1/72   │\n│                           │\n│        ~1,177 rows        │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 2709027,
+      "catalogo_bytes": 0,
+      "arquivos_parquet": 72,
+      "particoes_esperadas": 72
+    },
+    {
+      "linhas": 111837,
+      "consulta": "filtro_mensal",
+      "formato": "delta",
+      "layout": "sem_particao",
+      "postgres_ms": 2.4415410000528937,
+      "consulta_ms": 16.951174000041647,
+      "aceleracao": 0.14403374067465152,
+      "exportacao_ms": 3185.842010999977,
+      "consultas_para_amortizar": null,
+      "amostras_postgres_ms": [
+        1.7068160000235366,
+        2.6197089998731826,
+        1.575622000018484,
+        1.9928849999359954,
+        2.580004000037661,
+        2.513459000056173,
+        2.4415410000528937
+      ],
+      "amostras_formato_ms": [
+        21.54246800000692,
+        20.36791700015783,
+        17.71166899993659,
+        15.703474000019924,
+        16.951174000041647,
+        16.732667000042056,
+        13.974417000099493
+      ],
+      "linhas_resultado": 81,
+      "id_consultado": null,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Sort",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 3041.2,
+            "Total Cost": 3041.56,
+            "Plan Rows": 142,
+            "Plan Width": 36,
+            "Sort Key": [
+              "senador_id"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Aggregate",
+                "Strategy": "Hashed",
+                "Partial Mode": "Simple",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 3034.35,
+                "Total Cost": 3036.12,
+                "Plan Rows": 142,
+                "Plan Width": 36,
+                "Group Key": [
+                  "senador_id"
+                ],
+                "Planned Partitions": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Bitmap Heap Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "despesas",
+                    "Alias": "despesas",
+                    "Startup Cost": 30.62,
+                    "Total Cost": 3025.41,
+                    "Plan Rows": 1788,
+                    "Plan Width": 10,
+                    "Recheck Cond": "((ano = 2024) AND (mes = 6))",
+                    "Plans": [
+                      {
+                        "Node Type": "Bitmap Index Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Index Name": "idx_despesas_ano_mes",
+                        "Startup Cost": 0.0,
+                        "Total Cost": 30.17,
+                        "Plan Rows": 1788,
+                        "Plan Width": 0,
+                        "Index Cond": "((ano = 2024) AND (mes = 6))"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│          ORDER_BY         │\n│    ────────────────────   │\n│       senador_id ASC      │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│       HASH_GROUP_BY       │\n│    ────────────────────   │\n│         Groups: #0        │\n│    Aggregates: sum(#1)    │\n│                           │\n│        ~20,272 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│         senador_id        │\n│           valor           │\n│                           │\n│        ~22,367 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         DELTA_SCAN        │\n│    ────────────────────   │\n│        Projections:       │\n│         senador_id        │\n│           valor           │\n│                           │\n│          Filters:         │\n│          ano=2024         │\n│           mes=6           │\n│                           │\n│        ~22,367 rows       │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 2596704,
+      "catalogo_bytes": 0,
+      "arquivos_parquet": 1,
+      "particoes_esperadas": 0
+    },
+    {
+      "linhas": 111837,
+      "consulta": "filtro_mensal",
+      "formato": "iceberg",
+      "layout": "sem_particao",
+      "postgres_ms": 2.4415410000528937,
+      "consulta_ms": 9.983422999994218,
+      "aceleracao": 0.24455950629902265,
+      "exportacao_ms": 4098.979783999994,
+      "consultas_para_amortizar": null,
+      "amostras_postgres_ms": [
+        1.7068160000235366,
+        2.6197089998731826,
+        1.575622000018484,
+        1.9928849999359954,
+        2.580004000037661,
+        2.513459000056173,
+        2.4415410000528937
+      ],
+      "amostras_formato_ms": [
+        9.373447999905693,
+        11.453488000142897,
+        10.848912000028577,
+        9.983422999994218,
+        10.199467999882472,
+        8.990401000119164,
+        9.400767999977688
+      ],
+      "linhas_resultado": 81,
+      "id_consultado": null,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Sort",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 3041.2,
+            "Total Cost": 3041.56,
+            "Plan Rows": 142,
+            "Plan Width": 36,
+            "Sort Key": [
+              "senador_id"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Aggregate",
+                "Strategy": "Hashed",
+                "Partial Mode": "Simple",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 3034.35,
+                "Total Cost": 3036.12,
+                "Plan Rows": 142,
+                "Plan Width": 36,
+                "Group Key": [
+                  "senador_id"
+                ],
+                "Planned Partitions": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Bitmap Heap Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "despesas",
+                    "Alias": "despesas",
+                    "Startup Cost": 30.62,
+                    "Total Cost": 3025.41,
+                    "Plan Rows": 1788,
+                    "Plan Width": 10,
+                    "Recheck Cond": "((ano = 2024) AND (mes = 6))",
+                    "Plans": [
+                      {
+                        "Node Type": "Bitmap Index Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Index Name": "idx_despesas_ano_mes",
+                        "Startup Cost": 0.0,
+                        "Total Cost": 30.17,
+                        "Plan Rows": 1788,
+                        "Plan Width": 0,
+                        "Index Cond": "((ano = 2024) AND (mes = 6))"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│          ORDER_BY         │\n│    ────────────────────   │\n│       senador_id ASC      │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│       HASH_GROUP_BY       │\n│    ────────────────────   │\n│         Groups: #0        │\n│    Aggregates: sum(#1)    │\n│                           │\n│        ~20,272 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│         senador_id        │\n│           valor           │\n│                           │\n│        ~22,367 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│        ICEBERG_SCAN       │\n│    ────────────────────   │\n│         Function:         │\n│        ICEBERG_SCAN       │\n│                           │\n│        Projections:       │\n│         senador_id        │\n│           valor           │\n│                           │\n│          Filters:         │\n│          ano=2024         │\n│           mes=6           │\n│                           │\n│        ~22,367 rows       │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 2582464,
+      "catalogo_bytes": 20480,
+      "arquivos_parquet": 1,
+      "particoes_esperadas": 0
+    },
+    {
+      "linhas": 111837,
+      "consulta": "filtro_mensal",
+      "formato": "delta",
+      "layout": "ano_mes",
+      "postgres_ms": 2.4415410000528937,
+      "consulta_ms": 13.310536000062712,
+      "aceleracao": 0.18342920225311668,
+      "exportacao_ms": 2874.3943100000706,
+      "consultas_para_amortizar": null,
+      "amostras_postgres_ms": [
+        1.7068160000235366,
+        2.6197089998731826,
+        1.575622000018484,
+        1.9928849999359954,
+        2.580004000037661,
+        2.513459000056173,
+        2.4415410000528937
+      ],
+      "amostras_formato_ms": [
+        13.310536000062712,
+        17.498391000117408,
+        13.398262999999133,
+        12.994956000056845,
+        12.043766000033429,
+        13.189472000021851,
+        15.052865999905407
+      ],
+      "linhas_resultado": 81,
+      "id_consultado": null,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Sort",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 3041.2,
+            "Total Cost": 3041.56,
+            "Plan Rows": 142,
+            "Plan Width": 36,
+            "Sort Key": [
+              "senador_id"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Aggregate",
+                "Strategy": "Hashed",
+                "Partial Mode": "Simple",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 3034.35,
+                "Total Cost": 3036.12,
+                "Plan Rows": 142,
+                "Plan Width": 36,
+                "Group Key": [
+                  "senador_id"
+                ],
+                "Planned Partitions": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Bitmap Heap Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "despesas",
+                    "Alias": "despesas",
+                    "Startup Cost": 30.62,
+                    "Total Cost": 3025.41,
+                    "Plan Rows": 1788,
+                    "Plan Width": 10,
+                    "Recheck Cond": "((ano = 2024) AND (mes = 6))",
+                    "Plans": [
+                      {
+                        "Node Type": "Bitmap Index Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Index Name": "idx_despesas_ano_mes",
+                        "Startup Cost": 0.0,
+                        "Total Cost": 30.17,
+                        "Plan Rows": 1788,
+                        "Plan Width": 0,
+                        "Index Cond": "((ano = 2024) AND (mes = 6))"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│          ORDER_BY         │\n│    ────────────────────   │\n│       senador_id ASC      │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│       HASH_GROUP_BY       │\n│    ────────────────────   │\n│         Groups: #0        │\n│    Aggregates: sum(#1)    │\n│                           │\n│         ~326 rows         │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│         senador_id        │\n│           valor           │\n│                           │\n│         ~360 rows         │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         DELTA_SCAN        │\n│    ────────────────────   │\n│        Projections:       │\n│         senador_id        │\n│           valor           │\n│                           │\n│          Filters:         │\n│          ano=2024         │\n│           mes=6           │\n│                           │\n│         ~360 rows         │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 3328361,
+      "catalogo_bytes": 0,
+      "arquivos_parquet": 72,
+      "particoes_esperadas": 72
+    },
+    {
+      "linhas": 111837,
+      "consulta": "filtro_mensal",
+      "formato": "parquet",
+      "layout": "sem_particao",
+      "postgres_ms": 2.4415410000528937,
+      "consulta_ms": 8.468052999887732,
+      "aceleracao": 0.2883237740818655,
+      "exportacao_ms": 3205.029104000232,
+      "consultas_para_amortizar": null,
+      "amostras_postgres_ms": [
+        1.7068160000235366,
+        2.6197089998731826,
+        1.575622000018484,
+        1.9928849999359954,
+        2.580004000037661,
+        2.513459000056173,
+        2.4415410000528937
+      ],
+      "amostras_formato_ms": [
+        8.58318199993846,
+        9.620659999882264,
+        6.599543999982416,
+        11.793212999918978,
+        8.468052999887732,
+        6.163715999946362,
+        6.591694000007919
+      ],
+      "linhas_resultado": 81,
+      "id_consultado": null,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Sort",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 3041.2,
+            "Total Cost": 3041.56,
+            "Plan Rows": 142,
+            "Plan Width": 36,
+            "Sort Key": [
+              "senador_id"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Aggregate",
+                "Strategy": "Hashed",
+                "Partial Mode": "Simple",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 3034.35,
+                "Total Cost": 3036.12,
+                "Plan Rows": 142,
+                "Plan Width": 36,
+                "Group Key": [
+                  "senador_id"
+                ],
+                "Planned Partitions": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Bitmap Heap Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "despesas",
+                    "Alias": "despesas",
+                    "Startup Cost": 30.62,
+                    "Total Cost": 3025.41,
+                    "Plan Rows": 1788,
+                    "Plan Width": 10,
+                    "Recheck Cond": "((ano = 2024) AND (mes = 6))",
+                    "Plans": [
+                      {
+                        "Node Type": "Bitmap Index Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Index Name": "idx_despesas_ano_mes",
+                        "Startup Cost": 0.0,
+                        "Total Cost": 30.17,
+                        "Plan Rows": 1788,
+                        "Plan Width": 0,
+                        "Index Cond": "((ano = 2024) AND (mes = 6))"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│__internal_decompress_integ│\n│    ral_integer(#0, 22)    │\n│             #1            │\n│                           │\n│          ~0 rows          │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│          ORDER_BY         │\n│    ────────────────────   │\n│       senador_id ASC      │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│__internal_compress_integra│\n│    l_usmallint(#0, 22)    │\n│             #1            │\n│                           │\n│        ~20,272 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│__internal_decompress_integ│\n│    ral_integer(#0, 22)    │\n│             #1            │\n│                           │\n│        ~20,272 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│       HASH_GROUP_BY       │\n│    ────────────────────   │\n│         Groups: #0        │\n│    Aggregates: sum(#1)    │\n│                           │\n│        ~20,272 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│         senador_id        │\n│           valor           │\n│                           │\n│        ~22,367 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│__internal_compress_integra│\n│    l_usmallint(#0, 22)    │\n│             #1            │\n│                           │\n│        ~22,367 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│        READ_PARQUET       │\n│    ────────────────────   │\n│         Function:         │\n│        READ_PARQUET       │\n│                           │\n│        Projections:       │\n│         senador_id        │\n│           valor           │\n│                           │\n│          Filters:         │\n│          ano=2024         │\n│           mes=6           │\n│                           │\n│        ~22,367 rows       │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 2100697,
+      "catalogo_bytes": 0,
+      "arquivos_parquet": 1,
+      "particoes_esperadas": 0
+    },
+    {
+      "linhas": 111837,
+      "consulta": "filtro_mensal",
+      "formato": "iceberg",
+      "layout": "ano_mes",
+      "postgres_ms": 2.4415410000528937,
+      "consulta_ms": 9.533874999988257,
+      "aceleracao": 0.2560911486731157,
+      "exportacao_ms": 4120.738747999894,
+      "consultas_para_amortizar": null,
+      "amostras_postgres_ms": [
+        1.7068160000235366,
+        2.6197089998731826,
+        1.575622000018484,
+        1.9928849999359954,
+        2.580004000037661,
+        2.513459000056173,
+        2.4415410000528937
+      ],
+      "amostras_formato_ms": [
+        11.88512599992464,
+        8.64320100004079,
+        8.15681099993526,
+        10.122672000079547,
+        8.349873000042862,
+        9.533874999988257,
+        12.965423999958148
+      ],
+      "linhas_resultado": 81,
+      "id_consultado": null,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Sort",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 3041.2,
+            "Total Cost": 3041.56,
+            "Plan Rows": 142,
+            "Plan Width": 36,
+            "Sort Key": [
+              "senador_id"
+            ],
+            "Plans": [
+              {
+                "Node Type": "Aggregate",
+                "Strategy": "Hashed",
+                "Partial Mode": "Simple",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 3034.35,
+                "Total Cost": 3036.12,
+                "Plan Rows": 142,
+                "Plan Width": 36,
+                "Group Key": [
+                  "senador_id"
+                ],
+                "Planned Partitions": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Bitmap Heap Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Relation Name": "despesas",
+                    "Alias": "despesas",
+                    "Startup Cost": 30.62,
+                    "Total Cost": 3025.41,
+                    "Plan Rows": 1788,
+                    "Plan Width": 10,
+                    "Recheck Cond": "((ano = 2024) AND (mes = 6))",
+                    "Plans": [
+                      {
+                        "Node Type": "Bitmap Index Scan",
+                        "Parent Relationship": "Outer",
+                        "Parallel Aware": false,
+                        "Async Capable": false,
+                        "Index Name": "idx_despesas_ano_mes",
+                        "Startup Cost": 0.0,
+                        "Total Cost": 30.17,
+                        "Plan Rows": 1788,
+                        "Plan Width": 0,
+                        "Index Cond": "((ano = 2024) AND (mes = 6))"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│          ORDER_BY         │\n│    ────────────────────   │\n│       senador_id ASC      │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│       HASH_GROUP_BY       │\n│    ────────────────────   │\n│         Groups: #0        │\n│    Aggregates: sum(#1)    │\n│                           │\n│        ~20,272 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│         PROJECTION        │\n│    ────────────────────   │\n│         senador_id        │\n│           valor           │\n│                           │\n│        ~22,367 rows       │\n└─────────────┬─────────────┘\n┌─────────────┴─────────────┐\n│        ICEBERG_SCAN       │\n│    ────────────────────   │\n│         Function:         │\n│        ICEBERG_SCAN       │\n│                           │\n│        Projections:       │\n│         senador_id        │\n│           valor           │\n│                           │\n│          Filters:         │\n│          ano=2024         │\n│           mes=6           │\n│                           │\n│        ~22,367 rows       │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 3372331,
+      "catalogo_bytes": 20480,
+      "arquivos_parquet": 72,
+      "particoes_esperadas": 72
+    },
+    {
+      "linhas": 111837,
+      "consulta": "busca_por_id",
+      "formato": "parquet",
+      "layout": "ano_mes",
+      "postgres_ms": 0.9538509998492373,
+      "consulta_ms": 11.608039000066128,
+      "aceleracao": 0.0821715881419595,
+      "exportacao_ms": 4017.4798680000094,
+      "consultas_para_amortizar": null,
+      "amostras_postgres_ms": [
+        0.6656689999999799,
+        0.8694749999449414,
+        1.6618940001080773,
+        0.7650869999906718,
+        1.1705419999543665,
+        0.9538509998492373,
+        1.5194589998372976
+      ],
+      "amostras_formato_ms": [
+        8.901719999812485,
+        11.110345999895799,
+        12.4491090000447,
+        12.69196499993086,
+        11.608039000066128,
+        10.938462000012805,
+        12.137237999922945
+      ],
+      "linhas_resultado": 1,
+      "id_consultado": 2204063,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Index Scan",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Scan Direction": "Forward",
+            "Index Name": "despesas_pkey",
+            "Relation Name": "despesas",
+            "Alias": "despesas",
+            "Startup Cost": 0.42,
+            "Total Cost": 8.44,
+            "Plan Rows": 1,
+            "Plan Width": 124,
+            "Index Cond": "(id = 2204063)"
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│        READ_PARQUET       │\n│    ────────────────────   │\n│         Function:         │\n│        READ_PARQUET       │\n│                           │\n│        Projections:       │\n│             id            │\n│           valor           │\n│        detalhamento       │\n│                           │\n│    Filters: id=2204063    │\n│                           │\n│        ~22,564 rows       │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 2709027,
+      "catalogo_bytes": 0,
+      "arquivos_parquet": 72,
+      "particoes_esperadas": 72
+    },
+    {
+      "linhas": 111837,
+      "consulta": "busca_por_id",
+      "formato": "delta",
+      "layout": "sem_particao",
+      "postgres_ms": 0.9538509998492373,
+      "consulta_ms": 28.23242800013759,
+      "aceleracao": 0.03378565243643192,
+      "exportacao_ms": 3185.842010999977,
+      "consultas_para_amortizar": null,
+      "amostras_postgres_ms": [
+        0.6656689999999799,
+        0.8694749999449414,
+        1.6618940001080773,
+        0.7650869999906718,
+        1.1705419999543665,
+        0.9538509998492373,
+        1.5194589998372976
+      ],
+      "amostras_formato_ms": [
+        28.23242800013759,
+        24.25518500012913,
+        17.1286610000152,
+        40.794329000164,
+        29.380963999983578,
+        23.123166000004858,
+        35.692539999899964
+      ],
+      "linhas_resultado": 1,
+      "id_consultado": 2204063,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Index Scan",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Scan Direction": "Forward",
+            "Index Name": "despesas_pkey",
+            "Relation Name": "despesas",
+            "Alias": "despesas",
+            "Startup Cost": 0.42,
+            "Total Cost": 8.44,
+            "Plan Rows": 1,
+            "Plan Width": 124,
+            "Index Cond": "(id = 2204063)"
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│         DELTA_SCAN        │\n│    ────────────────────   │\n│        Projections:       │\n│             id            │\n│           valor           │\n│        detalhamento       │\n│                           │\n│    Filters: id=2204063    │\n│                           │\n│        ~22,367 rows       │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 2596704,
+      "catalogo_bytes": 0,
+      "arquivos_parquet": 1,
+      "particoes_esperadas": 0
+    },
+    {
+      "linhas": 111837,
+      "consulta": "busca_por_id",
+      "formato": "iceberg",
+      "layout": "sem_particao",
+      "postgres_ms": 0.9538509998492373,
+      "consulta_ms": 20.491411999955744,
+      "aceleracao": 0.04654881761448637,
+      "exportacao_ms": 4098.979783999994,
+      "consultas_para_amortizar": null,
+      "amostras_postgres_ms": [
+        0.6656689999999799,
+        0.8694749999449414,
+        1.6618940001080773,
+        0.7650869999906718,
+        1.1705419999543665,
+        0.9538509998492373,
+        1.5194589998372976
+      ],
+      "amostras_formato_ms": [
+        24.612596999986636,
+        13.42249999993328,
+        14.112335999925563,
+        20.491411999955744,
+        20.972518000007767,
+        31.180661999997028,
+        14.060425000025134
+      ],
+      "linhas_resultado": 1,
+      "id_consultado": 2204063,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Index Scan",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Scan Direction": "Forward",
+            "Index Name": "despesas_pkey",
+            "Relation Name": "despesas",
+            "Alias": "despesas",
+            "Startup Cost": 0.42,
+            "Total Cost": 8.44,
+            "Plan Rows": 1,
+            "Plan Width": 124,
+            "Index Cond": "(id = 2204063)"
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│        ICEBERG_SCAN       │\n│    ────────────────────   │\n│         Function:         │\n│        ICEBERG_SCAN       │\n│                           │\n│        Projections:       │\n│             id            │\n│           valor           │\n│        detalhamento       │\n│                           │\n│    Filters: id=2204063    │\n│                           │\n│        ~22,367 rows       │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 2582464,
+      "catalogo_bytes": 20480,
+      "arquivos_parquet": 1,
+      "particoes_esperadas": 0
+    },
+    {
+      "linhas": 111837,
+      "consulta": "busca_por_id",
+      "formato": "delta",
+      "layout": "ano_mes",
+      "postgres_ms": 0.9538509998492373,
+      "consulta_ms": 13.185176999968462,
+      "aceleracao": 0.07234267692056912,
+      "exportacao_ms": 2874.3943100000706,
+      "consultas_para_amortizar": null,
+      "amostras_postgres_ms": [
+        0.6656689999999799,
+        0.8694749999449414,
+        1.6618940001080773,
+        0.7650869999906718,
+        1.1705419999543665,
+        0.9538509998492373,
+        1.5194589998372976
+      ],
+      "amostras_formato_ms": [
+        11.181265000004714,
+        13.185176999968462,
+        12.072223000131999,
+        18.980291999923793,
+        12.484531000154675,
+        14.498528999865812,
+        13.894525000068825
+      ],
+      "linhas_resultado": 1,
+      "id_consultado": 2204063,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Index Scan",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Scan Direction": "Forward",
+            "Index Name": "despesas_pkey",
+            "Relation Name": "despesas",
+            "Alias": "despesas",
+            "Startup Cost": 0.42,
+            "Total Cost": 8.44,
+            "Plan Rows": 1,
+            "Plan Width": 124,
+            "Index Cond": "(id = 2204063)"
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│         DELTA_SCAN        │\n│    ────────────────────   │\n│        Projections:       │\n│             id            │\n│           valor           │\n│        detalhamento       │\n│                           │\n│    Filters: id=2204063    │\n│                           │\n│        ~2,040 rows        │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 3328361,
+      "catalogo_bytes": 0,
+      "arquivos_parquet": 72,
+      "particoes_esperadas": 72
+    },
+    {
+      "linhas": 111837,
+      "consulta": "busca_por_id",
+      "formato": "parquet",
+      "layout": "sem_particao",
+      "postgres_ms": 0.9538509998492373,
+      "consulta_ms": 11.494833999904586,
+      "aceleracao": 0.08298084164218072,
+      "exportacao_ms": 3205.029104000232,
+      "consultas_para_amortizar": null,
+      "amostras_postgres_ms": [
+        0.6656689999999799,
+        0.8694749999449414,
+        1.6618940001080773,
+        0.7650869999906718,
+        1.1705419999543665,
+        0.9538509998492373,
+        1.5194589998372976
+      ],
+      "amostras_formato_ms": [
+        39.81839899984152,
+        10.907103999898027,
+        11.494833999904586,
+        41.2354149998464,
+        10.27914199994484,
+        9.849293000115722,
+        14.214610000180983
+      ],
+      "linhas_resultado": 1,
+      "id_consultado": 2204063,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Index Scan",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Scan Direction": "Forward",
+            "Index Name": "despesas_pkey",
+            "Relation Name": "despesas",
+            "Alias": "despesas",
+            "Startup Cost": 0.42,
+            "Total Cost": 8.44,
+            "Plan Rows": 1,
+            "Plan Width": 124,
+            "Index Cond": "(id = 2204063)"
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│        READ_PARQUET       │\n│    ────────────────────   │\n│         Function:         │\n│        READ_PARQUET       │\n│                           │\n│        Projections:       │\n│             id            │\n│           valor           │\n│        detalhamento       │\n│                           │\n│    Filters: id=2204063    │\n│                           │\n│        ~22,367 rows       │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 2100697,
+      "catalogo_bytes": 0,
+      "arquivos_parquet": 1,
+      "particoes_esperadas": 0
+    },
+    {
+      "linhas": 111837,
+      "consulta": "busca_por_id",
+      "formato": "iceberg",
+      "layout": "ano_mes",
+      "postgres_ms": 0.9538509998492373,
+      "consulta_ms": 7.773314000132814,
+      "aceleracao": 0.12270840980216931,
+      "exportacao_ms": 4120.738747999894,
+      "consultas_para_amortizar": null,
+      "amostras_postgres_ms": [
+        0.6656689999999799,
+        0.8694749999449414,
+        1.6618940001080773,
+        0.7650869999906718,
+        1.1705419999543665,
+        0.9538509998492373,
+        1.5194589998372976
+      ],
+      "amostras_formato_ms": [
+        5.970757000113736,
+        8.567666000089957,
+        7.773314000132814,
+        6.8402090000745375,
+        6.748611999910281,
+        8.184694999954445,
+        7.812214000068707
+      ],
+      "linhas_resultado": 1,
+      "id_consultado": 2204063,
+      "plano_postgres": [
+        {
+          "Plan": {
+            "Node Type": "Index Scan",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Scan Direction": "Forward",
+            "Index Name": "despesas_pkey",
+            "Relation Name": "despesas",
+            "Alias": "despesas",
+            "Startup Cost": 0.42,
+            "Total Cost": 8.44,
+            "Plan Rows": 1,
+            "Plan Width": 124,
+            "Index Cond": "(id = 2204063)"
+          }
+        }
+      ],
+      "plano_duckdb": [
+        [
+          "physical_plan",
+          "┌───────────────────────────┐\n│        ICEBERG_SCAN       │\n│    ────────────────────   │\n│         Function:         │\n│        ICEBERG_SCAN       │\n│                           │\n│        Projections:       │\n│             id            │\n│           valor           │\n│        detalhamento       │\n│                           │\n│    Filters: id=2204063    │\n│                           │\n│        ~22,367 rows       │\n└───────────────────────────┘\n"
+        ]
+      ],
+      "postgres_bytes": 39157760,
+      "formato_bytes": 3372331,
+      "catalogo_bytes": 20480,
+      "arquivos_parquet": 72,
+      "particoes_esperadas": 72
+    }
+  ]
+}

@@ -15,14 +15,23 @@ CHAVES_FILTRO = ("anos", "partidos", "ufs", "senadores", "categorias")
 
 
 def conectar():
+    """Local: DB_HOST, DB_PORT... do Compose. Em deploy: DATABASE_URL, a URL do Postgres gerenciado.
+
+    DB_SSLMODE (por exemplo `require`) vale nos dois casos; Postgres na nuvem costuma exigir SSL.
+    """
+    extras = {"connect_timeout": 5,
+              "options": "-c statement_timeout=10000 -c default_transaction_read_only=on"}
+    if os.getenv("DB_SSLMODE"):
+        extras["sslmode"] = os.getenv("DB_SSLMODE")
+    if os.getenv("DATABASE_URL"):
+        return psycopg2.connect(os.getenv("DATABASE_URL"), **extras)
     return psycopg2.connect(
         host=os.getenv("DB_HOST", "postgres"),
         port=os.getenv("DB_PORT", "5432"),
         dbname=os.getenv("DB_NAME", "inflow_db"),
         user=os.getenv("DB_USER", "inflow_user"),
         password=os.getenv("DB_PASSWORD", "inflow_pass"),
-        connect_timeout=5,
-        options="-c statement_timeout=10000 -c default_transaction_read_only=on",
+        **extras,
     )
 
 
@@ -329,6 +338,61 @@ def comissoes_por_senador(filtros=None):
     )
 
 
+def comissoes_do_senador(senador_id):
+    """Pergunta 7, detalhe: quais comissões o senador integra na data de referência do mart.
+
+    Mesma regra de gestao_comissoes_senador: só colegiados cujo nome começa por "Comissão" ou
+    "Subcomissão", vínculo sem fim ou com fim depois da data de referência. Vínculos sem data de
+    início saem com vigencia_confirmada = false (no mart, ficam fora da contagem e aparecem à parte).
+    """
+    return _consultar(
+        """
+        WITH referencia AS (
+            SELECT max(data_referencia) AS data_referencia FROM analytics_marts.gestao_comissoes_senador
+        )
+        SELECT c.comissao_id, c.sigla, c.nome, p.cargo, p.data_inicio, p.data_fim,
+               p.data_inicio IS NOT NULL AS vigencia_confirmada, r.data_referencia
+        FROM analytics_marts.fct_participacoes_comissao p
+        JOIN analytics_marts.dim_comissao c USING (comissao_id)
+        CROSS JOIN referencia r
+        WHERE p.senador_id = %(senador)s
+          AND (c.nome ILIKE 'comiss%%' OR c.nome ILIKE 'subcomiss%%')
+          AND (p.data_inicio IS NULL OR p.data_inicio <= r.data_referencia)
+          AND (p.data_fim IS NULL OR p.data_fim >= r.data_referencia)
+        ORDER BY vigencia_confirmada DESC, c.nome, p.cargo
+        """,
+        {"senador": int(senador_id)},
+    )
+
+
+def reunioes_da_comissao(comissao_id, limite=8):
+    """Últimas reuniões de uma comissão na agenda oficial do Senado (fct_reunioes_comissao)."""
+    return _consultar(
+        """
+        SELECT reuniao_id, sigla_comissao, nome_comissao, data_inicio, titulo, tipo, situacao, realizada,
+               local, url_pauta, url_resultado, url_ata, url_ecidadania
+        FROM analytics_marts.fct_reunioes_comissao
+        WHERE comissao_id = %(comissao)s
+        ORDER BY data_inicio DESC, reuniao_id DESC
+        LIMIT %(limite)s
+        """,
+        {"comissao": int(comissao_id), "limite": int(limite)},
+    )
+
+
+def pauta_das_reunioes(reuniao_ids):
+    """Itens de pauta (matéria e resultado) e finalidade das audiências das reuniões informadas."""
+    return _consultar(
+        """
+        SELECT reuniao_id, parte_ordem, item_ordem, parte, deliberativa, finalidade, item, resultado
+        FROM analytics_marts.fct_pauta_reuniao_comissao
+        WHERE reuniao_id = ANY(%(ids)s)
+        ORDER BY reuniao_id, parte_ordem, item_ordem
+        """,
+        {"ids": [int(i) for i in reuniao_ids]},
+    )
+
+
 def estrutura_gabinete(filtros=None):
     """Pergunta 12: quantitativos anuais de pessoal publicados pelo Senado."""
     f = _filtros(filtros)
@@ -375,3 +439,115 @@ def cobertura_dsf():
         ORDER BY ss.data_sessao, d.codigo_diario
         """
     )
+
+
+# ------------------------------------------------- Fila de verificação (perguntas P1 a P3)
+# Competência na fila: em exercício, comparável ao partido e à UF, e com desvio percentual igual ou
+# acima do limiar nas duas comparações. O limiar é parâmetro da métrica (padrão 50%), não constante.
+
+_FILA = """
+    SELECT senador_id, ano, mes
+    FROM analytics_marts.gestao_comparacao_despesas_mensais
+    WHERE em_exercicio_no_mes AND ano = %(ano)s
+      AND status_comparacao_partido = 'COMPARAVEL' AND status_comparacao_uf = 'COMPARAVEL'
+      AND desvio_percentual_partido >= %(limiar)s AND desvio_percentual_uf >= %(limiar)s
+"""
+
+
+def fila_verificacao(ano, limiar=50, partidos=(), ufs=()):
+    """P1: competências 'limiar'% ou mais acima da média dos pares do partido e da UF."""
+    params = {"ano": int(ano), "limiar": float(limiar), "partidos": list(partidos), "ufs": list(ufs)}
+    return _consultar(
+        f"""
+        SELECT s.senador_id, s.nome, c.competencia, c.partido_competencia, c.uf_competencia,
+               c.valor_total, c.media_pares_partido, c.desvio_percentual_partido,
+               c.diferenca_media_partido, c.quantidade_pares_partido,
+               c.media_pares_uf, c.desvio_percentual_uf, c.quantidade_pares_uf
+        FROM analytics_marts.gestao_comparacao_despesas_mensais c
+        JOIN ({_FILA}) f USING (senador_id, ano, mes)
+        JOIN analytics_marts.dim_senador s USING (senador_id)
+        WHERE {_clausula('c.partido_competencia', 'partidos', params['partidos'], 'text')}
+          AND {_clausula('c.uf_competencia', 'ufs', params['ufs'], 'text')}
+        ORDER BY c.diferenca_media_partido DESC, s.nome, c.competencia
+        """,
+        params,
+    )
+
+
+def categorias_fila(ano, limiar=50):
+    """P2: participação de cada categoria no gasto das competências da fila e nas demais."""
+    return _consultar(
+        f"""
+        WITH fila AS ({_FILA}),
+        base AS (
+            SELECT a.categoria_id, (f.senador_id IS NOT NULL) AS na_fila, sum(a.valor_total) AS valor
+            FROM analytics_marts.agg_despesas_mensais a
+            LEFT JOIN fila f USING (senador_id, ano, mes)
+            WHERE a.ano = %(ano)s
+            GROUP BY 1, 2
+        )
+        SELECT c.tipo_despesa,
+               coalesce(sum(valor) FILTER (WHERE na_fila), 0) AS valor_fila,
+               round(100 * coalesce(sum(valor) FILTER (WHERE na_fila), 0)
+                     / nullif(sum(sum(valor) FILTER (WHERE na_fila)) OVER (), 0), 1) AS pct_fila,
+               round(100 * coalesce(sum(valor) FILTER (WHERE NOT na_fila), 0)
+                     / nullif(sum(sum(valor) FILTER (WHERE NOT na_fila)) OVER (), 0), 1) AS pct_demais
+        FROM base JOIN analytics_marts.dim_categoria_despesa c USING (categoria_id)
+        GROUP BY c.tipo_despesa
+        ORDER BY pct_fila DESC NULLS LAST, c.tipo_despesa
+        """,
+        {"ano": int(ano), "limiar": float(limiar)},
+    )
+
+
+def fornecedores_fila(ano, limiar=50, limite=10):
+    """P3: fornecedores que mais receberam nas competências da fila.
+
+    Fornecedor pessoa física (CPF, mascarado ou não) sai sem nome nem documento: o dado pessoal
+    não é necessário para priorizar a verificação (minimização, LGPD art. 6º, III).
+    """
+    return _consultar(
+        f"""
+        WITH fila AS ({_FILA})
+        SELECT d.fornecedor_id,
+               CASE WHEN fo.documento LIKE '%%*%%'
+                         OR length(regexp_replace(fo.documento, '[^0-9]', '', 'g')) = 11
+                    THEN 'Pessoa física (nome omitido)' ELSE fo.razao_social END AS fornecedor,
+               count(DISTINCT d.senador_id) AS senadores,
+               count(DISTINCT (d.senador_id, d.mes)) AS competencias,
+               sum(d.valor_total) AS valor_total
+        FROM analytics_marts.agg_despesas_mensais_fornecedor_categoria d
+        JOIN fila f USING (senador_id, ano, mes)
+        JOIN analytics_marts.dim_fornecedor fo USING (fornecedor_id)
+        WHERE d.ano = %(ano)s
+        GROUP BY 1, 2
+        ORDER BY valor_total DESC, d.fornecedor_id
+        LIMIT %(limite)s
+        """,
+        {"ano": int(ano), "limiar": float(limiar), "limite": int(limite)},
+    )
+
+
+def catalogo_agente():
+    """Valores válidos para o agente resolver parâmetros (lista fechada, lida dos marts)."""
+    return {
+        "senadores": _consultar(
+            "SELECT senador_id, nome, partido_atual, uf_atual FROM analytics_marts.dim_senador ORDER BY nome"
+        ),
+        "anos": _consultar(
+            """
+            SELECT ano,
+                   bool_or(status_contexto_partido <> 'NAO_COLETADO') AS com_contexto
+            FROM analytics_marts.gestao_comparacao_despesas_mensais
+            GROUP BY ano ORDER BY ano
+            """
+        ),
+        "partidos": _consultar(
+            "SELECT DISTINCT partido_competencia AS partido FROM analytics_marts.fct_despesas_mensais "
+            "WHERE partido_competencia IS NOT NULL ORDER BY 1"
+        ),
+        "ufs": _consultar(
+            "SELECT DISTINCT uf_competencia AS uf FROM analytics_marts.fct_despesas_mensais "
+            "WHERE uf_competencia IS NOT NULL ORDER BY 1"
+        ),
+    }

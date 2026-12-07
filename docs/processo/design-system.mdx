@@ -1,0 +1,97 @@
+---
+title: Design system
+sidebar_position: 3
+---
+
+# Design system
+
+Identidade visual do painel do Mandato Aberto, o sistema que o usuário final usa. Esta página
+registra os tokens, os componentes e o mascote, para que uma tela nova pareça parte do mesmo produto.
+
+**Onde está no código**
+
+| Arquivo | O que define |
+|---|---|
+| `painel/.streamlit/config.toml` | Tema claro e escuro, fontes, raios, paleta dos gráficos e barra de ferramentas mínima (sem "Deploy"). O seletor "Claro / Escuro" no cabeçalho (`ui.botao_tema`) grava a escolha no navegador, para todas as páginas |
+| `painel/ui.py` | Tokens `--ma-*`, CSS global e componentes (`pagina`, `secao`, `kpis`, `ranking`, `atalhos`, `vazio`, `erro`, `perfil`, chat) |
+| `painel/comum.py` | Cache das consultas, navegação entre páginas e configuração das tabelas |
+| `painel/chat.py` | Conversa com o agente, usada no balão flutuante e na página do assistente |
+| `painel/paginas/` | Início, Partidos, Senadores, Gastos, Fila de verificação, Atuação e Assistente |
+| `painel/assets/` | Símbolo, wordmark claro e escuro, mascote e avatar do usuário (SVG) |
+
+## Princípios
+
+- **Uma pergunta por tela.** Cada página responde a uma pergunta do usuário ("quem gasta mais?",
+  "como está este senador?", "o que verificar primeiro?") e leva à próxima com um clique.
+- **Do grupo ao indivíduo.** Partido → senadores do partido → perfil do senador. Toda tabela de
+  senadores abre o perfil.
+- **Indicador, não acusação.** Nenhuma cor de alarme para "acima da média dos pares". Vermelho é só
+  para erro do sistema.
+- **Uma cor de destaque.** Gráficos usam o azul da marca para o que está em foco e um azul apagado
+  para o resto; não há uma cor por partido.
+- **Método perto, mas recolhido.** As regras de cálculo ficam em "Como calculamos", ao lado do dado.
+
+## Cores
+
+O azul profundo é a cor da marca, inspirado no azul da bandeira, sem elementos patrióticos. Verde e
+amarelo aparecem em detalhes: verde para "verificado" e dado atualizado, amarelo na antena do mascote
+e na média dos pares da UF.
+
+| Token | Claro | Escuro | Uso |
+|---|---|---|---|
+| `--ma-marca` | `#1846C7` | `#7EA2FF` | Ação principal, links, item em foco |
+| `--ma-barra` / `--ma-barra-apagada` | `#1846C7` / `#C9D6F5` | `#6E98FF` / `#24365E` | Barra em foco e demais barras |
+| `--ma-hero` | `#0A1F52` | `#0D1A3A` | Faixa de abertura da página inicial |
+| `--ma-fundo` | `#F6F7FA` | `#0A0F1A` | Fundo da página |
+| `--ma-superficie` | `#FFFFFF` | `#111827` | Balões do chat, cartão de ações |
+| `--ma-borda` | `#E2E7EF` | `#1F2A3E` | Divisórias e bordas |
+| `--ma-texto` / `-2` / `-3` | `#0B1426` / `#4A566C` / `#717D94` | `#E8EDF6` / `#A9B4C8` / `#7E8AA2` | Texto principal, de apoio e metadados |
+| `--ma-verde` | `#0E9F6E` | `#34C38F` | Checagens aprovadas, dado atualizado |
+| `--ma-amarelo` | `#D99A00` | `#F5C542` | Média dos pares da UF |
+| `--ma-vermelho` | `#D14343` | `#F06C6C` | Erro do sistema |
+
+## Tipografia e números
+
+- **Geist** em toda a interface, de 400 a 650. Títulos com espaçamento negativo; números com
+  `tabular-nums`.
+- Números no padrão brasileiro. Nos indicadores, valores grandes são abreviados (`R$ 32,3 mi`) com o
+  valor completo logo abaixo; nas tabelas, reais sem centavos, na localidade do navegador.
+- Na exibição, `S/Partido` e `S/PART` aparecem como "Sem partido".
+
+## Componentes
+
+| Componente | Onde | Uso |
+|---|---|---|
+| Cabeçalho de página | `ui.pagina` | Título e uma frase sobre o que a página responde |
+| Seção | `ui.secao` | Título à esquerda e apoio discreto à direita |
+| Indicadores | `ui.kpis` | Até quatro números em linha, separados por divisórias, sem cartão |
+| Ranking | `ui.ranking` | Lista numerada com barra proporcional; cada linha pode levar a uma página |
+| Atalhos | `ui.atalhos` | Entradas para as páginas na página inicial |
+| Tabela | `comum.tabela` | Rótulos legíveis, barra de progresso no valor principal e clique na linha |
+| Perfil | `ui.perfil` | Iniciais, nome, partido e UF do senador |
+| Estado vazio e erro | `ui.vazio`, `ui.erro` | Com o mascote pensando ou indisponível |
+
+## Assistente
+
+O assistente fica num **balão flutuante** no canto inferior direito de todas as páginas: o botão é o
+mascote e, ao clicar, abre a conversa num painel suspenso. Uma dica "Pergunte ao assistente" aparece
+por alguns segundos ao abrir a página. A página **Assistente** mostra a mesma conversa em tela cheia,
+com "Como cheguei aqui"; a página inicial também aceita uma pergunta e leva até ela.
+
+O mascote é um pequeno robô azul, com o visor escuro, olhos claros e uma antena que indica o estado.
+
+| Variação | Arquivo | Uso |
+|---|---|---|
+| ![Neutro](/img/marca/mascote.svg) | `mascote.svg` | Botão do balão, avatar e cabeçalho da conversa |
+| ![Pensando](/img/marca/mascote-pensando.svg) | `mascote-pensando.svg` | Indicador "digitando" e estado vazio |
+| ![Respondeu](/img/marca/mascote-respondeu.svg) | `mascote-respondeu.svg` | Resposta conferida (antena verde) |
+| ![Indisponível](/img/marca/mascote-indisponivel.svg) | `mascote-indisponivel.svg` | Agente fechado (sem créditos na API) e erro |
+
+A lógica do agente, os limites por sessão e por hora e o disjuntor não mudam com a interface.
+
+## Movimento e responsividade
+
+- Animações curtas (150 a 350 ms): entrada das mensagens, hover das linhas clicáveis, o mascote
+  "pensando". Com `prefers-reduced-motion`, todas são desligadas.
+- Abaixo de 900 px os indicadores passam a 2 colunas; abaixo de 640 px o conteúdo ocupa a largura toda,
+  a navegação vai para o menu lateral do Streamlit e o balão fica menor, sem a dica.

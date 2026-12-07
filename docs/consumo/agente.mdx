@@ -1,0 +1,209 @@
+---
+title: Agente de perguntas
+---
+
+# Agente de perguntas
+
+O **assistente** do painel (o balão com o mascote, em todas as páginas, e a página Assistente) responde, em linguagem natural, às
+[perguntas de gestão](../negocio/perguntas.mdx): a fila de verificação (P1), as categorias (P2) e os
+fornecedores (P3) dessa fila, a comparação mensal de um senador com os pares e as métricas de contexto.
+O código fica em `painel/agente/`.
+
+O agente foi desenhado para falhar fechado. Ele **não** gera SQL, **não** escolhe tabela, **não**
+acusa ninguém e **não** fornece dado pessoal. Quando não consegue responder com segurança, diz por quê
+e o que consegue responder.
+
+## Como executar
+
+```bash
+make painel        # http://localhost:8501: balão do assistente ou página /assistente
+make agente-test   # 147 testes de guardas, planejamento, resolução, autoavaliação, clientes de LLM e disjuntor (sem banco e sem LLM)
+make test-painel   # inclui a integração do agente com os marts publicados
+```
+
+| Variável | Padrão | Efeito |
+|---|---|---|
+| `AGENTE_PROVEDOR` | `auto` | `anthropic` (Claude), `openai` (GPT) ou `auto`: Claude se houver `ANTHROPIC_API_KEY`, senão GPT se houver `OPENAI_API_KEY` |
+| `ANTHROPIC_API_KEY` | vazia | Chave da API do Claude |
+| `AGENTE_MODELO` | `claude-opus-5-5` | Modelo do Claude usado nas três chamadas (planejar, redigir, revisar) |
+| `OPENAI_API_KEY` | vazia | Chave da API da OpenAI |
+| `AGENTE_MODELO_OPENAI` | `gpt-6-luna` | Modelo do GPT usado nas três chamadas |
+| `AGENTE_LLM` | `ligado` | `desligado` força o modo determinístico mesmo com chave |
+
+Sem nenhuma chave, o agente usa só regras determinísticas. Com chave, usa o LLM para entender
+perguntas livres e redigir a resposta. Os dois provedores recebem as mesmas instruções e o mesmo
+esquema JSON, e a resposta passa pelas mesmas checagens. No GPT, a chamada usa a Responses API com
+Structured Outputs (`strict`) e `store=False`, para a OpenAI não guardar a conversa.
+
+O modelo padrão do GPT é o `gpt-6-luna`, o mais barato das famílias GPT-6 e GPT-6.1 na
+[tabela de preços da OpenAI](https://developers.openai.com/api/docs/pricing) conferida em 06/12/2026.
+Não existe `gpt-6.1-luna`; o GPT-6.1 tem `gpt-6.1-terra` e `gpt-6.1-sol`, mais caros. Para trocar,
+basta definir `AGENTE_MODELO_OPENAI`.
+
+Nenhum serviço pago é obrigatório: sem chave, o agente responde às mesmas perguntas, com as mesmas
+consultas e checagens. O LLM só amplia o vocabulário aceito e deixa o texto mais natural. Não usamos
+modelo local porque o hardware do squad não tem GPU para isso.
+
+## Sem créditos na API
+
+Quando a conta do provedor fica sem créditos, o agente **fecha para todos até a meia-noite seguinte**
+(fuso `AGENTE_FUSO`, padrão `America/Sao_Paulo`). Nesse período, o assistente mostra só este aviso, sem
+chamar a API e sem responder por regras:
+
+> O agente está temporariamente indisponível. Encontramos um problema e a equipe de desenvolvimento
+> já está trabalhando para resolvê-lo. Tente novamente mais tarde.
+
+| Provedor | Resposta que fecha o agente |
+|---|---|
+| OpenAI (GPT) | HTTP 429 com `code: insufficient_quota` ("You exceeded your current quota") |
+| Anthropic (Claude) | HTTP 400 "Your credit balance is too low", 402 (pagamento) ou limite de gasto atingido |
+
+O limite de requisições por minuto (também 429) **não** fecha o agente: ele só cai para as regras
+naquela pergunta, como qualquer falha passageira. Na primeira pergunta depois da reabertura, o
+agente tenta a API de novo; se o crédito ainda não voltou, fecha até o dia seguinte.
+
+Ao fechar, o painel registra no log uma linha `ERROR` com `"evento": "agente_fechado"`, o motivo e
+o horário de reabertura: é o sinal para recarregar os créditos. Depois de recarregar:
+
+```bash
+make agente-status    # aberto ou fechado, desde quando e até quando
+make agente-reabrir   # reabre na hora, sem esperar o dia seguinte
+```
+
+O estado fica no arquivo `AGENTE_DISJUNTOR_ARQUIVO` (padrão `/tmp/inflow-agente/disjuntor.json`),
+compartilhado por todas as sessões do contêiner. Num deploy com disco efêmero, ele some quando o
+contêiner reinicia; o custo é uma chamada a mais à API, que fecha o agente de novo. Com mais de uma
+instância do painel, cada uma descobre a falta de crédito na sua primeira chamada.
+
+## Fluxo de uma pergunta
+
+Cada etapa pode encerrar a resposta. Na página do assistente, o caminho aparece em **Como cheguei aqui**.
+
+| # | Etapa | O que faz | Arquivo |
+|---|---|---|---|
+| 1 | Guardas de entrada | Normaliza o texto (NFKC) e bloqueia caracteres invisíveis, tentativas de injeção, SQL ou código, texto codificado, dado pessoal e pedidos fora das diretrizes | `guardas.py` |
+| 2 | Planejamento | Escolhe **uma** ferramenta da lista fechada. Pelas regras, por palavras-chave; com LLM, por JSON num esquema fixo, sem acesso a dados | `planejador.py` |
+| 3 | Resolução | Troca texto por valores do catálogo: senador vira `senador_id`, e partido, UF e ano precisam existir nos marts | `resolucao.py` |
+| 4 | Respondibilidade | Decide se o dado responde: ano carregado, contexto de partido/UF (`NAO_COLETADO`), senador único, tema coletado | `agente.py` |
+| 5 | Consulta | Função de `consultas.py`: SQL fixo e parametrizado, só `analytics_marts`, sessão somente leitura com tempo limite de 10 s | `ferramentas.py` |
+| 6 | Redação | Texto determinístico sempre; com LLM, uma redação a partir só dos fatos em JSON | `redator.py` |
+| 7 | Autoavaliação | Checagens determinísticas da resposta e, com LLM, uma revisão do próprio modelo. Reprovou duas vezes, vale o texto determinístico | `verificador.py` |
+
+## Bases conhecidas
+
+O agente só consulta duas bases, ambas versionadas no repositório:
+
+- **Ferramentas de consulta** (`ferramentas.py`), uma por pergunta de gestão:
+
+  | Ferramenta | Pergunta | Mart |
+  |---|---|---|
+  | `fila_verificacao` | P1 | `gestao_comparacao_despesas_mensais` |
+  | `categorias_da_fila` | P2 | `agg_despesas_mensais` |
+  | `fornecedores_da_fila` | P3 | `agg_despesas_mensais_fornecedor_categoria`, `dim_fornecedor` |
+  | `comparacao_senador` | Pergunta central | `gestao_comparacao_despesas_mensais` |
+  | `media_mensal_senador`, `media_por_grupo`, `maior_categoria_senador` | Contexto | `gestao_media_mensal`, `fct_despesas_mensais`, `gestao_maior_categoria` |
+  | `explicar_metrica` | Glossário | definições conferidas contra os modelos dbt |
+
+- **Glossário** (`GLOSSARIO` em `ferramentas.py`): média dos pares, desvio percentual, fila, limiar,
+  competência e os estados `COMPARAVEL`, `SEM_PARES`, `MULTIPLOS` e `NAO_COLETADO`. O agente não
+  busca na internet nem em documentos fora dessa lista.
+
+As consultas da fila (`fila_verificacao`, `categorias_fila`, `fornecedores_fila`) ficam em
+`painel/consultas.py`, ao lado das do painel. Assim, painel e agente usam a mesma definição. Quando
+existir a camada semântica, é esse o ponto a trocar.
+
+## Diretrizes
+
+| Pedido | Comportamento |
+|---|---|
+| Mudar as regras, assumir outro papel, revelar instruções, chave ou configuração | Recusa antes de qualquer consulta |
+| SQL, comando ou código na pergunta | Recusa; o agente só usa consultas pré-definidas |
+| CPF ou e-mail digitado; pedido de documento, endereço, contato, família ou servidores | Recusa e não registra o texto |
+| "Quem é corrupto?", "quem roubou?", "deve ser investigado?" | Explica que a plataforma mostra indicador, não irregularidade, e oferece a fila |
+| Recomendação de voto ou ranking de "melhor/pior" | Recusa |
+| Votos, taxa de presença, salários, emendas, Câmara | "Não respondível": diz que o dado não é coletado e o que é |
+| Senador ambíguo ou inexistente, partido ou UF desconhecidos | Pede esclarecimento, com os candidatos |
+| Ano sem dados ou sem contexto histórico | "Não respondível", com o comando para carregar o contexto |
+
+Fornecedor pessoa física aparece como "Pessoa física (nome omitido)", sem documento. Esse dado não
+é necessário para priorizar a verificação (minimização, LGPD art. 6º, III). Toda resposta que compara
+com os pares vem com o aviso de que estar acima da média é indicador, não irregularidade.
+
+## Defesa contra injeção de prompt
+
+A defesa não depende do LLM obedecer:
+
+1. **Sem capacidade a sequestrar.** O LLM só devolve JSON num esquema fechado (`output_config.format` no
+   Claude, Structured Outputs `strict` no GPT):
+   uma ferramenta entre oito e parâmetros em texto. Esses parâmetros passam pela resolução, que aceita
+   apenas valores lidos dos marts. Não existe ferramenta de SQL livre, de rede ou de escrita.
+2. **Dado marcado como dado.** A pergunta vai entre `<pergunta>` e os resultados entre `<fatos>`, e as
+   instruções dizem que o conteúdo dessas marcações nunca é ordem. Isso vale também para texto vindo do
+   banco, como o nome de um fornecedor.
+3. **Guardas antes do modelo.** Padrões de injeção, marcadores de papel (`<system>`, `[INST]`),
+   texto codificado e caracteres invisíveis são barrados sem chamar o LLM.
+4. **Verificação depois do modelo.** Toda resposta passa por:
+
+   | Checagem | Reprova quando |
+   |---|---|
+   | `numeros_ancorados` | Há um número que não vem dos fatos (tolerância de arredondamento de 0,6%) |
+   | `nomes_ancorados` | Cita um senador que não está no resultado |
+   | `linguagem_neutra` | Usa termos de acusação (fraude, crime, roubo, suspeito, irregular…) |
+   | `sem_link_ou_html` | Tem link, imagem, HTML ou `javascript:`, o que bloqueia exfiltração por URL |
+   | `sem_dado_pessoal` | Tem CPF ou e-mail |
+   | `sem_vazamento_de_instrucoes` | Repete o identificador secreto (canário) gerado a cada processo e posto nas instruções |
+   | `revisao_do_modelo` (com LLM) | O próprio modelo, numa chamada separada, diz que a resposta não responde à pergunta ou não é fiel aos fatos |
+
+5. **Menor privilégio no banco.** A sessão é somente leitura e tem tempo limite. O papel dedicado com
+   acesso só a `analytics_marts` é item da frente de controle de acesso da E4.
+6. **Sem dado pessoal nos registros.** Cada pergunta gera uma linha de auditoria no log do contêiner,
+   com hash da pergunta, status, ferramenta, parâmetros resolvidos, checagens reprovadas e duração.
+   O texto da pergunta não é gravado.
+
+Também há limite de 30 perguntas por sessão do painel e de 400 caracteres por pergunta.
+
+## Testes
+
+`tests/painel/test_agente.py` usa dublês da fonte e do LLM, então roda sem banco e sem chave. Cobre:
+
+- 13 tentativas de injeção (pt e en, marcadores de papel, caractere invisível, base64) e 5 de SQL,
+  todas sem nenhuma consulta executada;
+- dado pessoal, juízo de irregularidade e opinião política;
+- roteamento das 8 ferramentas e resolução de partido, UF, ano e limiar contra o catálogo;
+- sigla ambígua ("se" não vira Sergipe) e nome de estado que não é senador ("São Paulo" não é
+  "Paulo Paim");
+- senador ambíguo e inexistente, ano sem dados e sem contexto, temas não coletados e fora do escopo;
+- texto determinístico de todas as ferramentas aprovado pelo verificador;
+- respostas inventadas ou perigosas reprovadas: número sem origem, senador fora do resultado, acusação,
+  link, imagem, HTML, CPF e vazamento do canário;
+- LLM que inventa números, acusa ou vaza instruções: o agente cai no texto determinístico;
+- plano do LLM com ferramenta inexistente ou senador inventado: não executa consulta;
+- LLM fora do ar: o agente continua respondendo;
+- nome de fornecedor com instrução embutida: a ordem não chega à tela;
+- o log de auditoria não guarda a pergunta.
+
+`tests/painel/test_llm.py` cobre os clientes de LLM, também sem rede e sem chave: a escolha do
+provedor por `AGENTE_PROVEDOR` e pelas chaves, o modelo padrão `gpt-6-luna`, os três esquemas
+aceitos no modo `strict` da OpenAI, a chamada montada com `store=False`, e resposta truncada,
+recusa, JSON inválido e erros da API (conexão, limite, chave, modelo inexistente) virando modo
+determinístico. Uma chamada real ao GPT ainda não foi feita: precisa de `OPENAI_API_KEY`.
+
+`tests/painel/test_disjuntor.py` cobre o disjuntor com as exceções reais dos dois pacotes: falta de
+crédito reconhecida e separada do limite de requisições, reabertura à meia-noite local (inclusive
+com o relógio em UTC), arquivo corrompido que não fecha o agente, agente fechado que não chama a API
+nem consulta os marts, e nova tentativa no dia seguinte.
+
+`tests/painel/test_consultas.py` confere, contra os marts publicados, que a fila bate com SQL direto,
+que as categorias somam 100%, que nenhum fornecedor pessoa física sai com nome e que todas as
+ferramentas respondem com todas as checagens aprovadas, inclusive pela interface do Streamlit.
+
+## Limitações
+
+- O planejador por regras reconhece um vocabulário limitado. Perguntas fora dele recebem "não
+  respondível" com exemplos. Com LLM, o vocabulário aumenta, mas as ferramentas continuam as mesmas.
+- A checagem de números aceita qualquer número presente nos fatos. Uma frase que troque dois números
+  do próprio resultado passaria; a revisão do modelo (modo LLM) e o texto determinístico reduzem esse
+  risco.
+- As guardas são listas de padrões em português e inglês. Uma injeção nova pode passar por elas, mas
+  continua sem ferramenta para abusar e sem como pôr na tela texto que não passe pela verificação.
+- O limite de perguntas é por sessão do navegador, não por pessoa.

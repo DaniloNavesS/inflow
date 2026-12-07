@@ -1,0 +1,82 @@
+---
+title: Entregas E1 a E4
+---
+
+# Entregas E1 a E4: checklist e evidências
+
+Esta página reúne, num só lugar, o checklist de aceite de cada entrega do
+[Projeto Integrado](https://unb-bd2.github.io/PlanoEnsino/projeto/) e onde está a evidência de cada
+item no repositório. Ela substitui o checklist da E1 que ficava na visão geral e as listas espalhadas
+pelos guias.
+
+- **Atendido:** completo, com evidência verificável no repositório.
+- **Parcial:** funciona, com ressalva escrita na própria linha.
+- **Pendente:** ainda não está na `main`.
+
+Situação conferida em **28/11/2026**, sobre a `main`, subindo tudo do zero num volume vazio:
+`make ingestion` (54 s, 21.453 despesas de 2024, CNPJ desligado), `make models` (223 nós do
+`dbt build`, nenhum erro) e `make test-painel` (18 testes aprovados).
+
+## E1: fonte transacional modelada e populada
+
+| Item | Situação | Evidência |
+|---|---|---|
+| Domínio de dados abertos e pergunta de gestão em uma frase | Atendido | [Visão geral](./intro.mdx#pergunta-central) e [Perguntas de gestão](./negocio/perguntas.mdx) |
+| Esquema físico versionado, executável do zero em ordem | Atendido | Scripts SQL numerados em `scripts/sql/oltp/`; [Modelo de dados](./origem/modelo-de-dados.mdx) |
+| Carga reprodutível com um comando, sem passo manual | Atendido | `make ingestion` baixa das APIs públicas; [Como executar](./como-executar.mdx) |
+| Volume que torne a plataforma interessante | Atendido | 2024: 21,4 mil despesas e cerca de 34 mil linhas; série 2020–2025 com 111,8 mil despesas. [Volume](./negocio/caracterizacao-da-carga.md#volume) |
+| Caracterização da carga (passo 1 do Método de Decisão) | Atendido | [Caracterização da carga](./negocio/caracterizacao-da-carga.md) |
+| Declaração de como a origem trata histórico | Atendido | [Modelo de dados › Histórico](./origem/modelo-de-dados.mdx#como-a-origem-trata-histórico) |
+| ADR de modelagem da origem | Atendido | [ADR 0001](./adr/0001-modelagem-do-sistema-de-origem.md): SGBD e modelo CRUD × insert-only |
+| README que permite a terceiro subir tudo com Docker Compose | Atendido | `README.md` na raiz e [Como executar](./como-executar.mdx) |
+
+## E2: ingestão em lote e captura de mudanças
+
+| Item | Situação | Evidência |
+|---|---|---|
+| Ingestão em lote idempotente e reexecutável | Atendido | Upsert condicional pela chave oficial; reprocessar 2024 não gera lançamento novo ([diário E2](./diario/02-entrega-2.mdx)) |
+| Fluxo de mudanças (CDC) | Atendido | Debezium lendo o WAL de `oltp.despesas` para Kafka; `make cdc-test` ([CDC](./ingestao/cdc-e-semantica-de-entrega.md)) |
+| Formato aberto (Parquet e Delta/Iceberg) | Atendido | `make lake`: Parquet particionado e Delta via delta-rs ([Lake](./ingestao/lake-parquet-e-delta.mdx), [ADR 0003](./adr/0003-consumo-analitico-duckdb-parquet-e-delta.md)) |
+| Semântica de entrega declarada e demonstrada | Atendido | At-least-once com deduplicação idempotente; `make cdc-semantics` e `make cdc-replay-demo` |
+| Dado atrasado e reprocessamento de janela | Atendido | Janela mensal aberta por `LATE_DATA_ALLOWED_MONTHS`; `make janela-test` ([Dado atrasado](./ingestao/dado-atrasado.mdx)) |
+| Serialização e compressão justificadas pelo acesso | Atendido | [ADR 0003](./adr/0003-consumo-analitico-duckdb-parquet-e-delta.md) |
+| ADR de mecanismo de ingestão, com opção nula | Atendido | [ADR 0002](./adr/0002-adotamos-cdc-via-debezium-sobre-recarga-periodica.md) |
+| Diário das semanas 7 a 10 | Atendido | [Diário E2](./diario/02-entrega-2.mdx) |
+
+## E3: camada analítica transformada, testada e orquestrada
+
+| Item | Situação | Evidência |
+|---|---|---|
+| Fato e dimensão, granularidade declarada, dimensão de variação lenta | Atendido | `fct_despesas` (lançamento) e `fct_despesas_mensais` (senador × mês); `dim_fornecedor_historico` por snapshot SCD2 ([Modelagem dbt](./analitica/modelagem-dbt.mdx), [ADR 0004](./adr/0004-modelagem-dimensional-com-dbt.md)) |
+| Transformações em dbt, em camadas | Atendido | `analytics/dbt/models/{staging,intermediate,marts}` |
+| Testes de esquema, volume, unicidade, integridade e distribuição | Atendido | Seis dimensões em [Qualidade dos dados](./analitica/qualidade-dos-dados.mdx); `make quality` |
+| Orquestração agendada com grafo, retry e backfill demonstrado | Atendido | Airflow: `inflow_pipeline` às 06h, retry e `inflow_backfill` ([Orquestração](./analitica/orquestracao.md)) |
+| Consulta otimizada com `EXPLAIN (ANALYZE, BUFFERS)` antes e depois | Atendido | [Otimização de consultas](./analitica/otimizacao-consultas.mdx), planos em `static/data/adr-0005/` |
+| Freshness e SLA de uma tabela de consumo | Atendido | 26 h para lake e modelos, medidos separadamente (`fresh`, `stale`, `missing`) |
+| ADR de modelagem ou ferramenta | Atendido | [ADR 0004](./adr/0004-modelagem-dimensional-com-dbt.md) e [ADR 0005](./adr/0005-granularidade-da-fato-e-indice-por-plano-de-execucao.md) |
+| Painel que responde à pergunta da E1 | Atendido | [Painel](./consumo/painel.mdx): aba Gastos, pergunta central |
+
+## E4: plataforma completa, governada e defendida
+
+| Item | Situação | Evidência ou responsável |
+|---|---|---|
+| Consumo duplo: painel analítico | Atendido | [Painel](./consumo/painel.mdx) |
+| Consumo em linguagem natural, com guardas (além do exigido) | Atendido | [Agente](./consumo/agente.mdx): ferramentas fixas sobre os marts, guardas contra injeção, autoavaliação da resposta; `make agente-test` |
+| Consumo duplo: camada semântica com definição versionada de cada métrica | Pendente | Inventário de onde cada média é calculada na branch `yg/painel-metricas-semanticas` (Yan); definição única com Danilo |
+| ETL reverso: métrica que volta a um sistema onde alguém age | Atendido | Destino: API da fila de verificação de P1 (Yzabella). Envio: tarefa `enviar_fila_verificacao` no `inflow_pipeline` e DAG `inflow_etl_reverso`, com retry e lote idempotente (Manuella). Validado em 04/12: reenvio sem duplicar, ação do analista preservada, destino fora do ar recuperado por retry e destino igual ao mart ([Fila de verificação](./consumo/fila-verificacao.md#validação-realizada-em-04122026)) |
+| Catálogo e linhagem da fonte ao consumo | Parcial | Catálogo do dbt publicado no site em `/catalogo/` (`make catalogo`), com fontes descritas até a API e exposições para painel, agente e fila; `valor_total` seguido do painel à API em [Catálogo e linhagem](./consumo/catalogo-e-linhagem.mdx). Falta conferir a publicação no deploy da `main` e rodar a reconciliação Bronze × OLTP na base real (Ana Luiza) |
+| Análise de LGPD: dado pessoal, base legal, retenção e descarte | Pendente | Há dado pessoal: 45 fornecedores pessoa física (CPF mascarado na origem, nome completo), sócios de empresas (RFB) e nomes de servidores (Victor) |
+| Controle de acesso com privilégio mínimo em recorte de linha ou coluna | Parcial | Painel e agente abrem sessão somente leitura e com tempo limite, mas ainda usam o usuário dono do banco; papel dedicado com teste de acesso negado pendente (Victor) |
+| Portfólio completo dos 5 ADRs, com gatilhos de revisão | Atendido | ADRs 0001 a 0005 aceitos; [ADR 0006](./adr/0006-disponibilizacao-dos-dados-para-consumo.md) proposta para aceite no PR. Cada ADR anterior tem a seção "Revisão dos gatilhos na E4": disparos nas ADRs 0003, 0004 e 0005, revistos com medição, e um índice novo no agregado de fornecedores (Vilmar) |
+| Retrospectiva do ciclo de vida no diário de bordo | Parcial | Rascunho em [Diário E4](./diario/04-entrega-4.mdx#retrospectiva-do-ciclo-de-vida), por etapa do ciclo e com os gatilhos de ADR que dispararam; falta a discussão do squad (Ana Luiza) |
+| Defesa de 20 min para público técnico e de gestão | Parcial | Roteiro na branch `yg/painel-metricas-semanticas` (Yan) |
+
+## Exigências do repositório
+
+| Item | Situação | Evidência |
+|---|---|---|
+| `docker-compose.yml` que sobe tudo | Atendido | Perfis `painel`, `modeling`, `orchestration`, `docs` e CDC |
+| `docs/adr/` com os ADRs | Atendido | Fonte única em `docs/adr/`, publicada pelo site |
+| `docs/diario/` com o registro semanal | Atendido | Fonte única em `docs/diario/` |
+| `AI-USAGE.md` | Atendido | Na raiz do repositório |
+| Tags `e1`, `e2`, `e3`, `e4` | Pendente | Hoje existem `E1`, `R1-revisada` e `R2`; faltam as tags em minúsculas de cada entrega |

@@ -1,0 +1,72 @@
+version: 2
+# Consumidores dos marts. Com eles, o grafo de linhagem do catálogo termina onde alguém usa
+# o dado, e não no mart. As dependências são as tabelas que cada consumidor consulta de fato;
+# ao mudar as consultas, atualizar aqui (tests/modeling/test_exposicoes.py confere).
+exposures:
+  - name: painel
+    label: Painel Streamlit
+    type: dashboard
+    maturity: high
+    url: http://localhost:8501
+    description: >-
+      Painel em `painel/app.py`; as consultas ficam em `painel/consultas.py` e leem só
+      `analytics_marts` (e `monitoring.pipeline_runs` para a data de atualização), numa sessão
+      somente leitura. As páginas ficam em `painel/paginas/`; a pergunta central (gasto mensal do
+      senador, `valor_total`, contra a média dos pares de partido e UF) aparece em Partidos e no
+      perfil do senador, que também lista as comissões de cada um. Guia: docs/consumo/painel.mdx.
+    owner:
+      name: Yan Guimarães
+    depends_on:
+      - ref('agg_despesas_mensais')
+      - ref('agg_despesas_mensais_fornecedor_categoria')
+      - ref('dim_categoria_despesa')
+      - ref('dim_comissao')
+      - ref('dim_documento_dsf')
+      - ref('dim_fornecedor')
+      - ref('dim_senador')
+      - ref('dim_sessao_plenaria')
+      - ref('fct_despesas')
+      - ref('fct_despesas_mensais')
+      - ref('fct_estrutura_gabinete')
+      - ref('fct_participacoes_comissao')
+      - ref('fct_pauta_reuniao_comissao')
+      - ref('fct_reunioes_comissao')
+      - ref('gestao_comissoes_senador')
+      - ref('gestao_comparacao_despesas_mensais')
+      - ref('gestao_maior_categoria')
+      - ref('gestao_media_mensal')
+      - ref('gestao_presencas_documentadas')
+
+  - name: agente
+    label: Agente de perguntas do painel
+    type: application
+    maturity: medium
+    description: >-
+      Aba "Pergunte ao agente" do painel. O agente só consulta os marts por ferramentas fixas
+      em `painel/agente/ferramentas.py`, nunca por SQL livre. Guia: docs/consumo/agente.mdx.
+    owner:
+      name: Ana Luiza Soares
+    depends_on:
+      - ref('agg_despesas_mensais')
+      - ref('agg_despesas_mensais_fornecedor_categoria')
+      - ref('dim_fornecedor')
+      - ref('fct_despesas_mensais')
+      - ref('gestao_comparacao_despesas_mensais')
+      - ref('gestao_maior_categoria')
+      - ref('gestao_media_mensal')
+
+  - name: fila_verificacao
+    label: Fila de verificação (ETL reverso)
+    type: application
+    maturity: medium
+    url: http://localhost:8502/docs
+    description: >-
+      Competências com gasto acima da média dos pares de partido e de UF (limiar padrão de
+      50%), enviadas pelo ETL reverso para a API da fila, onde um analista registra o
+      resultado. É um indicador para conferir, não uma acusação. Guia:
+      docs/consumo/fila-verificacao.md.
+    owner:
+      name: Yzabella Miranda
+    depends_on:
+      - ref('gestao_comparacao_despesas_mensais')
+      - ref('dim_senador')

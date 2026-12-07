@@ -150,10 +150,113 @@ def test_secoes_institucionais_trazem_todas_as_linhas(sql, funcao, mart):
     assert len(funcao()) == escalar(sql, f"SELECT count(*) FROM analytics_marts.{mart}")
 
 
-def test_app_renderiza_todas_as_secoes_sem_erro(sql):
+def test_comissoes_do_senador_batem_com_a_contagem_da_p7(sql):
+    contagem = consultas.comissoes_por_senador()
+    assert not contagem.empty
+    for linha in contagem.itertuples():
+        detalhe = consultas.comissoes_do_senador(linha.senador_id)
+        confirmada = detalhe["vigencia_confirmada"].astype(bool)
+        assert detalhe.loc[confirmada, "comissao_id"].nunique() == linha.comissoes_com_vigencia_confirmada, linha.nome
+        assert int((~confirmada).sum()) == linha.vinculos_sem_inicio_conhecido, linha.nome
+
+
+def test_reunioes_e_pauta_da_comissao_conferem_com_os_marts(sql):
+    if escalar(sql, "SELECT to_regclass('analytics_marts.fct_reunioes_comissao') IS NULL"):
+        pytest.skip("agenda das comissões não publicada (make agenda-comissoes && make models)")
+    comissao = escalar(sql, """SELECT comissao_id FROM analytics_marts.fct_reunioes_comissao
+                               GROUP BY 1 ORDER BY count(*) DESC LIMIT 1""")
+    if comissao is None:
+        pytest.skip("agenda vazia")
+    reunioes = consultas.reunioes_da_comissao(comissao, 5)
+    assert 0 < len(reunioes) <= 5
+    assert reunioes["data_inicio"].is_monotonic_decreasing
+    pauta = consultas.pauta_das_reunioes(tuple(reunioes["reuniao_id"]))
+    esperado = escalar(sql, "SELECT count(*) FROM analytics_marts.fct_pauta_reuniao_comissao WHERE reuniao_id = ANY(%s)",
+                       [list(map(int, reunioes["reuniao_id"]))])
+    assert len(pauta) == esperado
+
+
+def _app():
     from streamlit.testing.v1 import AppTest
 
-    at = AppTest.from_file(str(Path(consultas.__file__).with_name("app.py"))).run(timeout=120)
-    assert not at.exception
-    assert not at.error
-    assert [t.label for t in at.tabs] == ["Gastos (CEAPS)", "Comissões e gabinete", "Presença"]
+    return AppTest.from_file(str(Path(consultas.__file__).with_name("app.py")), default_timeout=120)
+
+
+def test_app_renderiza_todas_as_secoes_sem_erro(sql):
+    import comum
+
+    at = _app().run()
+    assert not at.exception and not at.error
+    for pagina in comum.PAGINAS.values():
+        at.switch_page(pagina).run()
+        assert not at.exception, pagina
+        assert not at.error, pagina
+        assert "ma_erro" not in at.session_state, (pagina, at.session_state["ma_erro"])
+
+
+def test_perfil_do_senador_renderiza(sql):
+    senador = sql("SELECT senador_id FROM analytics_marts.gestao_media_mensal ORDER BY valor_total DESC LIMIT 1")[0][0]
+    at = _app()
+    at.query_params["senador"] = str(senador)
+    at.switch_page("paginas/senador.py").run()
+    assert not at.exception and not at.error
+    assert "ma_erro" not in at.session_state
+    assert at.session_state["senador_sel"] == senador
+
+
+def test_agente_responde_pela_interface(sql):
+    at = _app()
+    at.switch_page("paginas/assistente.py").run()
+    at.chat_input[0].set_value("Quais competências ficaram 50% acima da média dos pares em 2024?").run()
+    assert not at.exception and not at.error
+    assert any("competências" in m.value for m in at.markdown)
+
+
+# ------------------------------------------------------ fila de verificação e agente (E4)
+
+def test_fila_verificacao_confere_com_sql_direto(sql):
+    fila = consultas.fila_verificacao(2024, 50)
+    [(esperado,)] = sql(
+        """SELECT count(*) FROM analytics_marts.gestao_comparacao_despesas_mensais
+           WHERE em_exercicio_no_mes AND ano = 2024
+             AND status_comparacao_partido = 'COMPARAVEL' AND status_comparacao_uf = 'COMPARAVEL'
+             AND desvio_percentual_partido >= 50 AND desvio_percentual_uf >= 50"""
+    )
+    assert len(fila) == esperado
+    assert (fila["desvio_percentual_partido"] >= 50).all() and (fila["desvio_percentual_uf"] >= 50).all()
+
+
+def test_categorias_da_fila_somam_100(sql):
+    cat = consultas.categorias_fila(2024, 50)
+    if cat["valor_fila"].sum() == 0:
+        pytest.skip("fila vazia")
+    assert abs(cat["pct_fila"].sum() - 100) < 0.5 and abs(cat["pct_demais"].sum() - 100) < 0.5
+
+
+def test_fornecedor_pessoa_fisica_sai_sem_nome(sql):
+    forn = consultas.fornecedores_fila(2024, 0.01, 10_000)
+    nomes_pf = {r[0] for r in sql(
+        """SELECT razao_social FROM analytics_marts.dim_fornecedor
+           WHERE documento LIKE '%%*%%' OR length(regexp_replace(documento, '[^0-9]', '', 'g')) = 11"""
+    )}
+    assert not nomes_pf & set(forn["fornecedor"])
+
+
+def test_ferramentas_do_agente_rodam_nos_marts(sql):
+    from agente import Agente  # noqa: PLC0415
+
+    agente = Agente(usar_llm=False)
+    perguntas = [
+        "Quais competências ficaram 50% acima da média dos pares em 2024?",
+        "Quais categorias concentram o gasto da fila de verificação?",
+        "Quais fornecedores mais receberam nas competências da fila?",
+        "Qual a média de gasto por partido?",
+        "O que é a média dos pares?",
+    ]
+    senador = sql("SELECT nome FROM analytics_marts.dim_senador ORDER BY senador_id LIMIT 1")[0][0]
+    perguntas += [f"Como o gasto de {senador} se compara aos pares?", f"Qual a média mensal de {senador}?",
+                  f"Com o que {senador} mais gastou?"]
+    for pergunta in perguntas:
+        r = agente.responder(pergunta)
+        assert r.status in ("respondida", "esclarecer"), (pergunta, r.texto)
+        assert all(ok for ok, _ in r.verificacao.values()), (pergunta, r.verificacao)
