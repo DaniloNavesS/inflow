@@ -15,8 +15,9 @@ sidebar_position: 4
 Registro da **E4 — Plataforma completa, governada e defendida**, em continuidade à
 [Entrega 3](./03-entrega-3.mdx). A primeira versão registra a frente de **disponibilização dos
 dados e revisão das ADRs**, conduzida por **Vilmar Fagundes**: a
-[ADR 0006](../adr/0006-disponibilizacao-dos-dados-para-consumo.md), a revisão dos gatilhos das
-ADRs 0001 a 0005 e a implementação das três condições do ETL reverso.
+[ADR 0006](../adr/0006-disponibilizacao-dos-dados-para-consumo.md) e a revisão dos gatilhos das
+ADRs 0001 a 0005. Registra também a implementação das três condições do ETL reverso, feita em
+conjunto por **Vilmar Fagundes**, **Yzabella Miranda** e **Manuella Valadares**.
 
 O [enunciado da E4](https://github.com/UnB-BD2/PlanoEnsino/blob/main/_entregas/e4.md) pede que o
 dado chegue a quem decide, volte a um sistema em que alguém age, seja governado e tenha as decisões
@@ -29,10 +30,10 @@ defendidas. O checklist de aceite e a situação de cada item estão em
 |---|---|
 | Ana Luiza — @Ana-Luiza-SC | Reorganização da documentação em `docs/`, perguntas de gestão P1 a P4, página de entregas, agente de perguntas com guardas e autoavaliação ([PR #44](https://github.com/DaniloNavesS/inflow/pull/44)); catálogo e linhagem publicados; GPT como segundo provedor do agente; revisão do [PR #47](https://github.com/DaniloNavesS/inflow/pull/47); retrospectiva. |
 | Danilo Naves — @DaniloNavesS | A registrar pelo integrante. |
-| Yzabella Miranda — @redjsun | Destino do ETL reverso: API da fila de verificação, com upsert idempotente e registro da ação do analista ([PR #45](https://github.com/DaniloNavesS/inflow/pull/45)); correções do agente na revisão do PR #44. |
-| Manuella Valadares — @manuvaladares | Envio do ETL reverso no Airflow, com repetição e lote idempotente ([PR #46](https://github.com/DaniloNavesS/inflow/pull/46)). |
+| Yzabella Miranda — @redjsun | Destino do ETL reverso: API da fila de verificação, com upsert idempotente e registro da ação do analista ([PR #45](https://github.com/DaniloNavesS/inflow/pull/45)); correções do agente na revisão do PR #44; com Vilmar, retirada sem apagar do item que sai da fila, recusa de lista vazia e envio da fila do ano num só lote (condições da ADR 0006). |
+| Manuella Valadares — @manuvaladares | Envio do ETL reverso no Airflow, com repetição e lote idempotente ([PR #46](https://github.com/DaniloNavesS/inflow/pull/46)); com Vilmar, reenvio da fila de hora em hora (condição da ADR 0006). |
 | Victor Câmara — @victorcamaraa | LGPD, papéis com privilégio mínimo e teste de acesso negado ([PR #47](https://github.com/DaniloNavesS/inflow/pull/47), em revisão). |
-| Vilmar Fagundes — @VilmarFagundes | Levantamento do que faltava para a E4 e proposta de divisão das frentes; ADR 0006, com medição reproduzível da leitura e do ETL reverso; revisão dos gatilhos das ADRs 0001 a 0005, com nova medição onde dispararam; índice no agregado de fornecedores; implementação das três condições da ADR 0006 na API da fila, no envio e no agendamento. |
+| Vilmar Fagundes — @VilmarFagundes | Levantamento do que faltava para a E4 e proposta de divisão das frentes; ADR 0006, com medição reproduzível da leitura e do ETL reverso; revisão dos gatilhos das ADRs 0001 a 0005, com nova medição onde dispararam; índice no agregado de fornecedores; implementação das três condições da ADR 0006, com Yzabella (API da fila e envio) e Manuella (agendamento). |
 | Yan Guimarães — @yanzin00 | Inventário de onde cada média é calculada, para a camada semântica, e esboço do roteiro da defesa ([PR #43](https://github.com/DaniloNavesS/inflow/pull/43), em revisão). |
 
 ## Semana de 23 a 29/11
@@ -65,11 +66,11 @@ No mesmo dia, revisou os gatilhos das ADRs 0001 a 0005 com `scripts/adr/revisao_
 repetiu o benchmark do lake com as 111.837 despesas da série 2020–2025. O gatilho da ADR 0005 levou
 a um índice novo no agregado de fornecedores, declarado no dbt.
 
-Com a autorização de Yzabella e Manuella, implementou as três condições da ADR 0006 sobre o código
-delas, na branch `feat/condicoes-adr0006`. A API da fila passou a retirar, sem apagar, o item que
-sai da fila e a recusar a lista vazia; o envio passou a mandar a fila do ano num só lote; e o DAG
-`inflow_etl_reverso` passou a rodar de hora em hora. O envio real foi validado contra a API real,
-na base local.
+**Vilmar, Yzabella e Manuella** implementaram em conjunto as três condições da ADR 0006, na branch
+`feat/condicoes-adr0006`. **Vilmar e Yzabella** fizeram a API da fila retirar, sem apagar, o item
+que sai da fila e recusar a lista vazia, e o envio mandar a fila do ano num só lote. **Vilmar e
+Manuella** fizeram o DAG `inflow_etl_reverso` rodar de hora em hora. O envio real foi validado
+contra a API real, na base local.
 
 ### O que foi medido
 
@@ -146,9 +147,6 @@ completos estão nos arquivos de evidência de cada ADR e na
 - [Medição alinhada à fila e decisão](https://github.com/DaniloNavesS/inflow/commit/776f54d),
   [índice no agregado de fornecedores](https://github.com/DaniloNavesS/inflow/commit/a13195b) e
   [revisão dos gatilhos](https://github.com/DaniloNavesS/inflow/commit/19aef92).
-- [Retirada sem apagar e recusa de lista vazia](https://github.com/DaniloNavesS/inflow/commit/bf0303b),
-  [envio da fila do ano num só lote](https://github.com/DaniloNavesS/inflow/commit/c4d22fd) e
-  [reenvio de hora em hora](https://github.com/DaniloNavesS/inflow/commit/e191ee2).
 - [ADR 0006 — leitura direta dos marts e ETL reverso empurrado com conciliação pela chave](../adr/0006-disponibilizacao-dos-dados-para-consumo.md),
   com os resultados de [leitura](/data/adr-0006/leitura.txt) e de
   [ETL reverso](/data/adr-0006/etl_reverso.txt).
@@ -159,10 +157,20 @@ completos estão nos arquivos de evidência de cada ADR e na
   [0005](../adr/0005-granularidade-da-fato-e-indice-por-plano-de-execucao.md), com o resultado em
   [gatilhos.txt](/data/adr-gatilhos/gatilhos.txt) e o
   [benchmark do lake](/data/adr-0003/base-real-e4.txt).
-- [Validação das condições da ADR 0006](../consumo/fila-verificacao.md#validação-das-condições-da-adr-0006-em-06122026).
 - Scripts de medição `scripts/adr/0006_leitura.py`, `scripts/adr/0006_etl_reverso.py` e
   `scripts/adr/revisao_gatilhos.py`; índice em
   `analytics/dbt/models/marts/agg_despesas_mensais_fornecedor_categoria.sql`.
+
+#### Condições da ADR 0006 — Vilmar, Yzabella e Manuella
+
+- [Retirada sem apagar e recusa de lista vazia](https://github.com/DaniloNavesS/inflow/commit/bf0303b)
+  e [envio da fila do ano num só lote](https://github.com/DaniloNavesS/inflow/commit/c4d22fd) —
+  Vilmar e Yzabella.
+- [Reenvio de hora em hora](https://github.com/DaniloNavesS/inflow/commit/e191ee2) — Vilmar e
+  Manuella.
+- [Validação das condições da ADR 0006](../consumo/fila-verificacao.md#validação-das-condições-da-adr-0006-em-06122026)
+  e a seção "Implementação das condições" da
+  [ADR 0006](../adr/0006-disponibilizacao-dos-dados-para-consumo.md#implementação-das-condições).
 
 ## Retrospectiva do ciclo de vida
 
@@ -170,6 +178,6 @@ A cargo de Ana Luiza.
 
 ## Continuidade
 
-A ADR 0006 está aceita, e as três condições estão implementadas e validadas na branch
-`feat/condicoes-adr0006`, a integrar por PR. Para o reenvio de hora em hora valer em operação, o
+A ADR 0006 está aceita, e as três condições estão implementadas por Vilmar, Yzabella e Manuella e
+validadas na branch `feat/condicoes-adr0006`, a integrar por PR. Para o reenvio de hora em hora valer em operação, o
 DAG `inflow_etl_reverso` precisa ser despausado no Airflow, como o `inflow_pipeline`.

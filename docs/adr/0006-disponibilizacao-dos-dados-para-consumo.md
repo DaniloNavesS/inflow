@@ -246,7 +246,9 @@ só a lista.
 
 ## Implementação das condições
 
-Implementadas em 06/12/2026, depois do aceite, e validadas com o envio real contra a API real
+Implementadas em 06/12/2026, depois do aceite, em conjunto por Vilmar Fagundes, Yzabella Miranda
+(condições 1 e 2, na API da fila e no envio) e Manuella Valadares (condição 3, no Airflow), e
+validadas com o envio real contra a API real
 ([validação](../consumo/fila-verificacao.md#validação-das-condições-da-adr-0006-em-06122026)).
 
 | Condição | Como ficou | Verificação |
