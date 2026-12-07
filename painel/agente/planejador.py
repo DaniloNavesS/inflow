@@ -8,6 +8,9 @@ import re
 from dataclasses import dataclass, field
 
 from .ferramentas import FERRAMENTAS
+from .comissoes_oficiais import buscar as buscar_comissao
+from .glossario_oficial import buscar as buscar_glossario
+from .glossario_oficial import termo_da_pergunta
 from .resolucao import anos_no_texto, limiar_no_texto, resolver_partido, resolver_senador, resolver_termo, resolver_uf
 from .texto import chave
 
@@ -19,6 +22,11 @@ FORA_DO_DADO = {
     "emendas": ["emenda", "emendas", "orcamento secreto"],
     "camara dos deputados": ["deputado", "deputados", "camara dos deputados"],
 }
+# Ranking factual do valor gasto ("quem gastou mais em agosto?"), sem comparação com os pares.
+RANKING = ["gastou mais", "gastaram mais", "mais gastou", "mais gastaram", "gastou menos", "gastaram menos",
+           "menos gastou", "menos gastaram", "gasta mais", "gastam mais", "gasta menos", "gastam menos",
+           "quem mais", "quem menos", "ranking", "maiores gastos", "menores gastos", "maior gasto",
+           "menor gasto", "mais caro", "mais gastador"]
 DOMINIO = ["gast", "despesa", "ceaps", "cota", "senador", "senadora", "partido", "fornecedor", "categoria",
            "media", "fila", "verific", "pares", "acima", "desvio", "uf", "estado", "mes", "competencia",
            "reembols", "empresa", "limiar"]
@@ -45,6 +53,12 @@ def _tem_palavra(texto, termos):
 
 def planejar_regras(pergunta, catalogo):
     t = chave(pergunta)
+    # Definição de verbete oficial vem antes: "o que é emenda constitucional?" pede o conceito, não
+    # os dados de emendas que a plataforma não coleta.
+    termo_oficial = termo_da_pergunta(pergunta)
+    if termo_oficial and not resolver_termo(pergunta) and (
+            buscar_comissao(termo_oficial) or buscar_glossario(termo_oficial)):
+        return Plano("explicacao", "explicar_termo_legislativo", {"termo": termo_oficial})
     for tema, termos in FORA_DO_DADO.items():
         if _tem_palavra(t, termos):
             return Plano("fora_do_dado", motivo=tema)
@@ -89,8 +103,9 @@ def planejar_regras(pergunta, catalogo):
                                        "de cada uf", "de cada estado", "partidos", "estados"]):
         grupo = "uf" if _tem(t, ["uf", "estado", "estados"]) else "partido"
         return Plano("consulta", "media_por_grupo", {**bruto, "grupo": grupo})
-    if fala_fila or _tem(t, ["quem gastou", "quais senadores", "qual senador", "que senador", "quem mais",
-                             "ranking", "maiores gastos"]):
+    if not fala_fila and _tem(t, RANKING):
+        return Plano("consulta", "ranking_gasto_senadores", bruto)
+    if fala_fila or _tem(t, ["quem gastou", "quais senadores", "qual senador", "que senador"]):
         return Plano("consulta", "fila_verificacao", bruto)
     if re.search(r"\bsenadora?\b", t):
         # cita um senador que não está no catálogo: a resolução vai pedir esclarecimento
@@ -112,9 +127,12 @@ ESQUEMA_PLANO = {
         "limiar": {"anyOf": [{"type": "number"}, {"type": "null"}]},
         "grupo": {"anyOf": [{"type": "string", "enum": ["partido", "uf"]}, {"type": "null"}]},
         "termo": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+        "mes": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
+        "ordem": {"anyOf": [{"type": "string", "enum": ["maior", "menor"]}, {"type": "null"}]},
         "motivo": {"type": "string"},
     },
-    "required": ["categoria", "ferramenta", "senador", "partido", "uf", "ano", "limiar", "grupo", "termo", "motivo"],
+    "required": ["categoria", "ferramenta", "senador", "partido", "uf", "ano", "limiar", "grupo", "termo",
+                 "mes", "ordem", "motivo"],
     "additionalProperties": False,
 }
 
@@ -133,9 +151,19 @@ Ferramentas permitidas (escolha no máximo uma):
 {lista}
 
 Regras:
-- categoria=consulta quando uma ferramenta de dados responde; explicacao para definições (use explicar_metrica);
+- categoria=consulta quando uma ferramenta de dados responde; explicacao para definições;
   fora_do_dado quando o tema é do Senado mas a plataforma não coleta (votos, taxa de presença, salários, emendas);
-  fora_do_escopo para o resto. Nesses dois casos, ferramenta=nenhuma.
+  fora_do_escopo só para o que não tem relação com o Senado, a política ou o gasto público.
+  Nesses dois casos, ferramenta=nenhuma.
+- Definições: explicar_metrica para as métricas da plataforma (média dos pares, desvio, fila, limiar,
+  competência, CEAPS e os estados de comparação); explicar_termo_legislativo para qualquer outro termo
+  do Senado, do processo legislativo, do orçamento ou da política (comissão, CCJ, quórum, suplente, CPI,
+  relator, legislatura, medida provisória...) e para o objetivo, a finalidade ou as atribuições de uma
+  comissão específica (termo = sigla ou nome dela, como "CCJ" ou "Comissão de Meio Ambiente"). Em termo,
+  copie só o termo ("comissão"), sem a pergunta.
+- "Quem/qual senador gastou mais (ou menos)", "ranking", "maiores gastos": ranking_gasto_senadores, com
+  mes (1 a 12) se a pergunta citar o mês e ordem=menor se pedir quem gastou menos. Só use a fila de
+  verificação quando a pergunta falar em média dos pares, acima da média, desvio ou verificação.
 - Copie nomes de senador, partido e UF como aparecem na pergunta; não invente nem complete nomes.
 - ano e limiar só quando a pergunta disser; caso contrário, null.
 - motivo: uma frase curta em português.

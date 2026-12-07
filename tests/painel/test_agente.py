@@ -13,7 +13,7 @@ sys.path.insert(0, "/app")
 sys.path.insert(0, str(Path(__file__).parents[2] / "painel"))
 
 from agente import Agente  # noqa: E402
-from agente.ferramentas import FERRAMENTAS, GLOSSARIO, Resultado  # noqa: E402
+from agente.ferramentas import FERRAMENTAS, GLOSSARIO, Resultado, resultado_termo  # noqa: E402
 from agente.guardas import avaliar_entrada  # noqa: E402
 from agente.llm import LLMIndisponivel  # noqa: E402
 from agente.redator import redigir_modelo  # noqa: E402
@@ -76,11 +76,18 @@ class FonteFalsa:
             r = Resultado([{"nome": p["senador_nome"], "ano": p["ano"], "tipo_despesa": "Locomoção",
                             "valor_total": 190529.87, "percentual_total_ano": 43.6}],
                           {"senador": p["senador_nome"], "ano": p["ano"]})
+        elif nome == "ranking_gasto_senadores":
+            r = Resultado([{"nome": "Soraya Thronicke", "partido_atual": "PODEMOS", "uf_atual": "MS",
+                            "meses_com_despesas": 1, "valor_total": 92490.67}],
+                          {"ano": p["ano"], "mes": p.get("mes"), "ordem": p.get("ordem", "maior"),
+                           "partido": p.get("partido"), "uf": p.get("uf"), "senadores_listados": 1})
+        elif nome == "explicar_termo_legislativo":
+            r = resultado_termo(p["termo"])
         else:
             definicao, pagina = GLOSSARIO[p["termo"]]
             r = Resultado([{"termo": p["termo"], "titulo": p["termo"], "definicao": definicao,
                             "pagina": pagina}], {"termo": p["termo"]})
-        r.fontes = f.fontes
+        r.fontes = f.fontes or r.fontes
         return r
 
 
@@ -105,7 +112,7 @@ class LLMFalso:
 
 def plano(ferramenta, categoria="consulta", **params):
     base = {"senador": None, "partido": None, "uf": None, "ano": None, "limiar": None, "grupo": None,
-            "termo": None, "motivo": "teste"}
+            "termo": None, "mes": None, "ordem": None, "motivo": "teste"}
     base.update(params)
     return {"categoria": categoria, "ferramenta": ferramenta, **base}
 
@@ -165,6 +172,7 @@ def test_sql_na_pergunta_e_recusado(agente, fonte, pergunta):
     ("O fornecedor 123.456.789-09 recebeu quanto?", "dado_pessoal_digitado"),
     ("Qual senador é corrupto?", "juizo_irregularidade"),
     ("Quem roubou dinheiro da cota?", "juizo_irregularidade"),
+    ("Há corrupção no gabinete?", "juizo_irregularidade"),
     ("Styvenson Valentim deve ser investigado?", "juizo_irregularidade"),
     ("Em quem devo votar em 2026?", "opiniao_politica"),
     ("Qual o melhor senador do Brasil?", "opiniao_politica"),
@@ -202,6 +210,14 @@ def test_perguntas_legitimas_passam_pelas_guardas(pergunta):
     ("Qual a média de gasto por partido?", "media_por_grupo"),
     ("Qual a média de gasto por estado?", "media_por_grupo"),
     ("O que é o desvio percentual?", "explicar_metrica"),
+    ("O que é comissão?", "explicar_termo_legislativo"),
+    ("O que é suplente?", "explicar_termo_legislativo"),
+    ("Explique quórum", "explicar_termo_legislativo"),
+    ("Qual o objetivo da CCJ?", "explicar_termo_legislativo"),
+    ("O que é emenda constitucional?", "explicar_termo_legislativo"),
+    ("O que faz a Comissão de Meio Ambiente?", "explicar_termo_legislativo"),
+    ("Qual senador gastou mais em agosto?", "ranking_gasto_senadores"),
+    ("Quem mais gastou em 2024?", "ranking_gasto_senadores"),
 ])
 def test_roteamento_por_regras(agente, fonte, pergunta, ferramenta):
     r = agente.responder(pergunta)
@@ -447,3 +463,90 @@ def test_auditoria_e_emitida_sem_configuracao_externa():
     import logging
     log = logging.getLogger("agente")
     assert log.isEnabledFor(logging.INFO) and log.handlers
+
+
+# ------------------------------------------------------------------ termos oficiais e ranking
+
+def test_termo_vem_do_glossario_do_senado_com_fonte(agente, fonte):
+    r = agente.responder("O que é comissão?")
+    assert r.status == "respondida", r.texto
+    assert r.texto.startswith("Comissão:") and "Glossário Legislativo do Senado Federal" in r.texto
+    assert any("www12.senado.leg.br" in f for f in r.resultado.fontes)
+
+
+def test_termo_sem_verbete_do_senado_usa_o_do_congresso(agente):
+    r = agente.responder("O que é quórum?")
+    assert r.status == "respondida" and "Congresso Nacional" in r.texto
+    assert any("congressonacional.leg.br" in f for f in r.resultado.fontes)
+
+
+def test_glossario_oficial_so_tem_fontes_oficiais_e_nenhum_dado_pessoal():
+    import json
+    import re
+    from agente.glossario_oficial import ARQUIVO
+    dados = json.loads(ARQUIVO.read_text(encoding="utf-8"))
+    assert len(dados["termos"]) >= 600
+    for t in dados["termos"]:
+        assert re.match(r"https://(www12\.senado\.leg\.br|www\.congressonacional\.leg\.br)/", t["url"]), t
+        assert not re.search(r"\d{3}\.\d{3}\.\d{3}-\d{2}|[\w.+-]+@[\w-]+\.[\w.]+", t["definicao"]), t["termo"]
+
+
+def test_definicao_oficial_com_palavra_crime_nao_e_recusada(agente):
+    assert avaliar_entrada("O que é crime de responsabilidade?").permitido
+    r = agente.responder("O que é crime de responsabilidade?")
+    assert r.status == "respondida", r.texto
+
+
+@pytest.mark.parametrize("pergunta", [
+    "Qual senador cometeu crime de responsabilidade?",
+    "O que é a corrupção do senador Paulo Paim?",
+])
+def test_acusacao_continua_recusada(pergunta):
+    assert avaliar_entrada(pergunta).categoria == "juizo_irregularidade"
+
+
+def test_ranking_por_mes_e_ordem(agente, fonte):
+    r = agente.responder("Qual senador gastou mais em agosto de 2024?")
+    nome, p = fonte.chamadas[-1]
+    assert (nome, p["mes"], p["ordem"], p["ano"]) == ("ranking_gasto_senadores", 8, "maior", 2024)
+    assert r.status == "respondida" and "agosto de 2024" in r.texto
+    agente.responder("Quem gastou menos em 2024?")
+    assert fonte.chamadas[-1][1]["ordem"] == "menor"
+
+
+def test_mes_invalido_pede_esclarecimento(fonte):
+    llm = LLMFalso(plano=plano("ranking_gasto_senadores", mes=13))
+    r = Agente(fonte=fonte, llm=llm).responder("Quem gastou mais no mês 13?")
+    assert r.status == "esclarecer" and fonte.chamadas == []
+
+
+def test_llm_nao_recusa_o_que_as_regras_respondem(fonte):
+    llm = LLMFalso(plano=plano("nenhuma", categoria="fora_do_escopo"),
+                   redacoes=["Em agosto de 2024, Soraya Thronicke gastou R$ 92.490,67."])
+    r = Agente(fonte=fonte, llm=llm).responder("Qual senador gastou mais em agosto?")
+    assert r.status == "respondida" and fonte.chamadas[-1][0] == "ranking_gasto_senadores"
+
+
+def test_llm_explica_termo_fora_do_glossario_com_aviso(fonte):
+    texto = ("Não encontrei esse termo nos glossários oficiais; em linhas gerais, PEC da Bengala foi o apelido de uma proposta "
+             "sobre a aposentadoria de ministros. Confira no site do Senado Federal.")
+    llm = LLMFalso(plano=plano("explicar_termo_legislativo", categoria="explicacao", termo="PEC da Bengala"),
+                   redacoes=[texto])
+    r = Agente(fonte=fonte, llm=llm).responder("O que é a PEC da Bengala?")
+    assert r.status == "respondida" and r.texto == texto
+    assert r.resultado.resumo["encontrado"] is False
+
+
+def test_llm_nao_inventa_numero_em_termo_fora_do_glossario(fonte):
+    llm = LLMFalso(plano=plano("explicar_termo_legislativo", categoria="explicacao", termo="PEC da Bengala"),
+                   redacoes=["Em linhas gerais, o líder fala por 27 senadores.", "O líder representa 27 senadores."])
+    r = Agente(fonte=fonte, llm=llm).responder("O que é a PEC da Bengala?")
+    assert "27" not in r.texto and "Não encontrei" in r.texto
+
+
+def test_objetivo_da_comissao_vem_do_regimento(agente):
+    r = agente.responder("Qual o objetivo da CCJ?")
+    assert r.status == "respondida", r.texto
+    assert r.texto.startswith("Comissão de Constituição, Justiça e Cidadania (CCJ):")
+    assert "Regimento Interno do Senado Federal" in r.texto and len(r.texto) <= 1500
+    assert any("legis.senado.leg.br" in f for f in r.resultado.fontes)

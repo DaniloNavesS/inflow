@@ -1,0 +1,2085 @@
+{
+ "coletado_em": "2026-12-07",
+ "comissoes": {
+  "1702": {
+   "sigla": "CAEM",
+   "nome": "Comitê de Admissibilidade de Emendas",
+   "tipo": "Comitê da CMO",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1702",
+   "finalidade": "Art. 25 da Resolução nº 1 de 2006-CN.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2636": {
+   "sigla": "CAESM",
+   "nome": "Subcomissão Permanente Municipalista",
+   "tipo": "Subcomissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2636",
+   "finalidade": "opinar sobre questões municipalistas, tais como: (a) desenvolvimento econômico-social; (b) políticas de financiamento das ações de competência municipal, inclusive mediante transferências constitucionais; (c) endividamento público; (d) política tributária; (e) viabilidade econômica e fiscal para criação, incorporação, fusão e desmembramento de municípios; (f) cooperação técnica e financeira com a União; (g) políticas de geração de emprego e renda; e (h) políticas de ordenamento territorial.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1701": {
+   "sigla": "CAR",
+   "nome": "Comitê de Avaliação da Receita",
+   "tipo": "Comitê da CMO",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1701",
+   "finalidade": "Art. 23 da Resolução nº 1, de 2006-CN.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2624": {
+   "sigla": "CASRARAS",
+   "nome": "Subcomissão Permanente de Direitos das Pessoas com Doenças Raras",
+   "tipo": "Subcomissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2624",
+   "finalidade": "acompanhar e aprimorar as políticas públicas direcionadas às pessoas com doenças raras.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "449": {
+   "sigla": "CCAI",
+   "nome": "Comissão Mista de Controle das Atividades de Inteligência",
+   "tipo": "Comissão Permanente",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=449",
+   "finalidade": "A fiscalização e o controle externos das atividades de inteligência e contrainteligência e de outras a elas relacionadas, no Brasil ou no exterior.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2715": {
+   "sigla": "CCC",
+   "nome": "Comenda Ceci Cunha",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2715",
+   "finalidade": "A Comenda Ceci Cunha é destinada a agraciar personalidades do sexo feminino que tenham se destacado no exercício da atividade legislativa ou executiva nos âmbitos federal, estadual, distrital ou municipal.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2660": {
+   "sigla": "CCDDEX",
+   "nome": "Subcomissão Permanente para debater a desigualdade e a exclusão digital no Brasil",
+   "tipo": "Subcomissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2660",
+   "finalidade": "Debater a temática relacionada à desigualdade e à exclusão digital no Brasil.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2638": {
+   "sigla": "CCDDJECC",
+   "nome": "Subcomissão Temporária para viabilizar o surgimento dos Juizados Especiais de Crimes Cibernéticos",
+   "tipo": "Subcomissão Temporária",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2638",
+   "finalidade": "viabilizar, no prazo de 180 (cento e oitenta) dias, a criação de proposta legislativa que instale, em todo o Brasil, Juizados Especiais de Crimes Cibernéticos.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "767": {
+   "sigla": "CCS",
+   "nome": "Conselho de Comunicação Social",
+   "tipo": "Conselho",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=767",
+   "finalidade": "O Conselho de Comunicação Social tem como atribuição a realização de estudos, pareceres, recomendações e outras solicitações que lhe forem encaminhadas pelo Congresso Nacional a respeito do Título VIII, Capítulo V, da Constituição Federal (art. 224 da CF e art. 2º da Lei nº 8.389/91).",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2770": {
+   "sigla": "CCTPANT",
+   "nome": "Subcomissão Permanente para o Desenvolvimento Sustentável do Pantanal",
+   "tipo": "Subcomissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2770",
+   "finalidade": "Propor, debater e acompanhar políticas públicas e iniciativas legislativas que promovam a conservação e o desenvolvimento sustentável do Pantanal, com ênfase na aplicação de soluções científicas e tecnológicas voltadas à preservação ambiental, ao fortalecimento do agronegócio sustentável e ao desenvolvimento da bioeconomia regional.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2876": {
+   "sigla": "CCTVACIN",
+   "nome": "Subcomissão Permanente do Acompanhamento do Desenvolvimento Científico e Tecnológico de Vacinas de Interesse Nacional",
+   "tipo": "Subcomissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2876",
+   "finalidade": "Acompanhar o desenvolvimento científico e tecnológico de vacinas de interesse nacional, nos termos do art. 73, do Regimento Interno do Senado Federal.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "770": {
+   "sigla": "CDBL",
+   "nome": "Conselho do Diploma Bertha Lutz",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=770",
+   "finalidade": "O Diploma Bertha Lutz premia pessoas que tenham oferecido contribuição relevante à defesa dos direitos da mulher e questões do gênero no Brasil. O Diploma é entregue em sessão do Senado durante as atividades do Dia Internacional da Mulher, comemorado em 8 de março.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1713": {
+   "sigla": "CDGN",
+   "nome": "Conselho da Comenda Dorina de Gouvêa Nowill",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1713",
+   "finalidade": "A Comenda Dorina de Gouvêa Nowill é entregue a personalidades que tenham oferecido contribuição relevante à defesa das pessoas com deficiência no Brasil.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1540": {
+   "sigla": "CDHC",
+   "nome": "Conselho da Comenda de Direitos Humanos Dom Hélder Câmara",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1540",
+   "finalidade": "A Comenda de Direitos Humanos Dom Hélder Câmara é entregue anualmente pelo Senado Federal a personalidades que tenham oferecido contribuição relevante à defesa dos direitos humanos no Brasil.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2877": {
+   "sigla": "CDHODORICO",
+   "nome": "Subcomissão Temporária de Apuração de Denúncias Contra o Hospital da Criança Odorico Amaral de Matos em São Luís/MA",
+   "tipo": "Subcomissão Temporária",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2877",
+   "finalidade": "apurar, no prazo de 60 dias, denúncias de negligência, superlotação e aumento expressivo de óbitos no Hospital da Criança Odorico Amaral de Matos, em São Luís, Maranhão, que afetam diretamente o direito fundamental à vida e à saúde de crianças e adolescentes.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2815": {
+   "sigla": "CDHYANOM",
+   "nome": "Subcomissão Permanente dos povos  indígenas Yanomami",
+   "tipo": "Subcomissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2815",
+   "finalidade": "acompanhar, fiscalizar e aprimorar as políticas públicas voltadas aos povos indígenas que habitam a Terra Indígena Yanomami.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2532": {
+   "sigla": "CDPS",
+   "nome": "Conselho do Diploma Paul Singer",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2532",
+   "finalidade": "É instituído, no âmbito do Senado Federal, o Diploma Paul Singer, destinado a agraciar iniciativas empreendedoras em atividades de Economia Solidária. Poderão ser indicadas ao Diploma pessoas físicas ou jurídicas empreendedoras em atividades de Economia Solidária e que observem os princípios da autogestão, do comércio justo e solidário, da cooperação e da solidariedade, da gestão democrática e participativa, da distribuição equitativa das riquezas produzidas coletivamente, do desenvolvimento local, regional e territorial integrado e sustentável, do respeito aos ecossistemas, da preservação do meio ambiente e da valorização do ser humano, do trabalho e da cultura.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "445": {
+   "sigla": "CEDP",
+   "nome": "Conselho de Ética e Decoro Parlamentar",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=445",
+   "finalidade": "Ao Conselho de Ética e Decoro Parlamentar compete zelar pela observância dos preceitos do Código e do Regimento Interno, atuando no sentido da preservação da dignidade do mandato parlamentar no Senado Federal. É o Conselho de Ética que recebe e analisa previamente representações ou denúncias feitas contra Senador, que podem resultar em medidas disciplinares como advertência, censura verbal ou escrita e perda do mandato.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2684": {
+   "sigla": "CEEJA",
+   "nome": "Subcomissão Permanente para acompanhar as políticas de Educação de Jovens e Adultos",
+   "tipo": "Subcomissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2684",
+   "finalidade": "acompanhar as políticas de Educação de Jovens e Adultos, no âmbito da Comissão de Educação e Cultura.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2618": {
+   "sigla": "CEIDCERTA",
+   "nome": "Subcomissão Permanente da Alfabetização na Idade Certa",
+   "tipo": "Subcomissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2618",
+   "finalidade": "acompanhar as políticas de Alfabetização na Idade Certa, no âmbito da Comissão de Educação, Cultura e Esporte.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2848": {
+   "sigla": "CESPNE",
+   "nome": "Subcomissão Permanente do Plano Nacional de Educação",
+   "tipo": "Subcomissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2848",
+   "finalidade": "acompanhar a implementação do Plano Nacional de Educação (PNE).",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1625": {
+   "sigla": "CFIS",
+   "nome": "Comitê de Avaliação, Fiscalização e Controle da Execução Orçamentária",
+   "tipo": "Comitê da CMO",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1625",
+   "finalidade": "Art. 22 da Resolução nº 1, de 2006-CN.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2780": {
+   "sigla": "CGACIC",
+   "nome": "Comenda Governadores pela Alfabetização das Crianças na Idade Certa",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2780",
+   "finalidade": "A Comenda Governadores pela Alfabetização das Crianças na Idade Certa é destinada a homenagear governadoras e governadores que tenham se destacado na implementação de políticas públicas efetivas em prol da alfabetização infantil.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2739": {
+   "sigla": "CIBR319",
+   "nome": "Subcomissão temporária para examinar a BR-319",
+   "tipo": "Subcomissão Temporária",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2739",
+   "finalidade": "Examinar, no prazo de 360 (trezentos e sessenta) dias, a grave situação criada pela deterioração da BR-319.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2392": {
+   "sigla": "CICCX",
+   "nome": "Comenda de Incentivo à Caridade Chico Xavier",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2392",
+   "finalidade": "É instituída a Comenda de Incentivo à Caridade Chico Xavier, destinada a agraciar pessoas ou instituições que desenvolvam, no Brasil, ações e atividades relacionadas à caridade e à filantropia.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2192": {
+   "sigla": "CICLCC",
+   "nome": "Comenda de Incentivo à Cultura Luís da Câmara Cascudo",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2192",
+   "finalidade": "A Comenda de Incentivo à Cultura Luís da Câmara Cascudo é destinada a agraciar personalidades, instituições e grupos que tenham oferecido contribuição relevante ao registro e ao fortalecimento da cultura, do folclore e dos saberes tradicionais no Brasil.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2843": {
+   "sigla": "CLB",
+   "nome": "Comenda Laço Branco",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2843",
+   "finalidade": "A Comenda Laço Branco tem a finalidade de agraciar homens ou instituições que atuam na luta pelo fim da violência contra a mulher.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2723": {
+   "sigla": "CMABIOCER",
+   "nome": "Subcomissão Permanente do Bioma Cerrado",
+   "tipo": "Subcomissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2723",
+   "finalidade": "acompanhar e estudar as questões referentes à proteção ambiental e o desenvolvimento sustentável do bioma Cerrado.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2591": {
+   "sigla": "CMABIOPAN",
+   "nome": "Subcomissão Permanente do Bioma Pantanal.",
+   "tipo": "Subcomissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2591",
+   "finalidade": "estudar os temas pertinentes à proteção do bioma Pantanal, para propor o aprimoramento da legislação, políticas públicas e outras ações para proteção desse patrimônio nacional.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1774": {
+   "sigla": "CMCVM",
+   "nome": "Comissão Permanente Mista de Combate à Violência contra a Mulher",
+   "tipo": "Comissão Permanente",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1774",
+   "finalidade": "Diagnosticar as lacunas existentes nas ações e serviços da Seguridade Social e na prestação de segurança pública e jurídica às mulheres vítimas de violência; e apresentar propostas para a consolidação da Política Nacional de Enfrentamento à Violência contra as Mulheres.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2598": {
+   "sigla": "CMDG",
+   "nome": "Comenda Missionários Daniel Berg e Gunnar Vingren",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2598",
+   "finalidade": "Institui, no âmbito do Senado Federal, a Comenda Missionários Daniel Berg e Gunnar Vingren, destinada a homenagear pessoas físicas ou jurídicas que tenham desempenhado relevantes ações religiosas e sociais, com destaque na área da filantropia.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1944": {
+   "sigla": "CME",
+   "nome": "Conselho da Comenda do Mérito Esportivo",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1944",
+   "finalidade": "A Comenda do Mérito Esportivo é entregue pelo Senado Federal em sessão especial destinada a agraciar atletas brasileiros que tenham se destacado em competições esportivas de modalidades olímpicas e paraolímpicas.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2163": {
+   "sigla": "CMFC",
+   "nome": "Comenda do Mérito Futebolístico Associação Chapecoense de Futebol",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2163",
+   "finalidade": "Agraciar pessoas jurídicas e atletas, dirigentes e demais profissionais que tenham se destacado em competições esportivas ou na promoção do futebol.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1450": {
+   "sigla": "CMMC",
+   "nome": "Comissão Mista Permanente sobre Mudanças Climáticas",
+   "tipo": "Comissão Permanente",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1450",
+   "finalidade": "Acompanhar, monitorar e fiscalizar, de modo contínuo, as ações referentes às mudanças climáticas no Brasil",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2301": {
+   "sigla": "CMMIR",
+   "nome": "Comissão Mista Permanente sobre Migrações Internacionais e Refugiados",
+   "tipo": "Comissão Permanente",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2301",
+   "finalidade": "Acompanhar, monitorar e fiscalizar, de modo contínuo, as questões afetas aos movimentos migratórios nas fronteiras do Brasil e aos direitos dos refugiados.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2850": {
+   "sigla": "CMMPV 1350/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1350, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2850",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1350, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2859": {
+   "sigla": "CMMPV 1359/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1359, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2859",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1359, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2860": {
+   "sigla": "CMMPV 1360/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1360, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2860",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1360, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2864": {
+   "sigla": "CMMPV 1366/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1366, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2864",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1366, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2865": {
+   "sigla": "CMMPV 1369/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1369, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2865",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1369, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2866": {
+   "sigla": "CMMPV 1370/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1370, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2866",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1370, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2867": {
+   "sigla": "CMMPV 1373/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1373, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2867",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1373, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2868": {
+   "sigla": "CMMPV 1374/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1374, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2868",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1374, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2869": {
+   "sigla": "CMMPV 1375/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1375, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2869",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1375, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2872": {
+   "sigla": "CMMPV 1376/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1376, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2872",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1376, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2873": {
+   "sigla": "CMMPV 1379/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1379, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2873",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1379, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2874": {
+   "sigla": "CMMPV 1382/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1382, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2874",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1382, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2878": {
+   "sigla": "CMMPV 1386/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1386, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2878",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1386, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2879": {
+   "sigla": "CMMPV 1391/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1391, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2879",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1391, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2880": {
+   "sigla": "CMMPV 1393/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1393, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2880",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1393, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2881": {
+   "sigla": "CMMPV 1394/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1394, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2881",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1394, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2882": {
+   "sigla": "CMMPV 1396/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1396, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2882",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1396, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2883": {
+   "sigla": "CMMPV 1399/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1399, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2883",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1399, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2884": {
+   "sigla": "CMMPV 1400/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1400, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2884",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1400, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2885": {
+   "sigla": "CMMPV 1401/2026",
+   "nome": "Comissão Mista da Medida Provisória n° 1401, de 2026",
+   "tipo": "Comissão de Medida Provisória",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2885",
+   "finalidade": "Destinada a emitir parecer sobre a Medida Provisória n° 1401, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1664": {
+   "sigla": "CMO",
+   "nome": "Comissão Mista de Planos, Orçamentos Públicos e Fiscalização",
+   "tipo": "Comissão Permanente",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1664",
+   "finalidade": "Apreciação das matérias orçamentárias e acompanhamento e fiscalização das respectivas execuções.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2090": {
+   "sigla": "CNMS",
+   "nome": "Comenda Nise Magalhães da Silveira",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2090",
+   "finalidade": "A Comenda Nise Magalhães da Silveira é conferida a personalidade que tenham oferecido contribuição relevante ao desenvolvimento de técnicas e condições de tratamento humanizado da saúde no Brasil.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "768": {
+   "sigla": "COCN",
+   "nome": "Conselho da Ordem do Congresso Nacional",
+   "tipo": "Conselho",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=768",
+   "finalidade": "A Ordem do Congresso Nacional é destinada a prestigiar as pessoas físicas ou jurídicas, nacionais ou estrangeiras, que se tenham tornado dignas do especial reconhecimento do Poder Legislativo do Brasil. Compete ao Conselho aprovar ou rejeitar as propostas que lhe forem encaminhadas, velar pelo prestígio da Ordem e pela fiel execução do decreto que a instituiu, propor as medidas que se tornarem indispensáveis ao bom desempenho de suas funções, redigir seu regimento interno, suspender ou cancelar o direito de usar a insígnia por qualquer ato incompatível com a dignidade da Ordem.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1722": {
+   "sigla": "COI",
+   "nome": "Comitê de Avaliação das Inform. sobre Obras e Serviços com Indícios de Irregularidades Graves",
+   "tipo": "Comitê da CMO",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1722",
+   "finalidade": "Art. 24 da Resolução nº 1, de 2006-CN.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "446": {
+   "sigla": "CORREG",
+   "nome": "Corregedoria Parlamentar",
+   "tipo": "Órgão",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=446",
+   "finalidade": "A Corregedoria Parlamentar é o órgão responsável por promover a manutenção do decoro, da ordem e da disciplina no Senado Federal, incluindo questões referentes à segurança interna e externa da Casa.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1916": {
+   "sigla": "CPCMS",
+   "nome": "Representação Brasileira no Parlamento do Mercosul",
+   "tipo": "Órgãos de Representação Internacional",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1916",
+   "finalidade": "A Representação Brasileira no Parlamento do Mercosul tem por finalidade ser o órgão de ligação entre o Congresso Nacional e o Parlamento do Mercosul.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2805": {
+   "sigla": "CPIPED",
+   "nome": "CPI da Pedofilia - 2026",
+   "tipo": "Comissão Parlamentar de Inquérito",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2805",
+   "finalidade": "Para, no prazo de 180 dias, com limite de despesas de R$ 400.000,00, realizar investigação das irregularidades e dos crimes cometidos contra crianças e adolescentes no País; bem como apuração da atuação de influenciadores digitais e plataformas de redes sociais na promoção e disseminação de conteúdos que sexualizam crianças e adolescentes; a investigação da relação entre o conteúdo exposto por influenciadores como Hytalo Santos e a potencial exploração sexual de menores; e o exame da efetividade das políticas de proteção à infância no ambiente digital e a resposta das autoridades competentes às denúncias de pedofilia e abuso online.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2658": {
+   "sigla": "CPIVD",
+   "nome": "CPI da Violência Doméstica",
+   "tipo": "Comissão Parlamentar de Inquérito",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2658",
+   "finalidade": "apurar, no prazo de 180 (cento e oitenta) dias, com limite de despesas de R$ 150.000,00 (cento e cinquenta mil reais), crimes de violência doméstica e familiar contra a mulher desde 2019 até os dias atuais, com base em diferentes levantamentos e estudos, com a finalidade de investigar a ação ou omissão do poder público com relação à aplicação dos instrumentos instituídos em lei para proteger as mulheres da violência, bem como suas responsabilidades decorrentes do descumprimento da legislação criada para esse fim.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2621": {
+   "sigla": "CREDC",
+   "nome": "Subcomissão Permanente de Defesa Cibernética",
+   "tipo": "Subcomissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2621",
+   "finalidade": "acompanhar a política pública relacionada à defesa cibernética.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2599": {
+   "sigla": "CRP",
+   "nome": "Comenda Rei Pelé",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2599",
+   "finalidade": "A Comenda Rei Pelé é destinada a homenagear esportistas e paraesportistas de destaque no País.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1750": {
+   "sigla": "CSAN",
+   "nome": "Conselho da Comenda Senador Abdias Nascimento",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1750",
+   "finalidade": "A Comenda Senador Abdias Nascimento é entregue pelo Senado Federal a personalidades que contribuíram para a proteção e a promoção da cultura afro-brasileira.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2427": {
+   "sigla": "CSDP",
+   "nome": "Comenda Santa Dulce dos Pobres",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2427",
+   "finalidade": "É instituída, no âmbito do Senado Federal, a Comenda Santa Dulce dos Pobres, destinada a homenagear pessoas físicas ou jurídicas que tenham prestado relevantes serviços na área social da saúde.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2708": {
+   "sigla": "CSZP",
+   "nome": "Conselho do Selo Zumbi dos Palmares",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2708",
+   "finalidade": "O Selo Zumbi dos Palmares é destinado a agraciar Municípios que se destacarem na execução de políticas públicas de promoção da igualdade racial.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2740": {
+   "sigla": "CTBOLÍVIA",
+   "nome": "Comissão Temporária Externa para investigar a situação dos brasileiros na Bolívia",
+   "tipo": "Comissão Temporária Externa",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2740",
+   "finalidade": "Investigar, no prazo de 120 dias, a situação dos brasileiros na Bolívia, principalmente os estudantes, e o caso Jenife Silva, estudante de medicina amapaense recentemente assassinada naquele país.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2816": {
+   "sigla": "CTCIVIL",
+   "nome": "Comissão Temporária para examinar o Projeto de Lei n° 4, de 2025 (Art. 374 RISF)",
+   "tipo": "Comissão Temporária Interna",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2816",
+   "finalidade": "destinada a analisar o Projeto de Lei nº 4, de 2025, que \"dispõe sobre a atualização da Lei nº 10.406, de 10 de janeiro de 2002 (Código Civil), e da legislação correlata\".",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2648": {
+   "sigla": "CTEBOLÍVIA",
+   "nome": "Comissão Temporária Externa para verificar \"in loco\" a situação política e social do Estado Plurinacional da Bolívia",
+   "tipo": "Comissão Temporária Externa",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2648",
+   "finalidade": "verificar \"in loco\", no prazo de 180 dias, a situação política e social do Estado Plurinacional da Bolívia, no que diz respeito à cláusula democrática do Mercosul, prevista nos Protocolos de Ushuaia, cujo texto estabelece que a plena vigência das instituições democráticas é indispensável para o desenvolvimento dos processos de integração entre os signatários do referido Bloco.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2837": {
+   "sigla": "CTECARGILL",
+   "nome": "Comissão Temporária Externa p/ realizar diligência no Terminal Portuário da Cargill em Santarém (PA) e áreas adjacentes.",
+   "tipo": "Comissão Temporária Externa",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2837",
+   "finalidade": "realizar, no prazo de 120 dias, diligência externa no Terminal Portuário da Cargill em Santarém (PA) e áreas adjacentes do complexo portuário e hidroviário do Rio Tapajós, com o objetivo de averiguar in loco os efeitos operacionais, logísticos, ambientais, sanitários e socioeconômicos decorrentes das ocupações indígenas recentes, bem como o impacto sobre a cadeia de escoamento de produção agropecuária e as obras previstas de dragagem/licitação.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2145": {
+   "sigla": "CZA",
+   "nome": "Comenda Zilda Arns",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2145",
+   "finalidade": "A Comenda Zilda Arns foi instituída para agraciar pessoas ou instituições que desenvolvam, no Brasil, ações e atividades destinadas à proteção da criança e do adolescente.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1530": {
+   "sigla": "DJEM",
+   "nome": "Conselho do Diploma José Ermírio de Moraes",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1530",
+   "finalidade": "O Diploma José Ermírio de Moraes é conferido a empresas e empresários de destaque no setor industrial. O prêmio é entregue em Sessão do Senado durante a semana do Dia Nacional da Indústria, comemorado em 25 de maio.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "769": {
+   "sigla": "DMEDR",
+   "nome": "Conselho do Diploma do Mérito Educativo Darcy Ribeiro",
+   "tipo": "Conselho",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=769",
+   "finalidade": "O Diploma do Mérito Educativo Darcy Ribeiro é entregue pelo Congresso Nacional a pessoas ou instituições que tenham oferecido contribuição relevante para a causa da educação brasileira.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2677": {
+   "sigla": "FPADV",
+   "nome": "Frente Parlamentar da Advocacia no Senado Federal",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2677",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 5, de 2024.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2594": {
+   "sigla": "FPAMM",
+   "nome": "Frente Parlamentar de Apoio ao Microcrédito e às Microfinanças",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2594",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 1, de 2023.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2063": {
+   "sigla": "FPARGENTINA",
+   "nome": "Fórum Parlamentar Brasil - Argentina",
+   "tipo": "Órgãos de Representação Internacional",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2063",
+   "finalidade": "Cooperação interparlamentar com o objetivo de incentivar e desenvolver as relações bilaterais entre os Poderes Legislativos dos dois Países.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2434": {
+   "sigla": "FPBRC",
+   "nome": "Frente Parlamentar em Apoio ao Consórcio Interestadual de Desenvolvimento do Brasil Central",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2434",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº07, de 2021.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2523": {
+   "sigla": "FPBSJA",
+   "nome": "Frente Parlamentar por um Brasil sem Jogos de Azar",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2523",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 13, de 2022.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2696": {
+   "sigla": "FPC",
+   "nome": "Frente Parlamentar Católica Apostólica Romana",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2696",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 14, de 2024.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2716": {
+   "sigla": "FPCIBERSEG",
+   "nome": "Frente Parlamentar de Apoio à Cibersegurança e à Defesa Cibernética",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2716",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 55, de 2024.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2525": {
+   "sigla": "FPCONTROLE",
+   "nome": "Frente Parlamentar pelo Controle de Armas e Munições, pela Paz e Pela Vida",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2525",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 4, de 2022, que alterou a Resolução do Senado Federal nº 14, de 2021.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2619": {
+   "sigla": "FPCULTURA",
+   "nome": "Frente Parlamentar da Cultura",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2619",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 15, de 2023.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2269": {
+   "sigla": "FPDAM",
+   "nome": "Frente Parlamentar em Defesa da Amazônia Legal",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2269",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº24, de 2017.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2265": {
+   "sigla": "FPDEP",
+   "nome": "Frente Parlamentar em Defesa do Ensino Profissionalizante",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2265",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº05, de 2015.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2781": {
+   "sigla": "FPDEPMEB",
+   "nome": "Frente Parlamentar em Defesa da Exploração de Petróleo na Margem Equatorial do Brasil",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2781",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 9, de 2025.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2514": {
+   "sigla": "FPDFB",
+   "nome": "Frente Parlamentar de Defesa das Fronteiras Brasileiras",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2514",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 3, de 2022.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2818": {
+   "sigla": "FPDNB",
+   "nome": "Frente Parlamentar para o Desenvolvimento da Navegação Brasileira",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2818",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 30, de 2025.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2709": {
+   "sigla": "FPDPP",
+   "nome": "Frente Parlamentar em Defesa da Polícia Penal",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2709",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 32, de 2024.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2743": {
+   "sigla": "FPDRF",
+   "nome": "Frente Parlamentar de Defesa da Responsabilidade Fiscal",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2743",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 32, de 2021.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2583": {
+   "sigla": "FPE",
+   "nome": "Frente Parlamentar Evangélica",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2583",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 49, de 2022.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2513": {
+   "sigla": "FPELETROMOBILIDADE",
+   "nome": "Frente Parlamentar pela Eletromobilidade",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2513",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 2, de 2022.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2635": {
+   "sigla": "FPEMBRAPA",
+   "nome": "Frente Parlamentar Mista pelo Fortalecimento da Empresa Brasileira de Pesquisa Agropecuária (Embrapa)",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2635",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 24, de 2023.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2796": {
+   "sigla": "FPEMSN",
+   "nome": "Frente Parlamentar da Economia do Mar - Setor Náutico",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2796",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 15, de 2025.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2628": {
+   "sigla": "FPEpTec",
+   "nome": "Frente Parlamentar em Favor da Educação Profissional e Tecnológica",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2628",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 18, de 2023.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2737": {
+   "sigla": "FPFARMA",
+   "nome": "Frente Parlamentar pelo Desenvolvimento da Indústria Farmacêutica e da Produção de Insumos Farmacêuticos Ativos no Brasil",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2737",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 1, de 2025.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2595": {
+   "sigla": "FPFSBHVCC",
+   "nome": "Frente Parlamentar de Fomento do Saneamento Básico, do Hidrogênio Verde e do Crédito de Carbono",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2595",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 2, de 2023.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2871": {
+   "sigla": "FPIA",
+   "nome": "Frente Parlamentar Mista de Inteligência Artificial, Proteção de Dados e Segurança Digital",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2871",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 19, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2452": {
+   "sigla": "FPINVESTEBRASIL",
+   "nome": "Frente Parlamentar em Apoio aos Investimentos Estrangeiros para o Brasil",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2452",
+   "finalidade": "Instituída pela Resolução do Senado Federal n° 16, de 2021.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2270": {
+   "sigla": "FPJOVEM",
+   "nome": "Frente Parlamentar em Defesa das Políticas Públicas de Juventude",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2270",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº06, de 2019.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2436": {
+   "sigla": "FPMA",
+   "nome": "Frente Parlamentar Mista Antirracismo",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2436",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº10, de 2021.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2522": {
+   "sigla": "FPMATOPIBA",
+   "nome": "Frente Parlamentar do Matopiba",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2522",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 8, de 2022.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2785": {
+   "sigla": "FPMBFEX",
+   "nome": "Frente Parlamentar Mista em Defesa dos Médicos Brasileiros Formados no Exterior e da Revalidação",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2785",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 12, de 2025.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2627": {
+   "sigla": "FPMDFAV",
+   "nome": "Frente Parlamentar Mista em Defesa da Família e Apoio à Vida",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2627",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 17, de 2023.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2435": {
+   "sigla": "FPMDM",
+   "nome": "Frente Parlamentar Mista em Defesa dos Mototaxistas e Motofretistas",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2435",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº08, de 2021.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2691": {
+   "sigla": "FPMDPI",
+   "nome": "Frente Parlamentar Mista em Defesa da Pessoa Idosa",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2691",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 13, de 2024.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2851": {
+   "sigla": "FPMF",
+   "nome": "Frente Parlamentar Mista de Defesa dos Feirantes",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2851",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº03, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2862": {
+   "sigla": "FPMLRPC",
+   "nome": "Frente Parlamentar Mista em Defesa da Liberdade Religiosa dos Psicólogos Cristãos",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2862",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 11, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2640": {
+   "sigla": "FPMPBAS",
+   "nome": "Frente Parlamentar Mista da Pesquisa Biomédica e sua Aplicação na Saúde",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2640",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 27, de 2023.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2428": {
+   "sigla": "FPMVE",
+   "nome": "Frente Parlamentar de Apoio ao Mercado de Varejo e E-Commerce",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2428",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº43, de 2019.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2479": {
+   "sigla": "FPOPC",
+   "nome": "Frente Parlamentar Observatório da Pandemia Covid-19",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2479",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 31, de 2021.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2845": {
+   "sigla": "FPPAZ",
+   "nome": "Frente Parlamentar pela Paz Mundial",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2845",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 2, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2268": {
+   "sigla": "FPRE",
+   "nome": "Frente Parlamentar da Rota das Emoções",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2268",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº28, de 2016.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2453": {
+   "sigla": "FPRNE",
+   "nome": "Frente Parlamentar de Recursos Naturais e Energia",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2453",
+   "finalidade": "Instituída pela Resolução do Senado Federal n° 19, de 2021.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2478": {
+   "sigla": "FPSCT",
+   "nome": "Frente Parlamentar pela Segurança de Crianças e Adolescentes no Trânsito",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2478",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 30, de 2021.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2277": {
+   "sigla": "FPSENN",
+   "nome": "Frente Parlamentar dos Senadores dos Estados do Norte e do Nordeste",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2277",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº09, de 2019.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2858": {
+   "sigla": "FPSTARTUPS",
+   "nome": "Frente Parlamentar Mista das Startups e do Empreendedorismo Inovador",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2858",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 6, de 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2267": {
+   "sigla": "FPSUDAM",
+   "nome": "Frente Parlamentar em Apoio à Superintendência do Desenvolvimento da Amazônia",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2267",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº09, de 2016.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2266": {
+   "sigla": "FPTGP",
+   "nome": "Frente Parlamentar para a Transparência dos Gastos Públicos",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2266",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº13, de 2015.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2806": {
+   "sigla": "FPTRB",
+   "nome": "Frente Parlamentar em Defesa das Terras Raras Brasileiras",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2806",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 20, de 2025.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2264": {
+   "sigla": "FPVT",
+   "nome": "Frente Parlamentar pela Valorização do Trabalho",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2264",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº03, de 2015.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2782": {
+   "sigla": "Frenfer",
+   "nome": "Frente Parlamentar Mista das Ferrovias Autorizadas",
+   "tipo": "Frente Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2782",
+   "finalidade": "Instituída pela Resolução do Senado Federal nº 10, de 2025.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2610": {
+   "sigla": "GP-BRICS-SF",
+   "nome": "Grupo Parlamentar de Relacionamento com o BRICS",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2610",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº 13, de 2023.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2175": {
+   "sigla": "GPARABIASAUDITA",
+   "nome": "Grupo Parlamentar Brasil - Reino da Arábia Saudita",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2175",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº03, de 2018.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2040": {
+   "sigla": "GPARGENTINA",
+   "nome": "Grupo Parlamentar Brasil - Argentina",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2040",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº04, de 2016.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2665": {
+   "sigla": "GPAUSTRÁLIA",
+   "nome": "Grupo Parlamentar Brasil - Austrália",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2665",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº 02, de 2024.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2042": {
+   "sigla": "GPAZERBAIJÃO",
+   "nome": "Grupo Parlamentar Brasil - Azerbaijão",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2042",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº04, de 2014.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2553": {
+   "sigla": "GPBAHREIN",
+   "nome": "Grupo Parlamentar Brasil - Bahrein",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2553",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº 16 de 2022.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2437": {
+   "sigla": "GPBOLIVIA",
+   "nome": "Grupo Parlamentar Brasil - Bolívia",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2437",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº12, de 2021.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2243": {
+   "sigla": "GPCANADA",
+   "nome": "Grupo Parlamentar Brasil - Canadá",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2243",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº05, de 2003.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2043": {
+   "sigla": "GPCAZAQUISTÃO",
+   "nome": "Grupo Parlamentar Brasil - Cazaquistão",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2043",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº16, de 2015.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2044": {
+   "sigla": "GPCHINA",
+   "nome": "Grupo Parlamentar Brasil - China",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2044",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº04, de 2004.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2738": {
+   "sigla": "GPCHIPRE",
+   "nome": "Grupo Parlamentar Brasil-Chipre",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2738",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº 2, de 2025.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2045": {
+   "sigla": "GPDINAMARCA",
+   "nome": "Grupo Parlamentar Brasil - Dinamarca",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2045",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº17, de 2013.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2433": {
+   "sigla": "GPEMIRADOSARABES",
+   "nome": "Grupo Parlamentar Brasil - Emirados Árabes Unidos",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2433",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº09, de 2021.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2046": {
+   "sigla": "GPESPANHA",
+   "nome": "Grupo Parlamentar Brasil - Espanha",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2046",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº25, de 1998.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2863": {
+   "sigla": "GPESTÔNIA",
+   "nome": "Grupo Parlamentar Brasil - Estônia",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2863",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº 12, 2026.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2316": {
+   "sigla": "GPEUA",
+   "nome": "Grupo Parlamentar Brasil - Estados Unidos da América",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2316",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº32, de 2019.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2317": {
+   "sigla": "GPFRANCA",
+   "nome": "Grupo Parlamentar Brasil - França",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2317",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº33, de 2019.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2048": {
+   "sigla": "GPGEÓRGIA",
+   "nome": "Grupo Parlamentar Brasil - Geórgia",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2048",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº15, de 2015.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2053": {
+   "sigla": "GPGUIANA",
+   "nome": "Grupo Parlamentar Brasil - Guiana",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2053",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº57, de 2013.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2245": {
+   "sigla": "GPGUINE",
+   "nome": "Grupo Parlamentar Brasil - Guiné",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2245",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº25, de 2017.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2519": {
+   "sigla": "GPINDIA",
+   "nome": "Grupo Parlamentar Brasil - Índia",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2519",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº 6, de 2022.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2060": {
+   "sigla": "GPINDONÉSIA",
+   "nome": "Grupo Parlamentar Brasil - Indonésia",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2060",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº32, de 2016.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2438": {
+   "sigla": "GPIRA",
+   "nome": "Grupo Parlamentar Brasil - Irã",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2438",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº11, de 2021.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2049": {
+   "sigla": "GPIRLANDA",
+   "nome": "Grupo Parlamentar Brasil - Irlanda",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2049",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº41, de 2014.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2307": {
+   "sigla": "GPISRAEL",
+   "nome": "Grupo Parlamentar Brasil - Israel",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2307",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº 35, de 2019.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2666": {
+   "sigla": "GPJAPÃO",
+   "nome": "Grupo Parlamentar Brasil - Japão",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2666",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº 03, de 2024.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2657": {
+   "sigla": "GPLÍBANO",
+   "nome": "Grupo Parlamentar Brasil - Líbano",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2657",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº 1 de 2024.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2057": {
+   "sigla": "GPMALÁSIA",
+   "nome": "Grupo Parlamentar Brasil - Malásia",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2057",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº35, de 2014.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2050": {
+   "sigla": "GPMARROCOS",
+   "nome": "Grupo Parlamentar Brasil - Marrocos",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2050",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº14, de 2015.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2318": {
+   "sigla": "GPMERCOSUL",
+   "nome": "Grupo Parlamentar Brasil - Mercosul - Aliança do Pacífico",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2318",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº34, de 2019.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2051": {
+   "sigla": "GPNORUEGA",
+   "nome": "Grupo Parlamentar Brasil - Noruega",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2051",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº40, de 2013.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2244": {
+   "sigla": "GPNOVAZELANDIA",
+   "nome": "Grupo Parlamentar Brasil - Nova Zelândia",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2244",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº26, de 2017.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2059": {
+   "sigla": "GPONU",
+   "nome": "Grupo Parlamentar Brasil - ONU",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2059",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº36, de 2014.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2400": {
+   "sigla": "GPOTCAM",
+   "nome": "Grupo Parlamentar da Organização do Tratado de Cooperação Amazônica",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2400",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº13, de 2021.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2424": {
+   "sigla": "GPPAISESBAIXOS",
+   "nome": "Grupo Parlamentar Brasil - Países Baixos",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2424",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº29, de 2019.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2306": {
+   "sigla": "GPPANAMÁ",
+   "nome": "Grupo Parlamentar Brasil - Panamá",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2306",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº28, de 2019.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2319": {
+   "sigla": "GPPARABES",
+   "nome": "Grupo Parlamentar Brasil - Países Árabes",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2319",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº37, de 2019.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2054": {
+   "sigla": "GPPARAGUAI",
+   "nome": "Grupo Parlamentar Brasil - Paraguai",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2054",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº60, de 2005.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2775": {
+   "sigla": "GPPARLATINO",
+   "nome": "Grupo Brasileiro do Parlatino",
+   "tipo": "Órgãos de Representação Internacional",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2775",
+   "finalidade": "A Representação Brasileira no Parlamento Latino-Americano e Caribenho tem por finalidade representar o Congresso Nacional, contribuindo para o fortalecimento dos vínculos políticos e institucionais com os demais países-membros e a promoção dos interesses nacionais no processo de integração regional.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2242": {
+   "sigla": "GPPERU",
+   "nome": "Grupo Parlamentar Brasil - Peru",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2242",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº04, de 2015.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2115": {
+   "sigla": "GPRCOREIA",
+   "nome": "Grupo Parlamentar Brasil - República da Coreia",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2115",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº36, de 2019.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2425": {
+   "sigla": "GPRDCONGO",
+   "nome": "Grupo Parlamentar Brasil - República Democrática do Congo",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2425",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº30, de 2019.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2320": {
+   "sigla": "GPREINOUNIDO",
+   "nome": "Grupo Parlamentar Brasil - Reino Unido",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2320",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº31, de 2019.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2189": {
+   "sigla": "GPRPDCOREIA",
+   "nome": "Grupo Parlamentar Brasil - República Popular Democrática da Coreia",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2189",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº11, de 2018.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2056": {
+   "sigla": "GPSINGAPURA",
+   "nome": "Grupo Parlamentar Brasil - Singapura",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2056",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº34, de 2014.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2481": {
+   "sigla": "GPSUIÇA",
+   "nome": "Grupo Parlamentar Brasil-Confederação Suíça",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2481",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº 33, de 2021.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2052": {
+   "sigla": "GPSÉRVIA",
+   "nome": "Grupo Parlamentar Brasil - Sérvia",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2052",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº18, de 2013.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2697": {
+   "sigla": "GPSÍRIA",
+   "nome": "Grupo Parlamentar Brasil - Síria",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2697",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº 15, de 2024.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2605": {
+   "sigla": "GPUCRANIA",
+   "nome": "Grupo Parlamentar Brasil - Ucrânia",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2605",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº 6, de 2023.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2779": {
+   "sigla": "GPUE",
+   "nome": "Grupo Parlamentar Brasil - União Europeia",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2779",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº 7, de 2025.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2055": {
+   "sigla": "GPVENEZUELA",
+   "nome": "Grupo Parlamentar Brasil - Venezuela",
+   "tipo": "Grupo Parlamentar",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2055",
+   "finalidade": "Instituído pela Resolução do Senado Federal nº46, de 2013.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2745": {
+   "sigla": "GTMTI",
+   "nome": "Grupo de trabalho sobre regulamentação da mineração em terras indígenas.",
+   "tipo": "Comissão Temporária Interna",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2745",
+   "finalidade": "elaborar, no prazo de 180 (cento e oitenta) dias, projeto de lei para regulamentar a atividade de mineração em terras indígenas.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2551": {
+   "sigla": "MMEDR",
+   "nome": "Medalha de Mérito Educacional Darcy Ribeiro",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2551",
+   "finalidade": "O prêmio tem por objetivo valorizar os educadores e promover a divulgação de melhores práticas na educação nacional, destacando anualmente um educador por Estado e Distrito Federal.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2564": {
+   "sigla": "MMQ",
+   "nome": "Medalha Maria Quitéria",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2564",
+   "finalidade": "Medalha destinada a celebrar o Bicentenário da Independência do Brasil e a homenagear mulheres que se destacaram na luta pela equidade de gênero.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1543": {
+   "sigla": "OUVIDSF",
+   "nome": "Ouvidoria do Senado Federal",
+   "tipo": "Órgão",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1543",
+   "finalidade": "Na busca constante pela transparência e aproximação da sociedade com o Parlamento, a Ouvidoria do Senado Federal foi criada como órgão para fortalecer o exercício da cidadania.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2469": {
+   "sigla": "PAT",
+   "nome": "Conselho do Prêmio Adoção Tardia - Gesto Redobrado de Cidadania",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2469",
+   "finalidade": "O “Prêmio Adoção Tardia – Gesto Redobrado de Cidadania”, é destinado a agraciar pessoas ou instituições que desenvolvam, no Brasil, ações, atividades ou iniciativas destinadas a promover a adoção tardia de crianças e adolescentes.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2390": {
+   "sigla": "PCMSF",
+   "nome": "Conselho do Prêmio Chico Mendes",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2390",
+   "finalidade": "É instituído o Prêmio Chico Mendes do Senado Federal, destinado a agraciar jornalistas que tenham produzido matérias relevantes sobre a preservação do meio ambiente e a promoção do desenvolvimento sustentável.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2831": {
+   "sigla": "PCP",
+   "nome": "Prêmio Carmen Portinho",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2831",
+   "finalidade": "O Prêmio Carmen Portinho é destinado a homenagear mulheres brasileiras que se tenham destacado pela atuação empreendedora, pela inovação em seus negócios ou pela contribuição ao desenvolvimento socioeconômico e sustentável do País.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2552": {
+   "sigla": "PEEFF",
+   "nome": "Prêmio de Eficiência Educacional Florestan Fernandes",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2552",
+   "finalidade": "O prêmio tem por objetivo valorizar os educadores e promover a divulgação de melhores práticas na educação nacional, identificando os educadores ou escolas responsáveis pela prática.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2041": {
+   "sigla": "PJE",
+   "nome": "Conselho do Prêmio Jovem Empreendedor",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2041",
+   "finalidade": "O Prêmio Jovem Empreendedor é entregue pelo Senado Federal para agraciar estudantes jovens empreendedores e entidades governamentais ou não governamentais que tenham se destacado no âmbito da iniciativa privada ou por trabalho relacionado ao empreendedorismo, contribuindo significativamente para o desenvolvimento do País.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1940": {
+   "sigla": "PJRM",
+   "nome": "Conselho do Prêmio Jornalista Roberto Marinho de Mérito Jornalístico",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1940",
+   "finalidade": "O Prêmio Jornalista Roberto Marinho de Mérito Jornalístico é entregue pelo Senado Federal a jornalistas que contribuíram para o engrandecimento do jornalismo brasileiro.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1546": {
+   "sigla": "PJS",
+   "nome": "Conselho do Projeto Jovem Senador",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1546",
+   "finalidade": "O Programa Senado Jovem Brasileiro promove, anualmente, um concurso de redação entre estudantes de escolas públicas de todo o Brasil. Os vencedores de cada estado são trazidos ao Senado Federal, onde vivenciam o processo legislativo por uma semana atuando como Jovens Senadores.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1617": {
+   "sigla": "PMA",
+   "nome": "Conselho do Prêmio Mérito Ambiental",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1617",
+   "finalidade": "O Prêmio Mérito Ambiental homenageia pessoas e organizações que desenvolvem iniciativas na defesa do meio ambiente e na promoção do desenvolvimento sustentável.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2446": {
+   "sigla": "PMLLIJ",
+   "nome": "Conselho do Prêmio Monteiro Lobato de Literatura para a Infância e a Juventude",
+   "tipo": "Conselho",
+   "casa": "CN",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2446",
+   "finalidade": "O Prêmio Monteiro Lobato terá por objetivo prestigiar, a cada dois anos, autores e ilustradores de livros infantis e juvenis que contribuíram para engrandecer o patrimônio literário da Comunidade de Países de Língua Portuguesa.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2870": {
+   "sigla": "PMPDC",
+   "nome": "Conselho do Prêmio Mérito de Proteção e Defesa Civil",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2870",
+   "finalidade": "O Prêmio Mérito de Proteção e Defesa Civil é instituído com a finalidade de agraciar Municípios brasileiros que tenham se destacado em ações voltadas para proteção e defesa civil.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1659": {
+   "sigla": "PROMUL",
+   "nome": "Procuradoria Especial da Mulher",
+   "tipo": "Órgão",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1659",
+   "finalidade": "A Procuradoria Especial da Mulher do Senado tem como missão zelar, fiscalizar, controlar e incentivar os direitos da mulher, criando mecanismos de empoderamento, especialmente, em situações de desigualdade de gênero. Temos como valor o respeito à dignidade da pessoa humana e à diversidade em uma busca permanente pela universalização dos direitos humanos.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "448": {
+   "sigla": "PROPAR",
+   "nome": "Procuradoria Parlamentar",
+   "tipo": "Órgão",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=448",
+   "finalidade": "A Procuradoria Parlamentar promove a defesa, perante a sociedade, do Senado, de suas funções institucionais e de seus órgãos e integrantes, quando atingidos em sua honra ou imagem em razão do exercício do mandato.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "1943": {
+   "sigla": "PSFHB",
+   "nome": "Conselho do Prêmio Senado Federal de História do Brasil",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1943",
+   "finalidade": "O Prêmio Senado Federal de História do Brasil é entregue a três autores de obras que enfatizam aspectos políticos da História do Brasil. Os agraciados são escolhidos por um concurso, julgado por historiados e acadêmicos.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "2643": {
+   "sigla": "PTS",
+   "nome": "Conselho do Prêmio Trânsito Seguro - Gesto Redobrado para o Futuro",
+   "tipo": "Conselho",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2643",
+   "finalidade": "O \"Prêmio Trânsito Seguro - Gesto Redobrado para o Futuro\" destina-se a agraciar educadores, escolas ou instituições que desenvolvam, no Brasil, ações e atividades destinadas a estimular a educação para o trânsito nas escolas e universidades.",
+   "fonte": "Dados Abertos do Senado Federal (lista de colegiados)",
+   "url": "https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json"
+  },
+  "38": {
+   "sigla": "CAE",
+   "nome": "Comissão de Assuntos Econômicos",
+   "tipo": "Comissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=38",
+   "finalidade": "Art. 99. À Comissão de Assuntos Econômicos compete opinar sobre proposições pertinentes aos seguintes assuntos:\nI - aspecto econômico e financeiro de qualquer matéria que lhe seja submetida por despacho do Presidente, por deliberação do Plenário, ou por consulta de comissão, e, ainda, quando, em virtude desses aspectos, houver recurso de decisão terminativa de comissão para o Plenário;\nII - (Revogado);\nIII - problemas econômicos do País, política de crédito, câmbio, seguro e transferência de valores, comércio exterior e interestadual, sistema monetário, bancário e de medidas, títulos e garantia dos metais, sistema de poupança, consórcio e sorteio e propaganda comercial;\nIV - tributos, tarifas, empréstimos compulsórios, finanças públicas, normas gerais sobre direito tributário, financeiro e econômico; orçamento, juntas comerciais, conflitos de competência em matéria tributária entre a União, os Estados, o Distrito Federal e os Municípios, dívida pública e fiscalização das instituições financeiras; V – escolha dos Ministros do Tribunal de Contas da União (Const., arts. 49, XIII, e 52, III, b) e do presidente e diretores do Banco Central do Brasil (Const., art. 52, III, d);\nVI - matérias a que se referem os arts. 389, 393 e 394;\nVII - outros assuntos correlatos.\n§ 1º A Comissão promoverá audiências públicas regulares com o Presidente do Banco Central do Brasil para discutir as diretrizes, a implementação e as perspectivas da política monetária.\n§ 2º As audiências de que trata o § 1º deste artigo ocorrerão na primeira quinzena de fevereiro, abril, julho e outubro, podendo haver alterações de datas decorrentes de entendimento entre a Comissão e a Presidência do Banco Central do Brasil.\n§ 3º A Comissão promoverá 2 (duas) audiências públicas por ano para a prestação de contas do andamento das ações coordenadas pelo Poder Executivo que afetam a agenda da produtividade e da melhoria do ambiente de negócios, a ser realizada pelo Ministro de Estado Chefe da Casa Civil da Presidência da República ou por outra autoridade com status ministerial a quem tenha sido delegada expressamente essa competência.\nArt. 99-A. À Comissão de Assuntos Econômicos compete, ainda, avaliar periodicamente a funcionalidade do Sistema Tributário Nacional, em sua estrutura e seus componentes, e o desempenho das administrações tributárias da União, dos Estados, do Distrito Federal e dos Municípios. Mesa do Senado Federal, publicado no Suplemento “B” do Diário do Senado Federal de 4/2/2023.",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/38"
+  },
+  "40": {
+   "sigla": "CAS",
+   "nome": "Comissão de Assuntos Sociais",
+   "tipo": "Comissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=40",
+   "finalidade": "Art. 100. À Comissão de Assuntos Sociais compete opinar sobre proposições que digam respeito a:\nI - relações de trabalho, organização do sistema nacional de emprego e condição para o exercício de profissões, seguridade social, previdência social, população indígena e assistência social;\nII - proteção e defesa da saúde, condições e requisitos para remoção de órgãos, tecidos e substâncias humanas para fins de transplante, pesquisa, tratamento e coleta de sangue humano e seus derivados, produção, controle e fiscalização de medicamentos, saneamento, inspeção e fiscalização de alimentos e competência do Sistema Único de Saúde;\nIII - (Revogado);\nIV - outros assuntos correlatos. Mesa do Senado Federal, publicado no Suplemento “B” do Diário do Senado Federal de 4/2/2023.",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/40"
+  },
+  "2614": {
+   "sigla": "CCDD",
+   "nome": "Comissão de Comunicação e Direito Digital",
+   "tipo": "Comissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2614",
+   "finalidade": "Art. 104-G. À Comissão de Comunicação e Direito Digital compete opinar sobre proposições pertinentes aos seguintes temas: (Incluído pela Resolução nº 14, de 2023)\nI - inovação e desenvolvimento científico e tecnológico das comunicações; (Incluído pela\nII - política nacional de comunicação; (Incluído pela Resolução nº 14, de 2023)\nIII - regime jurídico das comunicações; (Incluído pela Resolução nº 14, de 2023)\nIV - direito digital; (Incluído pela Resolução nº 14, de 2023)\nV - meios de comunicação social e redes sociais; (Incluído pela Resolução nº 14, de 2023)\nVI - serviços postais e de comunicação, imprensa, radiodifusão, televisão, internet, outorga e renovação de concessão, permissão e autorização para serviços de radiodifusão sonora e de sons e imagens; (Incluído pela Resolução nº 14, de 2023)\nVII - regulamentação, controle e questões éticas referentes a comunicação; (Incluído pela\nVIII - outros assuntos correlatos. (Incluído pela Resolução nº 14, de 2023) Mesa do Senado Federal, publicado no Suplemento “B” do Diário do Senado Federal de 4/2/2023.",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/2614"
+  },
+  "34": {
+   "sigla": "CCJ",
+   "nome": "Comissão de Constituição, Justiça e Cidadania",
+   "tipo": "Comissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=34",
+   "finalidade": "Art. 101. À Comissão de Constituição, Justiça e Cidadania compete:\nI - opinar sobre a constitucionalidade, juridicidade e regimentalidade das matérias que lhe forem submetidas por deliberação do Plenário, por despacho da Presidência, por consulta de qualquer comissão, ou quando em virtude desses aspectos houver recurso de decisão terminativa de comissão para o Plenário;\nII - ressalvadas as atribuições das demais comissões, emitir parecer, quanto ao mérito, sobre as matérias de competência da União, especialmente as seguintes:\na) criação de Estado e Territórios, incorporação ou desmembramento de áreas a eles pertencentes;\nb) estado de defesa, estado de sítio e intervenção federal (Const., art. 49, IV), requisições civis e anistia;\nc) (Revogado);\nd) direito civil, comercial, penal, processual, eleitoral, aeronáutico, espacial, marítimo e penitenciário;\ne) uso dos símbolos nacionais, nacionalidade, cidadania e naturalização, extradição e expulsão de estrangeiros, emigração e imigração;\nf) órgãos do serviço público civil da União e servidores da administração direta e indireta do Poder Judiciário, do Ministério Público e dos Territórios;\ng) normas gerais de licitação e contratação, em todas as modalidades, para as administrações públicas diretas, autárquicas e fundacionais da União, Estados, Distrito Federal e Municípios, obedecido o disposto no art. 37, XXI, da Constituição, e para as empresas públicas e sociedades de economia mista, nos termos do art. 173, § 1º, III, também da Constituição (Const., art. 22, XXVII);\nh) perda de mandato de Senador (Const., art. 55), pedido de licença de incorporação de Senador às Forças Armadas (Const., art. 53, § 7º);\ni) escolha de Ministro do Supremo Tribunal Federal, dos Tribunais Superiores e de Governador de Território, escolha e destituição do Procurador-Geral da República (Const., art. 52, III, a, c e e);\nj) transferência temporária da sede do Governo Federal;\nl) registros públicos, organização administrativa, judiciária, do Ministério Público e da Defensoria Pública da União e dos Territórios e organização judiciária e do Ministério Público do Distrito Federal;\nm) limites dos Estados e bens do domínio da União;\nn) desapropriação e inquilinato;\no) criação, funcionamento e processo do juizado de pequenas causas, assistência jurídica e defensoria pública, custas dos serviços forenses;\np) matéria a que se refere o art. 96, II, da Constituição Federal;\nIII - propor, por projeto de resolução, a suspensão, no todo ou em parte, de leis declaradas inconstitucionais pelo Supremo Tribunal Federal (Const., art. 52, X);\nIV - opinar, em cumprimento a despacho da Presidência, sobre as emendas apresentadas como de redação, nas condições previstas no parágrafo único do art. 234;\nV - opinar sobre assunto de natureza jurídica ou constitucional que lhe seja submetido, em consulta, pelo Presidente, de ofício, ou por deliberação do Plenário, ou por outra comissão;\nVI - opinar sobre recursos interpostos às decisões da Presidência;\nVII - (Revogado).\n§ 1º Quando a Comissão emitir parecer pela inconstitucionalidade e injuridicidade de qualquer proposição, será esta considerada rejeitada e arquivada definitivamente, por despacho do Presidente do Senado, salvo, não sendo unânime o parecer, recurso interposto nos termos do art. 254.\n§ 2º Tratando-se de inconstitucionalidade parcial, a Comissão poderá oferecer emenda corrigindo o vício.\nArt. 101-A. O Ministro de Estado da Justiça comparecerá anualmente à Comissão de Constituição, Justiça e Cidadania do Senado Federal para prestar informações e esclarecimentos a respeito da atuação de sua Pasta, bem como para apresentar avaliação das políticas públicas no âmbito de suas competências. Mesa do Senado Federal, publicado no Suplemento “B” do Diário do Senado Federal de 4/2/2023.",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/34"
+  },
+  "1363": {
+   "sigla": "CCT",
+   "nome": "Comissão de Ciência, Tecnologia, Inovação e Informática",
+   "tipo": "Comissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1363",
+   "finalidade": "Art. 104-C. À Comissão de Ciência, Tecnologia, Inovação, Comunicação e Informática compete opinar sobre proposições pertinentes aos seguintes temas:\nArt. 104-C. À Comissão de Ciência, Tecnologia, Inovação e Informática compete opinar sobre proposições pertinentes aos seguintes temas: (Redação dada pela Resolução nº 14, de 2023)\nI - desenvolvimento científico, tecnológico e inovação tecnológica;\nII - política nacional de ciência, tecnologia, inovação, comunicação e informática;\nII - política nacional de ciência, tecnologia, inovação e informática; (Redação dada pela\nIII - organização institucional do setor;\nIV - acordos de cooperação e inovação com outros países e organismos internacionais na área;\nV - propriedade intelectual;\nVI - criações científicas e tecnológicas, informática, atividades nucleares de qualquer natureza, transporte e utilização de materiais radioativos, apoio e estímulo à pesquisa e criação de tecnologia;\nVII - comunicação, imprensa, radiodifusão, televisão, outorga e renovação de concessão, permissão e autorização para serviços de radiodifusão sonora e de sons e imagens;\nVIII - regulamentação, controle e questões éticas referentes a pesquisa e desenvolvimento científico e tecnológico, inovação tecnológica, comunicação e informática;\nVII - (revogado); (Revogado pela Resolução nº 14, de 2023)\nVIII - regulamentação, controle e questões éticas referentes a pesquisa e desenvolvimento científico e tecnológico, inovação tecnológica e informática; (Redação dada pela Resolução nº 14, de 2023)\nIX - outros assuntos correlatos. Mesa do Senado Federal, publicado no Suplemento “B” do Diário do Senado Federal de 4/2/2023.",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/1363"
+  },
+  "834": {
+   "sigla": "CDH",
+   "nome": "Comissão de Direitos Humanos e Legislação Participativa",
+   "tipo": "Comissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=834",
+   "finalidade": "Art. 102-E. À Comissão de Direitos Humanos e Legislação Participativa compete opinar sobre:\nI - sugestões legislativas apresentadas por associações e órgãos de classe, sindicatos e entidades organizadas da sociedade civil, exceto partidos políticos com representação política no Congresso Nacional;\nII - pareceres técnicos, exposições e propostas oriundas de entidades científicas e culturais e de qualquer das entidades mencionadas no inciso I;\nIII - garantia e promoção dos direitos humanos;\nIV - direitos da mulher;\nV - proteção à família; VI – proteção e integração social das pessoas com deficiência e proteção à infância, à juventude e aos idosos;\nVII - fiscalização, acompanhamento, avaliação e controle das políticas governamentais relativas aos direitos humanos, aos direitos da mulher, aos direitos das minorias sociais ou étnicas, aos direitos dos estrangeiros, à proteção e integração das pessoas portadoras de deficiência e à proteção à infância, à juventude e aos idosos.\nParágrafo único. No exercício da competência prevista nos incisos I e II do caput deste artigo, a Comissão de Direitos Humanos e Legislação Participativa observará:\nI - as sugestões legislativas que receberem parecer favorável da Comissão serão transformadas em proposição legislativa de sua autoria e encaminhadas à Mesa, para tramitação, ouvidas as comissões competentes para o exame do mérito;\nII - as sugestões que receberem parecer contrário serão encaminhadas ao Arquivo;\nIII - aplicam-se às proposições decorrentes de sugestões legislativas, no que couber, as disposições regimentais relativas ao trâmite dos projetos de lei nas comissões, ressalvado o disposto no inciso I, in fine, deste parágrafo único. Mesa do Senado Federal, publicado no Suplemento “B” do Diário do Senado Federal de 4/2/2023.",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/834"
+  },
+  "2015": {
+   "sigla": "CDIR",
+   "nome": "Comissão Diretora do Senado Federal",
+   "tipo": "Mesa",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2015",
+   "finalidade": "Art. 98. À Comissão Diretora compete:\nI - exercer a administração interna do Senado nos termos das atribuições fixadas no seu Regulamento Administrativo;\nII - regulamentar a polícia interna;\nIII - propor ao Senado projeto de resolução dispondo sobre sua organização, funcionamento, polícia, criação, transformação ou extinção de cargos, empregos e funções de seus serviços e a iniciativa de lei para a fixação da respectiva remuneração, observados os parâmetros estabelecidos na lei de diretrizes orçamentárias (Const., art. 52, XIII);\nIV - emitir, obrigatoriamente, parecer sobre as proposições que digam respeito ao serviço e ao pessoal da Secretaria do Senado e as que alterem este Regimento, salvo o disposto no art. 401,\n§ 2º, II; V – elaborar a redação final das proposições de iniciativa do Senado e das emendas e projetos da Câmara dos Deputados aprovados pelo Plenário, escoimando-os de vícios de linguagem, impropriedades de expressão, defeitos de técnica legislativa, cláusulas de justificação e palavras desnecessárias.\nVI - apreciar requerimento de tramitação em conjunto de proposição regulando a mesma matéria e o recurso de que trata o art. 48, § 3º, exceto se a proposição constar da Ordem do Dia ou for objeto de parecer aprovado em comissão (art. 258).\nParágrafo único. Os esclarecimentos ao Plenário sobre atos da competência da Comissão Diretora serão prestados, oralmente, por relator ou pelo Primeiro-Secretário. Mesa do Senado Federal, publicado no Suplemento “B” do Diário do Senado Federal de 4/2/2023.",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/2015"
+  },
+  "1306": {
+   "sigla": "CDR",
+   "nome": "Comissão de Desenvolvimento Regional e Turismo",
+   "tipo": "Comissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1306",
+   "finalidade": "Art. 104-A. À Comissão de Desenvolvimento Regional e Turismo compete opinar sobre matérias pertinentes a:\nI - proposições que tratem de assuntos referentes às desigualdades regionais e às políticas de desenvolvimento regional, dos Estados e dos Municípios;\nII - planos regionais de desenvolvimento econômico e social;\nIII - programas, projetos, investimentos e incentivos voltados para o desenvolvimento regional;\nIV - integração regional;\nV - agências e organismos de desenvolvimento regional;\nVI - proposições que tratem de assuntos referentes ao turismo;\nVII - políticas relativas ao turismo;\nVIII - outros assuntos correlatos. Mesa do Senado Federal, publicado no Suplemento “B” do Diário do Senado Federal de 4/2/2023.",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/1306"
+  },
+  "47": {
+   "sigla": "CE",
+   "nome": "Comissão de Educação e Cultura",
+   "tipo": "Comissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=47",
+   "finalidade": "Art. 102. À Comissão de Educação, Cultura e Esporte compete opinar sobre proposições que versem sobre:\nArt. 102. À Comissão de Educação e Cultura compete opinar sobre proposições que versem sobre: (Redação dada pela Resolução nº 14, de 2023)\nI - normas gerais sobre educação, cultura, ensino e desportos, instituições educativas e culturais, diretrizes e bases da educação nacional e salário-educação; I – normas gerais sobre educação, cultura e ensino, instituições educativas e culturais, diretrizes e bases da educação nacional e salário-educação; (Redação dada pela Resolução nº 14, de 2023)\nII - diversão e espetáculos públicos, criações artísticas, datas comemorativas e homenagens cívicas;\nIII - formação e aperfeiçoamento de recursos humanos;\nIV - (Revogado);\nV - (Revogado);\nVI - outros assuntos correlatos. Mesa do Senado Federal, publicado no Suplemento “B” do Diário do Senado Federal de 4/2/2023.",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/47"
+  },
+  "2615": {
+   "sigla": "CEsp",
+   "nome": "Comissão de Esporte",
+   "tipo": "Comissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2615",
+   "finalidade": "Art. 104-H. À Comissão de Esporte compete opinar sobre proposições pertinentes aos seguintes temas: (Incluído pela Resolução nº 14, de 2023)\nI - normas gerais sobre esporte e paraesporte; (Incluído pela Resolução nº 14, de 2023)\nII - sistema esportivo e paraesportivo nacional e sua organização; (Incluído pela Resolução nº 14, de 2023)\nIII - política e plano nacional de educação física e esportiva; (Incluído pela Resolução nº 14, de 2023)\nIV - políticas públicas de incentivo e desenvolvimento da prática esportiva; (Incluído pela\nV - justiça desportiva; (Incluído pela Resolução nº 14, de 2023)\nVI - outros assuntos correlatos. (Incluído pela Resolução nº 14, de 2023) Mesa do Senado Federal, publicado no Suplemento “B” do Diário do Senado Federal de 4/2/2023.",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/2615"
+  },
+  "59": {
+   "sigla": "CI",
+   "nome": "Comissão de Serviços de Infraestrutura",
+   "tipo": "Comissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=59",
+   "finalidade": "Art. 104. À Comissão de Serviços de Infraestrutura compete opinar sobre matérias pertinentes a:\nI - transportes de terra, mar e ar, obras públicas em geral, minas, recursos geológicos, serviços de telecomunicações, parcerias público-privadas e agências reguladoras pertinentes;\nII - outros assuntos correlatos. Mesa do Senado Federal, publicado no Suplemento “B” do Diário do Senado Federal de 4/2/2023.",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/59"
+  },
+  "50": {
+   "sigla": "CMA",
+   "nome": "Comissão de Meio Ambiente",
+   "tipo": "Comissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=50",
+   "finalidade": "Art. 102-F. À Comissão de Meio Ambiente compete opinar sobre assuntos pertinentes à defesa do meio ambiente, especialmente:\nI - proteção do meio ambiente, controle da poluição, conservação da natureza e defesa do solo, dos recursos naturais e genéticos, das florestas, da caça, da pesca, da fauna, da flora e dos recursos hídricos;\nII - política e sistema nacional de meio ambiente;\nIII - preservação, conservação, exploração e manejo de florestas e da biodiversidade;\nIV - conservação e gerenciamento do uso do solo e dos recursos hídricos, no tocante ao meio ambiente e ao desenvolvimento sustentável;\nV - fiscalização dos alimentos e dos produtos e insumos agrícolas e pecuários, no tocante ao meio ambiente e ao desenvolvimento sustentável;\nVI - direito ambiental;\nVII - agências reguladoras na área de meio ambiente, inclusive a Agência Nacional de Águas (ANA);\nVIII - outros assuntos correlatos. Mesa do Senado Federal, publicado no Suplemento “B” do Diário do Senado Federal de 4/2/2023.",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/50"
+  },
+  "1307": {
+   "sigla": "CRA",
+   "nome": "Comissão de Agricultura e Reforma Agrária",
+   "tipo": "Comissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1307",
+   "finalidade": "Art. 104-B. À Comissão de Agricultura e Reforma Agrária compete opinar sobre proposições pertinentes aos seguintes temas:\nI - direito agrário;\nII - planejamento, acompanhamento e execução da política agrícola e fundiária;\nIII - agricultura, pecuária e abastecimento;\nIV - agricultura familiar e segurança alimentar;\nV - silvicultura, aquicultura e pesca;\nVI - comercialização e fiscalização de produtos e insumos, inspeção e fiscalização de alimentos, vigilância e defesa sanitária animal e vegetal;\nVII - irrigação e drenagem;\nVIII - uso e conservação do solo na agricultura;\nIX - utilização e conservação, na agricultura, dos recursos hídricos e genéticos;\nX - política de investimentos e financiamentos agropecuários, seguro rural e endividamento rural;\nXI - tributação da atividade rural;\nXII - alienação ou concessão de terras públicas com área superior a dois mil e quinhentos hectares, aquisição ou arrendamento de propriedade rural por pessoa física ou jurídica estrangeira, definição da pequena e da média propriedade rural;\nXIII - uso ou posse temporária da terra e regularização dominial de terras rurais e de sua ocupação;\nXIV - colonização e reforma agrária;\nXV - cooperativismo e associativismo rurais;\nXVI - emprego, previdência e renda rurais;\nXVII - políticas de apoio às pequenas e médias propriedades rurais;\nXVIII - política de desenvolvimento tecnológico da agropecuária, mediante estímulos fiscais, financeiros e creditícios à pesquisa e experimentação agrícola, pesquisa, plantio e comercialização de organismos geneticamente modificados;\nXIX - extensão rural;\nXX - organização do ensino rural;\nXXI - outros assuntos correlatos. Mesa do Senado Federal, publicado no Suplemento “B” do Diário do Senado Federal de 4/2/2023.",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/1307"
+  },
+  "54": {
+   "sigla": "CRE",
+   "nome": "Comissão de Relações Exteriores e Defesa Nacional",
+   "tipo": "Comissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=54",
+   "finalidade": "Art. 103. À Comissão de Relações Exteriores e Defesa Nacional compete emitir parecer sobre:\nI - proposições referentes aos atos e relações internacionais (Const., art. 49, I) e ao Ministério das Relações Exteriores;\nII - comércio exterior;\nIII - indicação de nome para chefe de missão diplomática de caráter permanente junto a governos estrangeiros e das organizações internacionais de que o Brasil faça parte (Const., art. 52, IV);\nIV - (Revogado);\nV - Forças Armadas de terra, mar e ar, requisições militares, passagem de forças estrangeiras e sua permanência no território nacional, questões de fronteiras e limites do território nacional, espaço aéreo e marítimo, declaração de guerra e celebração de paz (Const., art. 49, II);\nVI - assuntos referentes à Organização das Nações Unidas e entidades internacionais de qualquer natureza;\nVII - autorização para o Presidente ou o Vice-Presidente da República se ausentarem do território nacional (Const., art. 49, III);\nVIII - outros assuntos correlatos.\n§ 1º A Comissão integrará, por um de seus membros, as comissões enviadas pelo Senado ao exterior, em assuntos pertinentes à política externa do País.\n§ 2º A Comissão promoverá audiências públicas, no início de cada sessão legislativa, com os Ministros das Relações Exteriores e da Defesa para prestarem informações no âmbito de suas competências. Mesa do Senado Federal, publicado no Suplemento “B” do Diário do Senado Federal de 4/2/2023.",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/54"
+  },
+  "2429": {
+   "sigla": "CSP",
+   "nome": "Comissão de Segurança Pública",
+   "tipo": "Comissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=2429",
+   "finalidade": "Art. 104-F. À Comissão de Segurança Pública compete: I – opinar sobre proposições pertinentes aos seguintes temas:\na) segurança pública;\nb) polícia civil, militar, federal, rodoviária federal e ferroviária federal;\nc) policiamento marítimo, fluvial, lacustre, aeroportuário e de fronteiras;\nd) corpos de bombeiros militares;\ne) guardas municipais;\nf) sistema penitenciário;\ng) sistema socioeducativo;\nh) área de fronteiras;\ni) inteligência de segurança pública;\nj) políticas de valorização, capacitação e proteção das forças de segurança;\nk) políticas públicas de prevenção à violência e de promoção da paz social;\nl) combate à corrupção, ao crime organizado e à lavagem de dinheiro;\nm) prevenção, fiscalização e combate ao tráfico ilícito de drogas;\nn) controle e comercialização de armas, proteção a testemunhas e a vítimas de crime, e a suas famílias;\no) cooperação técnica internacional em matéria de segurança pública, compartilhamento de informações processuais e adesão a acordos internacionais sobre esses temas, ressalvada a competência da Comissão de Relações Exteriores e Defesa Nacional; II – receber e avaliar denúncias relativas ao crime organizado, narcotráfico, violência rural e urbana e quaisquer situações conexas que afetem a segurança pública; III – realizar pesquisas, estudos e conferências sobre as matérias de sua competência; IV – colaborar com entidades não governamentais que atuem nas matérias de sua competência; V – fiscalizar e acompanhar o Plano Nacional de Segurança Pública e Defesa Social e demais programas e políticas públicas de segurança pública, bem como o controle externo das forças de segurança e o controle da alocação dos investimentos e de seus resultados; VI – acompanhar as avaliações do Sistema Nacional de Acompanhamento e Avaliação das Políticas de Segurança Pública e Defesa Social. Mesa do Senado Federal, publicado no Suplemento “B” do Diário do Senado Federal de 4/2/2023.",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/2429"
+  },
+  "1956": {
+   "sigla": "CTFC",
+   "nome": "Comissão de Transparência, Governança, Fiscalização e Controle e Defesa do Consumidor",
+   "tipo": "Comissão Permanente",
+   "casa": "SF",
+   "pagina": "https://legis.senado.leg.br/comissoes/comissao?codcol=1956",
+   "finalidade": "Art. 102-A. À Comissão de Transparência, Governança, Fiscalização e Controle e Defesa do Consumidor, além da aplicação, no que couber, do disposto no art. 90 e sem prejuízo das atribuições das demais comissões, compete:\nI - exercer a fiscalização e o controle dos atos do Poder Executivo, incluídos os da administração indireta, podendo, para esse fim:\na) avaliar a eficácia, eficiência e economicidade dos projetos e programas de governo no plano nacional, no regional e no setorial de desenvolvimento, emitindo parecer conclusivo;\nb) apreciar a compatibilidade da execução orçamentária com os planos e programas governamentais e destes com os objetivos aprovados em lei;\nc) solicitar, por escrito, informações à administração direta e indireta, bem como requisitar documentos públicos necessários à elucidação do ato objeto de fiscalização;\nd) avaliar as contas dos administradores e demais responsáveis por dinheiros, bens e valores públicos da administração direta e indireta, incluídas as fundações e sociedades instituídas e mantidas pelo poder público federal, notadamente quando houver indícios de perda, extravio ou irregularidade de qualquer natureza de que resulte prejuízo ao Erário;\ne) providenciar a efetivação de perícias, bem como solicitar ao Tribunal de Contas da União que realize inspeções ou auditorias de natureza contábil, financeira, orçamentária, operacional e patrimonial nas unidades administrativas da União e demais entidades referidas na alínea d;\nf) apreciar as contas nacionais das empresas supranacionais de cujo capital social a União participe de forma direta ou indireta, bem assim a aplicação de quaisquer recursos repassados mediante convênio, acordo, ajuste ou outros instrumentos congêneres, a Estado, ao Distrito Federal ou a Município;\ng) promover a interação do Senado Federal com os órgãos do Poder Executivo que, pela natureza de suas atividades, possam dispor ou gerar dados de que necessite para o exercício de fiscalização e controle;\nh) promover a interação do Senado Federal com os órgãos do Poder Judiciário e do Ministério Público que, pela natureza de suas atividades, possam propiciar ou gerar dados de que necessite para o exercício de fiscalização e controle;\ni) propor ao Plenário do Senado as providências cabíveis em relação aos resultados da avaliação, inclusive quanto ao resultado das diligências realizadas pelo Tribunal de Contas da União;\nII - opinar sobre matérias pertinentes aos seguintes temas:\na) prevenção à corrupção;\nb) acompanhamento e modernização das práticas gerenciais na administração pública federal direta e indireta;\nc) prestação eficaz, efetiva e eficiente de serviços públicos;\nd) transparência e prestação de contas e de informações à população, com foco na responsabilidade da gestão fiscal e dos gastos públicos, bem como nas necessidades dos cidadãos;\ne) difusão e incentivo, na administração pública, de novos meios de prestação de informações à sociedade, tais como redes, sítios e portais eletrônicos, e apoio a Estados e Municípios para a implantação desses meios;\nIII - opinar sobre assuntos pertinentes à defesa do consumidor, especialmente:\na) estudar, elaborar e propor normas e medidas voltadas à melhoria contínua das relações de mercado, em especial as que envolvem fornecedores e consumidores;\nb) aperfeiçoar os instrumentos legislativos reguladores, contratuais e penais, referentes aos direitos dos consumidores e dos fornecedores, com ênfase em condições, limites e uso de informações, responsabilidade civil, respeito à privacidade, aos direitos autorais, às patentes e similares;\nc) acompanhar as políticas e as ações desenvolvidas pelo Poder Público relativas à defesa dos direitos do consumidor, à defesa da concorrência e à repressão da formação e da atuação ilícita de monopólios;\nd) receber denúncias e denunciar práticas referentes a abuso do poder econômico, qualidade e apresentação de produtos, técnicas de propaganda e publicidade nocivas ou enganosas;\ne) avaliar as relações entre custo e preço de produtos, bens e serviços, com vistas a estabelecer normas de repressão à usura, aos lucros excessivos, ao aumento indiscriminado de preços e à cartelização de segmentos do mercado;\nf) analisar as condições de concorrência com ênfase na defesa dos produtores e dos fornecedores nacionais, considerados os interesses dos consumidores e a soberania nacional;\ng) gerar e disponibilizar estudos, dados estatísticos e informações, no âmbito de suas competências.\nParágrafo único. No exercício da competência de fiscalização e controle prevista no inciso I do caput, a Comissão de Transparência, Governança, Fiscalização e Controle e Defesa do Consumidor:\nI - remeterá cópia da documentação pertinente ao Ministério Público, a fim de que este promova a ação cabível, de natureza cível ou penal, se for constatada a existência de irregularidade;\nII - poderá atuar, mediante solicitação, em colaboração com as comissões permanentes e temporárias, incluídas as comissões parlamentares de inquérito, com vistas ao adequado exercício de suas atividades.\nArt. 102-B. A fiscalização e o controle dos atos do Poder Executivo, inclusive os da administração indireta, pela Comissão de Transparência, Governança, Fiscalização e Controle e Defesa do Consumidor obedecerão às seguintes regras:\nI - a proposta de fiscalização e controle poderá ser apresentada por qualquer membro ou Senador à Comissão, com específica indicação do ato e fundamentação da providência objetivada;\nII - a proposta será relatada previamente, quanto à oportunidade e conveniência da medida e ao alcance jurídico, administrativo, político, econômico, social ou orçamentário do ato impugnado, definindo-se o plano de execução e a metodologia de avaliação; III – aprovado o relatório prévio pela Comissão, o relator poderá solicitar os recursos e o assessoramento necessários ao bom desempenho da Comissão, incumbindo à Mesa e à Administração da Casa o atendimento preferencial das providências requeridas; rejeitado o relatório, a",
+   "fonte": "Regimento Interno do Senado Federal (atribuições da comissão)",
+   "url": "https://legis.senado.leg.br/atividade/comissoes/download/atribuicoes/1956"
+  }
+ }
+}

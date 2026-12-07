@@ -65,6 +65,14 @@ class DagTests(unittest.TestCase):
         task = self.bag.dags["inflow_pipeline"].get_task("transformar_modelos")
         self.assertIn("/opt/inflow/orchestration/modelos.py build", task.bash_command)
 
+    def test_each_task_connects_with_its_own_role(self):
+        dag = self.bag.dags["inflow_pipeline"]
+        for name, role in (("ingerir_origem", "INGESTAO"), ("materializar_lake", "LAKE"),
+                           ("transformar_modelos", "TRANSFORMACAO"), ("verificar_freshness", "LAKE")):
+            command = dag.get_task(name).bash_command
+            self.assertIn(f'DB_USER="${{{role}_DB_USER:-$DB_USER}}"', command)
+            self.assertIn(f'DB_PASSWORD="${{{role}_DB_PASSWORD:-$DB_PASSWORD}}"', command)
+
     def test_backfill_is_manual_with_required_interval(self):
         dag = self.bag.dags["inflow_backfill"]
         self.assertIsNone(dag.schedule)
@@ -148,9 +156,11 @@ class DagTests(unittest.TestCase):
             self.assertEqual(task.max_retry_delay.total_seconds(), 300)
             self.assertEqual(task.execution_timeout.total_seconds(), 300)
 
-    def test_reverse_etl_dag_is_manual_with_optional_parameters(self):
+    def test_reverse_etl_dag_resends_every_hour_with_optional_parameters(self):
         dag = self.bag.dags["inflow_etl_reverso"]
-        self.assertIsNone(dag.schedule)
+        # ADR 0006, condição 3: o reenvio cobre a queda maior que as tentativas do pipeline.
+        self.assertEqual(dag.schedule, os.getenv("INFLOW_ETL_REVERSO_SCHEDULE", "30 * * * *"))
+        self.assertEqual(dag.timezone.name, "America/Sao_Paulo")
         self.assertFalse(dag.catchup)
         self.assertEqual(dag.max_active_runs, 1)
         self.assertEqual(set(dag.task_ids), {ETL_REVERSO_TASK})

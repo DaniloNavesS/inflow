@@ -18,7 +18,7 @@ analytics_marts ──(DAG do ETL reverso)──► PUT /v1/lotes/{lote_id} ─�
 
 ```bash
 make fila        # aplica o esquema e sobe a API em http://localhost:8502/docs
-make fila-test   # 31 testes contra o PostgreSQL
+make fila-test   # 32 testes contra o PostgreSQL
 ```
 
 O `/docs` (Swagger) serve de tela para o analista testar as rotas. Os tokens ficam em `FILA_TOKEN_ENVIO` e `FILA_TOKEN_ANALISTA` no `.env`.
@@ -43,6 +43,7 @@ Campos de um item: `senador_id`, `ano`, `mes`, `nome_senador`, `partido_competen
 - **Ação idempotente.** Com o cabeçalho `Idempotency-Key`, repetir a mesma chamada devolve a ação já registrada (200) em vez de criar outra.
 - **Retirar sem apagar (ADR 0006, condição 1).** Um lote com `"ano": 2024, "lista_completa": true` é a fila inteira daquele ano: o item ativo do ano que não veio é marcado como retirado (`retirado_em`, `lote_retirada`) e some da listagem padrão, mas **continua no destino com o status e as ações do analista**. Se a competência voltar à fila, é reativada. Cada saída e volta fica em `movimentos`. Lote sem `lista_completa` só insere e atualiza, nunca retira.
 - **Lista vazia recusada (ADR 0006, condição 2).** Uma lista completa vazia é recusada com `409` se o destino ainda tem itens ativos naquele ano: sem essa guarda, um erro na origem esvaziaria a fila. O envio a trata como erro definitivo, sem repetir.
+- **Um lote por vez.** Cada lote trava os demais até gravar, para que dois envios simultâneos (o do pipeline e o de hora em hora) não retirem o que o outro acabou de gravar.
 - **Histórico que só cresce.** As ações são acrescentadas, nunca alteradas; o `status` do item é o resultado da última.
 - **Privilégio mínimo (nível da aplicação).** Dois tokens: quem envia não lê a fila e quem analisa não envia. Sem token configurado, a API nega tudo.
 
@@ -51,7 +52,7 @@ Campos de um item: `senador_id`, `ano`, `mes`, `nome_senador`, `partido_competen
 O código está em `orchestration/bin/etl_reverso.py`, e a tarefa `enviar_fila_verificacao` roda em dois lugares:
 
 - no `inflow_pipeline`, logo depois de `transformar_modelos`. Se os modelos falham, nada é enviado;
-- no DAG manual `inflow_etl_reverso`, para reenviar sem recarregar nada. Os parâmetros opcionais são `ano` e `limiar`.
+- no DAG `inflow_etl_reverso`, **de hora em hora, aos 30 minutos** (`INFLOW_ETL_REVERSO_SCHEDULE`, padrão `30 * * * *`, ADR 0006, condição 3). Ele cobre a queda do destino maior que as tentativas do pipeline das 06h, que sem isso atrasaria a entrega em um dia. Também pode ser disparado à mão, com os parâmetros opcionais `ano` e `limiar`; a execução agendada seguinte volta a `FILA_ANO` e `FILA_LIMIAR`, que definem a fila oficial. Como os demais DAGs, ele é criado **pausado** e precisa ser despausado no Airflow.
 
 ```text
 transformar_modelos ──► enviar_fila_verificacao ──► PUT /v1/lotes/{run_id}
@@ -62,8 +63,8 @@ transformar_modelos ──► enviar_fila_verificacao ──► PUT /v1/lotes/{r
 | Leitura | Aplica a mesma regra de P1 do painel sobre `analytics_marts`, numa sessão somente leitura com tempo limite. Os valores saem arredondados a 2 casas, que é o máximo que a API aceita. |
 | Formato | Manda só os campos do contrato, porque um campo a mais faz a API rejeitar o lote com `422`. Os números vão como texto com 2 casas. |
 | Identificador do lote | Vem do `run_id` do Airflow. Um retry reenvia **o mesmo lote**. Uma fila com mais de 5.000 itens é dividida em `.p1de2`, `.p2de2` etc. |
-| Destino fora do ar | Erro de conexão, timeout, `429` e `5xx` contam como transitórios. A tarefa repete até 5 vezes, esperando 30 s, 1, 2, 4 e 5 min. O reenvio é seguro porque o destino faz upsert. |
-| Erro definitivo | Para `401`, `403`, `404` e `422`, a tarefa falha **sem** retry (`AirflowFailException`), porque repetir daria o mesmo erro. A mensagem traz só o código HTTP, nunca o corpo nem o token. |
+| Destino fora do ar | Erro de conexão, timeout, `429` e `5xx` contam como transitórios. A tarefa repete até 5 vezes, esperando 30 s, 1, 2, 4 e 5 min, cerca de 12,5 min no total; quedas maiores ficam para o reenvio de hora em hora. O reenvio é seguro porque o destino faz upsert. |
+| Erro definitivo | Para `401`, `403`, `404`, `409` e `422`, a tarefa falha **sem** retry (`AirflowFailException`), porque repetir daria o mesmo erro. A mensagem traz só o código HTTP, nunca o corpo nem o token. |
 | Confirmação | A tarefa falha se o destino confirmar menos itens do que foram enviados. O resumo (`inseridos`, `atualizados`, `inalterados`) fica no log e no XCom. |
 | Desligado | Sem `FILA_URL` ou sem `FILA_TOKEN_ENVIO`, a tarefa fica `skipped` em vez de falhar. |
 
@@ -93,9 +94,27 @@ Ambiente local, subido do zero. Ingestão de 2024 com o CNPJ desligado (21.455 d
 
 O conteúdo do destino foi comparado por um hash da chave, do `hash_payload` e do status de cada item. Esse hash ficou igual antes e depois dos cenários de reenvio, de valor alterado e de destino fora do ar.
 
+Esta validação é anterior às condições da ADR 0006: na época, com o limiar de 60%, os 13 itens que saíam da fila continuavam ativos.
+
+### Validação das condições da ADR 0006 em 07/12/2026
+
+Feita com o código integrado à `develop`: as condições 1 e 2 do PR #49, o reenvio de hora em hora e a trava de um lote por vez. Base local, fila de 2024 com 65 itens e limiar de 50%. O envio real (`etl_reverso.py`, na imagem do Airflow) foi executado contra a API real, e o estado do destino foi conferido no banco depois de cada passo. Ao final, os itens, a ação e os movimentos de teste foram apagados do destino.
+
+| Cenário | Resultado |
+|---|---|
+| Primeiro envio | 65 recebidos, 65 inseridos |
+| Reenvio sem mudança | 65 `inalterados` |
+| Ação do analista | Item marcado `EM_ESCLARECIMENTO` pela API (201) |
+| Limiar 60 | 52 `atualizados`; **13 itens retirados**, com 13 `RETIRADO` em `movimentos`. O item marcado ficou retirado, com o status e a ação intactos. A API lista 52 ativos e, com `situacao=retirados`, os 13 |
+| Volta ao limiar 50 | Os 13 voltaram, com 13 `REATIVADO` em `movimentos`; o item marcado voltou ativo, com o mesmo status e a mesma ação |
+| Fila vazia (limiar 1000) | `409`, falha sem retry (`ErroDefinitivo`), e os 65 itens continuaram ativos |
+| Mesma resposta | 0 diferenças entre o mart e os itens ativos do destino, nos dois sentidos |
+
+Testes: `make fila-test` (32) e `make airflow-test` (39), incluindo a trava de um lote por vez e o horário do DAG `inflow_etl_reverso`.
+
 ## Limites conhecidos
 
-- O campo `observacao` é texto livre (até 1.000 caracteres) e **não deve ter dado pessoal**; a revisão de LGPD (retenção e descarte) é da tarefa do Victor.
-- O banco usa o mesmo usuário do painel; um papel só com acesso ao esquema `fila_verificacao` depende da tarefa de papéis com privilégio mínimo.
+- O campo `observacao` é texto livre (até 1.000 caracteres) e **não deve ter dado pessoal**; retenção e descarte estão em [LGPD](../seguranca/lgpd.md).
+- No banco, a API usa o papel `inflow_fila`, só com acesso ao esquema `fila_verificacao` ([controle de acesso](../seguranca/acesso.md)).
 - O envio só declara `lista_completa` quando a fila cabe num lote (até 5.000 itens). Num envio partido, nenhuma parte retira itens; a fila de 2024 tem 65.
 - `analista` é um nome informado pelo cliente, sem login individual.

@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass, field
 
 from .ferramentas import GLOSSARIO, LIMIAR_PADRAO, SINONIMOS
-from .texto import chave, contem_termo
+from .texto import chave, contem_termo, limpar
 
 UF_POR_NOME = {
     "acre": "AC", "alagoas": "AL", "amapa": "AP", "amazonas": "AM", "bahia": "BA", "ceara": "CE",
@@ -109,6 +109,33 @@ def resolver_termo(texto):
     return None
 
 
+MESES = {"janeiro": 1, "fevereiro": 2, "marco": 3, "abril": 4, "maio": 5, "junho": 6, "julho": 7,
+         "agosto": 8, "setembro": 9, "outubro": 10, "novembro": 11, "dezembro": 12}
+
+
+def mes_no_texto(texto):
+    """'em agosto', 'no mês 8' ou '08/2024' -> 8. None se a pergunta não cita mês."""
+    alvo = chave(texto)
+    for nome, numero in MESES.items():
+        if contem_termo(alvo, nome):
+            return numero
+    m = re.search(r"\bm[eê]s (\d{1,2})\b", texto.lower()) or re.search(r"\b(\d{1,2})/20[0-3]\d\b", texto)
+    if m and 1 <= int(m.group(1)) <= 12:
+        return int(m.group(1))
+    return None
+
+
+def ordem_no_texto(texto):
+    return "menor" if re.search(r"(?<![a-z])(menos|menor|menores|economic)", chave(texto)) else "maior"
+
+
+def termo_livre(texto):
+    """Termo para o glossário oficial: só letras, dígitos, espaço e hífen, até 80 caracteres."""
+    termo = re.sub(r"[^\w\s-]", " ", limpar(texto or ""))
+    termo = re.sub(r"\s+", " ", termo).strip()[:80]
+    return termo or None
+
+
 def anos_no_texto(texto):
     return [int(a) for a in re.findall(r"\b(20[0-3]\d)\b", texto)]
 
@@ -175,7 +202,29 @@ def resolver(ferramenta, bruto, catalogo, texto_pergunta):
             r.valores["grupo"] = grupo
         else:
             r.problemas.append(("grupo_invalido", grupo))
-    if "termo" in ferramenta.parametros:
+    if "mes" in ferramenta.parametros:
+        mes = bruto.get("mes")
+        if mes is None:
+            mes = mes_no_texto(texto_pergunta)
+        try:
+            mes = int(mes) if mes is not None else None
+        except (TypeError, ValueError):
+            mes = None
+        if mes is not None and not 1 <= mes <= 12:
+            r.problemas.append(("mes_invalido", mes))
+        r.valores["mes"] = mes
+    if "ordem" in ferramenta.parametros:
+        ordem = bruto.get("ordem")
+        r.valores["ordem"] = ordem if ordem in ("maior", "menor") else ordem_no_texto(texto_pergunta)
+    if ferramenta.nome == "explicar_termo_legislativo":
+        from .glossario_oficial import termo_da_pergunta  # noqa: PLC0415
+
+        termo = termo_livre(bruto.get("termo") or "") or termo_livre(termo_da_pergunta(texto_pergunta) or "")
+        if termo:
+            r.valores["termo"] = termo
+        else:
+            r.problemas.append(("termo_desconhecido", bruto.get("termo")))
+    elif "termo" in ferramenta.parametros:
         termo = resolver_termo(bruto.get("termo") or "") or resolver_termo(texto_pergunta)
         if termo:
             r.valores["termo"] = termo

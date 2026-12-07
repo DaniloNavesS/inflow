@@ -189,6 +189,56 @@ def _links(r):
     return " · ".join(f"[{rotulo}]({url})" for rotulo, url in links if isinstance(url, str) and url.startswith("https://"))
 
 
+def objetivo_da_comissao(comissao_id, chave):
+    """Para que serve a comissão: texto oficial (Regimento ou Dados Abertos) e explicação pelo assistente."""
+    import chat  # noqa: PLC0415
+    import pautas  # noqa: PLC0415
+    import ui  # noqa: PLC0415
+    from agente.comissoes_oficiais import por_codigo  # noqa: PLC0415
+
+    comissao = por_codigo(comissao_id)
+    st.markdown("**Para que serve a comissão**")
+    if comissao is None:
+        ui.dica("O Senado não publica a finalidade deste colegiado nos Dados Abertos nem no Regimento Interno.")
+        return
+    fonte = (f'<a href="{ui.escape(comissao["url"])}" target="_blank" rel="noopener">{ui.escape(comissao["fonte"])}</a>'
+             f' · <a href="{ui.escape(comissao["pagina"])}" target="_blank" rel="noopener">página da comissão</a>')
+    agente = chat.obter_agente()
+    chave_objetivo = f"{chave}_objetivo_{int(comissao_id)}"
+    if agente.llm is not None and not agente.fechado:
+        if chave_objetivo not in st.session_state and st.button(
+                "Pedir ao assistente o objetivo da comissão", icon=":material/auto_awesome:",
+                key=f"{chave}_botao_objetivo_{int(comissao_id)}"):
+            aviso = chat._limite_atingido()  # mesmos limites do assistente
+            if aviso:
+                st.warning(aviso)
+            else:
+                with st.spinner("O assistente está lendo o texto oficial da comissão..."):
+                    try:
+                        st.session_state[chave_objetivo] = pautas.explicar_objetivo(agente.llm, comissao)
+                    except Exception as erro:  # noqa: BLE001
+                        if type(erro).__name__ == "SemCreditos" and agente.disjuntor is not None:
+                            agente.disjuntor.abrir(f"objetivo da comissão: {erro}")
+                        st.warning("Não consegui gerar a explicação agora. O texto oficial continua abaixo.")
+                    else:
+                        st.rerun()  # redesenha sem o botão, já com a explicação
+        explicacao = st.session_state.get(chave_objetivo)
+        if explicacao:
+            itens = "".join(f"<li>{ui.escape(a)}</li>" for a in explicacao["atribuicoes"])
+            st.html(
+                f'<div class="ma-resumo-ia">{ui.svg("mascote-respondeu")}<div>'
+                f'<p class="ma-aviso-ia">⚠ {ui.escape(pautas.AVISO_IA_OBJETIVO)}</p>'
+                f'<p>{ui.escape(explicacao["objetivo"])}</p>'
+                + (f"<ul>{itens}</ul>" if itens else "")
+                + f"<b>Fonte oficial</b><p>{fonte}</p></div></div>"
+            )
+    else:
+        ui.dica("A explicação pelo assistente precisa de uma chave de API configurada; o texto oficial está abaixo.")
+    with st.expander(f"Texto oficial: {comissao['fonte']}", icon=":material/gavel:"):
+        st.markdown(_md(comissao["finalidade"]).replace("\n", "  \n"))
+        st.html(f"<small>{fonte}</small>")
+
+
 def pautas_da_comissao(comissoes, chave):
     """Reuniões recentes de uma comissão (agenda oficial) e o resumo pelo assistente, com links."""
     import chat  # noqa: PLC0415
@@ -199,6 +249,7 @@ def pautas_da_comissao(comissoes, chave):
     nomes = dict(zip(unicas["comissao_id"].astype(int), unicas["nome"]))
     ui.secao("O que a comissão discutiu", "agenda oficial do Senado")
     comissao_id = st.selectbox("Comissão", list(nomes), format_func=nomes.get, key=f"{chave}_comissao")
+    objetivo_da_comissao(comissao_id, chave)
     try:
         reunioes = consultar("reunioes_da_comissao", comissao_id, 8)
     except Exception:  # noqa: BLE001 - mart ainda não publicado

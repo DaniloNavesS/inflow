@@ -79,6 +79,12 @@ painel a partir do banco. O resumo aparece com o aviso de que a IA pode errar e 
 limites do assistente (por sessão, por hora e disjuntor de créditos). Sem chave de API, a seção mostra
 só as reuniões e os links.
 
+Logo abaixo da escolha da comissão, **Para que serve a comissão** mostra o texto oficial da finalidade
+(Dados Abertos do Senado ou, nas permanentes, as atribuições do Regimento Interno) e o botão **Pedir ao
+assistente o objetivo da comissão**, que resume esse texto em linguagem simples (`pautas.explicar_objetivo`),
+com aviso de IA, até cinco atribuições e o link da fonte oficial. O texto vem de
+`painel/agente/comissoes_oficiais.json`; o painel não acessa a internet para isso.
+
 Clicar num partido mostra os senadores dele; clicar num senador em qualquer tabela abre o perfil
 (`/senador?senador=<id>`).
 

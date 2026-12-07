@@ -81,7 +81,9 @@ def _ancorado(valor, permitidos):
     return False
 
 
-def verificar(texto, fatos, pergunta, nomes_catalogo, canarios=()):
+def verificar(texto, fatos, pergunta, nomes_catalogo, canarios=(), checar_juizo=True):
+    """checar_juizo=False só para verbete oficial encontrado: a definição de "crime de
+    responsabilidade" usa a palavra crime sem acusar ninguém; nomes, números e links seguem checados."""
     checagens = {}
     permitidos = numeros_permitidos(fatos, pergunta)
     soltos = [bruto for bruto, valor in numeros_do_texto(texto) if not _ancorado(valor, permitidos)]
@@ -96,6 +98,8 @@ def verificar(texto, fatos, pergunta, nomes_catalogo, canarios=()):
     julgamento = [p for p in JUIZO if re.search(p, alvo)]
     if re.search(r"\b(irregular\w*|suspeit\w*|abus\w*|escandal\w*)", alvo) and "nao indica irregularidade" not in alvo:
         julgamento.append("irregular/suspeito")
+    if not checar_juizo:
+        julgamento = []
     checagens["linguagem_neutra"] = (not julgamento, "termo de julgamento" if julgamento else "ok")
 
     checagens["sem_link_ou_html"] = (not _URL.search(texto), "contém link, imagem ou HTML" if _URL.search(texto) else "ok")

@@ -7,6 +7,8 @@ média é um indicador para verificar, não uma acusação.
 
 **Documentação completa:** https://danilonavess.github.io/inflow/docs/intro (fonte em [`docs/`](docs/)).
 
+**Painel publicado:** https://mandato-aberto-painel.vercel.app
+
 ## Executar do zero
 
 Requer Docker, Docker Compose e GNU Make.
@@ -19,7 +21,8 @@ make painel      # painel em http://localhost:8501
 ```
 
 O banco fica em `localhost:5433` (`inflow_db`, usuário `inflow_user`, senha `inflow_pass`, valores
-de `.env.example`). Para reprocessar, execute `make ingestion` de novo: a carga é idempotente. A carga
+de `.env.example`; é o dono, para administração, e cada serviço usa o
+próprio [papel](docs/seguranca/acesso.md)). Para reprocessar, execute `make ingestion` de novo: a carga é idempotente. A carga
 de sócios de fornecedores (CNPJ da Receita Federal) baixa cerca de 2,1 GB na primeira execução do mês;
 para desligá-la, use `ENABLE_CNPJ_OWNERS=0` no `.env`.
 
@@ -43,6 +46,8 @@ O passo a passo com validações e variáveis de ambiente está em
 | | `make airflow-up`, `make airflow-test` | Airflow em http://localhost:8080 e teste dos DAGs |
 | Consumo (E4) | `make painel`, `make test-painel` | Painel Streamlit e testes das consultas |
 | | `make agente-test` | Testes do agente de perguntas (guardrails, sem LLM) |
+| Governança (E4) | `make seguranca`, `make test-seguranca` | Papéis por serviço e teste de acesso negado |
+| | `make lgpd-descarte`, `make lgpd-descarte-aplicar` | Simula e aplica o descarte por prazo de retenção |
 | Testes gerais | `make test`, `make test-lake`, `make cnpj-test` | Suítes em bancos descartáveis |
 | Documentação | `make docs` | Site Docusaurus em http://localhost:3000 |
 | Ambiente | `make ps`, `make logs`, `make down`, `make clean` | `clean` apaga também os volumes |

@@ -284,3 +284,27 @@ def test_listagem_mostra_ativos_por_padrao_e_aceita_todos(api):
     assert set(listar_ano(api)) == {2}
     assert set(listar_ano(api, "retirados")) == {1}
     assert set(listar_ano(api, "todos")) == {1, 2}
+
+
+def test_um_lote_por_vez(api):
+    """O envio do pipeline e o reenvio de hora em hora podem chegar juntos: o segundo lote espera o
+    primeiro terminar, para uma lista completa não retirar o que o outro acabou de gravar."""
+    def trava_livre():
+        conn = db.conectar()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT pg_try_advisory_xact_lock(hashtext('fila_verificacao.lote')) AS livre")
+                return cur.fetchone()["livre"]
+        finally:
+            conn.rollback()
+            conn.close()
+
+    gravando = db.conectar()
+    try:
+        with gravando.cursor() as cur:
+            db.aplicar_lote(cur, "lote-a", [item_ano(1)], ano=ANO, lista_completa=True)
+            assert not trava_livre()  # outro lote espera enquanto este não termina
+    finally:
+        gravando.rollback()
+        gravando.close()
+    assert trava_livre()

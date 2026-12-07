@@ -17,7 +17,7 @@ e o que consegue responder.
 
 ```bash
 make painel        # http://localhost:8501: balão do assistente ou página /assistente
-make agente-test   # 147 testes de guardas, planejamento, resolução, autoavaliação, clientes de LLM e disjuntor (sem banco e sem LLM)
+make agente-test   # 166 testes de guardas, planejamento, resolução, autoavaliação, clientes de LLM e disjuntor (sem banco e sem LLM)
 make test-painel   # inclui a integração do agente com os marts publicados
 ```
 
@@ -102,9 +102,33 @@ O agente só consulta duas bases, ambas versionadas no repositório:
   | `fornecedores_da_fila` | P3 | `agg_despesas_mensais_fornecedor_categoria`, `dim_fornecedor` |
   | `comparacao_senador` | Pergunta central | `gestao_comparacao_despesas_mensais` |
   | `media_mensal_senador`, `media_por_grupo`, `maior_categoria_senador` | Contexto | `gestao_media_mensal`, `fct_despesas_mensais`, `gestao_maior_categoria` |
+  | `ranking_gasto_senadores` | Contexto | `agg_despesas_mensais`, `dim_senador` (quem mais ou menos gastou no ano ou num mês) |
   | `explicar_metrica` | Glossário | definições conferidas contra os modelos dbt |
+  | `explicar_termo_legislativo` | Glossário oficial | `painel/agente/glossario_oficial.json` (Senado e Congresso) |
 
-- **Glossário** (`GLOSSARIO` em `ferramentas.py`): média dos pares, desvio percentual, fila, limiar,
+- **Glossários oficiais** (`glossario_oficial.json`): os verbetes do Glossário Legislativo do
+  [Senado Federal](https://www12.senado.leg.br/noticias/glossario-legislativo) (Legislativo,
+  Jurídico e Economia) e, para o que ele não tem (quórum, suplente, CPI…), do
+  [Congresso Nacional](https://www.congressonacional.leg.br/legislacao-e-publicacoes/glossario-legislativo).
+  O Senado tem preferência. A resposta resume a definição oficial e cita o glossário; o link do
+  verbete aparece nas fontes, abaixo da resposta. O agente **não acessa a internet**: o arquivo é um
+  retrato gerado por `python3 scripts/agente/atualizar_glossario_oficial.py` e revisado no PR, e o
+  texto do usuário só escolhe o verbete, nunca monta URL.
+
+  Perguntas sobre uma comissão específica ("qual o objetivo da CCJ?", "o que faz a Comissão de Meio
+  Ambiente?") usam a **finalidade oficial** de `comissoes_oficiais.json`: o campo `Finalidade` dos
+  [Dados Abertos do Senado](https://legis.senado.leg.br/dadosabertos/comissao/lista/colegiados.json)
+  e, para as comissões permanentes, que não o têm, as atribuições do Regimento Interno publicadas
+  em PDF na página de cada comissão. O arquivo é gerado por
+  `python3 scripts/agente/atualizar_finalidade_comissoes.py` (precisa do `pdftotext`); o script
+  descarta o PDF quando o artigo fala de outra comissão (caso da CDD, cujo PDF ainda traz a antiga
+  Comissão Senado do Futuro).
+
+  Termo que não está em nenhum dos dois: sem LLM, o agente diz que não encontrou e aponta o glossário
+  do Senado. Com LLM, se o termo for do Senado, do processo legislativo, do orçamento ou da política,
+  ele dá uma explicação geral de até 3 frases, começando por "Não encontrei esse termo nos glossários
+  oficiais", sem números, datas nem nomes, e recomenda conferir no site do Senado.
+- **Glossário das métricas** (`GLOSSARIO` em `ferramentas.py`): média dos pares, desvio percentual, fila, limiar,
   competência e os estados `COMPARAVEL`, `SEM_PARES`, `MULTIPLOS` e `NAO_COLETADO`. O agente não
   busca na internet nem em documentos fora dessa lista.
 
@@ -206,4 +230,15 @@ ferramentas respondem com todas as checagens aprovadas, inclusive pela interface
   risco.
 - As guardas são listas de padrões em português e inglês. Uma injeção nova pode passar por elas, mas
   continua sem ferramenta para abusar e sem como pôr na tela texto que não passe pela verificação.
+- O planejamento com LLM não recusa o que as regras sabem responder: se o modelo classificar como
+  fora do escopo uma pergunta que as regras roteiam ("quem gastou mais em agosto?"), vale o plano das
+  regras.
+- Pedido de definição de verbete oficial vem antes do filtro de temas não coletados: "o que é
+  emenda constitucional?" é respondida pelo glossário, enquanto "quantos votos Paulo Paim registrou?"
+  continua "não respondível".
+- Uma pergunta de definição com palavra de acusação ("o que é crime de responsabilidade?") só passa
+  pelas guardas quando o termo inteiro é um verbete oficial; aí a checagem `linguagem_neutra` não se
+  aplica ao texto da definição. Acusação sobre pessoas continua recusada.
+- O ranking mostra o valor gasto, sem comparar com os pares: o tempo de exercício muda o total, e a
+  resposta avisa isso.
 - O limite de perguntas é por sessão do navegador, não por pessoa.
