@@ -1,0 +1,67 @@
+# Banco descartável para `make test-seguranca` (acesso negado, minimização e descarte).
+x-senhas: &senhas
+  INGESTAO_DB_PASSWORD: test_ingestao
+  LAKE_DB_PASSWORD: test_lake
+  TRANSFORMACAO_DB_PASSWORD: test_transformacao
+  PAINEL_DB_PASSWORD: test_painel
+  ETL_REVERSO_DB_PASSWORD: test_etl_reverso
+  FILA_DB_PASSWORD: test_fila
+  CDC_DB_PASSWORD: test_cdc
+  RETENCAO_DB_PASSWORD: test_retencao
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    command: ["postgres", "-c", "wal_level=logical"]
+    environment:
+      POSTGRES_DB: seguranca_test
+      POSTGRES_USER: seguranca_owner
+      POSTGRES_PASSWORD: seguranca_owner
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ../scripts/sql/oltp:/docker-entrypoint-initdb.d:roZ
+      - ../scripts/sql/monitoring/001_monitoring.sql:/docker-entrypoint-initdb.d/010_monitoring.sql:roZ
+      - ../scripts/sql/bronze/001_raw_payloads.sql:/docker-entrypoint-initdb.d/020_bronze.sql:roZ
+    healthcheck:
+      # Por TCP: o servidor temporário do initdb só escuta no socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U seguranca_owner -d seguranca_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  seguranca:
+    image: postgres:15-alpine
+    entrypoint: ["sh", "/sql/seguranca/aplicar.sh"]
+    environment:
+      <<: *senhas
+      PGHOST: postgres
+      PGDATABASE: seguranca_test
+      PGUSER: seguranca_owner
+      PGPASSWORD: seguranca_owner
+    volumes:
+      - ../scripts/sql:/sql:roZ
+  modeling:
+    build:
+      context: ..
+      dockerfile: analytics/dbt/Dockerfile
+    volumes:
+      - ./modeling/contexto_parlamentar.csv:/app/dbt/seeds/contexto_parlamentar.csv:ro
+    environment:
+      DB_HOST: postgres
+      DB_NAME: seguranca_test
+      DB_USER: inflow_transformacao
+      DB_PASSWORD: test_transformacao
+  testes:
+    build:
+      context: ../ingestion
+    working_dir: /
+    command: ["pytest", "-q", "-p", "no:cacheprovider", "/tests/seguranca"]
+    volumes:
+      - .:/tests:ro
+    environment:
+      <<: *senhas
+      SEGURANCA_TEST_DATABASE: "1"
+      DB_HOST: postgres
+      DB_NAME: seguranca_test
+      DB_USER: seguranca_owner
+      DB_PASSWORD: seguranca_owner

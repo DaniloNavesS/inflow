@@ -6,6 +6,9 @@ export MODELING_GID ?= $(shell id -g)
 
 .DEFAULT_GOAL := help
 
+# Testes que preparam ou apagam dados rodam como dono do banco; $(1) é o comando do Compose.
+dono = -e DB_USER="$$($(1) exec -T postgres printenv POSTGRES_USER)" -e DB_PASSWORD="$$($(1) exec -T postgres printenv POSTGRES_PASSWORD)"
+
 .PHONY: help start down stop restart ps logs ingestion test cnpj-test build-ingestion cnpj migrate-cnpj migrate-cdc migrate-janela migrate-agenda agenda-comissoes janela janela-reset janela-test cdc-up cdc-register cdc-status cdc-test cdc-semantics cdc-replay-demo build-analytics lake-check lake-parquet test-lake docs docs-build db-shell clean
 
 help:
@@ -61,6 +64,10 @@ help:
 		'  make publicar-marts   Copia os marts para o Postgres da nuvem (DESTINO_URL=...)' \
 		'  make fila             Sobe a API da fila de verificação (destino do ETL reverso) em http://localhost:8502/docs' \
 		'  make fila-test        Testa a API da fila contra o PostgreSQL' \
+		'  make seguranca        Reaplica papéis, minimização de CPF e retenção (E4)' \
+		'  make test-seguranca   Testa acesso negado, minimização e descarte em banco descartável' \
+		'  make lgpd-descarte    Mostra o que venceu o prazo de retenção, sem apagar' \
+		'  make lgpd-descarte-aplicar  Apaga o que venceu e registra a execução' \
 		'  make docs             Serve a documentação' \
 		'  make docs-build       Constrói a imagem da documentação' \
 		'  make db-shell         Abre o psql' \
@@ -110,7 +117,7 @@ janela-reset: migrate-janela build-ingestion
 	$(COMPOSE) run --rm ingestion python main.py janela --reiniciar
 
 janela-test: migrate-janela build-ingestion
-	$(COMPOSE) run --rm ingestion pytest -v -p no:cacheprovider /tests/test_janela_dado_atrasado.py
+	$(COMPOSE) run --rm $(call dono,$(COMPOSE)) ingestion pytest -v -p no:cacheprovider /tests/test_janela_dado_atrasado.py
 
 cdc-up: migrate-cdc
 	$(COMPOSE) up -d --wait zookeeper kafka kafka-connect
@@ -122,13 +129,13 @@ cdc-status:
 	$(COMPOSE) exec -T kafka-connect curl -s http://localhost:8083/connectors/inflow-despesas-connector/status | python3 -m json.tool
 
 cdc-test: cdc-register build-ingestion
-	$(COMPOSE) run --rm -e CDC_INTEGRATION_TEST=1 ingestion pytest -q -p no:cacheprovider /tests/test_cdc_integration.py
+	$(COMPOSE) run --rm $(call dono,$(COMPOSE)) -e CDC_INTEGRATION_TEST=1 ingestion pytest -q -p no:cacheprovider /tests/test_cdc_integration.py
 
 cdc-semantics: cdc-register build-ingestion
-	$(COMPOSE) run --rm -e CDC_INTEGRATION_TEST=1 ingestion pytest -v -p no:cacheprovider /tests/test_delivery_semantics.py
+	$(COMPOSE) run --rm $(call dono,$(COMPOSE)) -e CDC_INTEGRATION_TEST=1 ingestion pytest -v -p no:cacheprovider /tests/test_delivery_semantics.py
 
 cdc-replay-demo: cdc-register build-ingestion
-	$(COMPOSE) run --rm -v ./scripts:/scripts:ro -e KAFKA_HOST=kafka ingestion python /scripts/cdc/replay_demo.py
+	$(COMPOSE) run --rm $(call dono,$(COMPOSE)) -v ./scripts:/scripts:ro -e KAFKA_HOST=kafka ingestion python /scripts/cdc/replay_demo.py
 
 ingestion: migrate-cnpj migrate-janela migrate-agenda build-ingestion
 	$(COMPOSE) run --rm ingestion
@@ -142,7 +149,7 @@ test:
 	trap "$$compose down --volumes --remove-orphans" EXIT; \
 	$$compose up -d --build --wait postgres; \
 	$$compose run --build --rm ingestion; \
-	$$compose run --rm ingestion pytest -q -p no:cacheprovider --ignore=/tests/test_cnpj_integration.py /tests
+	$$compose run --rm $(call dono,$$compose) ingestion pytest -q -p no:cacheprovider --ignore=/tests/test_cnpj_integration.py /tests
 	$(MAKE) cnpj-test
 
 cnpj-test:
@@ -286,7 +293,7 @@ fila-stop:
 	$(COMPOSE) --profile fila stop fila
 
 fila-test: migrate-fila
-	$(COMPOSE) --profile fila run --build --rm -e DB_HOST=postgres -e DB_PORT=5432 \
+	$(COMPOSE) --profile fila run --build --rm $(call dono,$(COMPOSE)) -e DB_HOST=postgres -e DB_PORT=5432 \
 		-v ./tests/fila:/tests/fila:ro -v ./scripts/sql/fila:/scripts/sql/fila:ro fila \
 		sh -c 'pip install -q pytest httpx && python -m pytest -v -p no:cacheprovider /tests/fila'
 
@@ -300,3 +307,26 @@ agente-reabrir:
 # Deploy: copia analytics_marts e a data da última coleta para o Postgres da nuvem (docs/consumo/deploy.md).
 publicar-marts: start
 	bash scripts/deploy/publicar_marts.sh
+
+# E4: privilégio mínimo e LGPD (docs/seguranca/). Os serviços já aplicam a segurança ao subir.
+.PHONY: seguranca test-seguranca lgpd-descarte lgpd-descarte-aplicar
+seguranca: start
+	$(COMPOSE) run --rm seguranca
+
+RETENCAO_ENV = $(COMPOSE) run --rm --entrypoint sh seguranca -c 'PGUSER=inflow_retencao PGPASSWORD="$$RETENCAO_DB_PASSWORD" psql -v ON_ERROR_STOP=1 -c "$$0"'
+
+lgpd-descarte: seguranca
+	$(RETENCAO_ENV) 'SELECT * FROM governanca.aplicar_retencao()'
+
+lgpd-descarte-aplicar: seguranca
+	$(RETENCAO_ENV) 'SELECT * FROM governanca.aplicar_retencao(false)'
+
+test-seguranca: models-prepare
+	@set -e; \
+	compose='$(COMPOSE) -p inflow-seguranca-tests -f tests/docker-compose.seguranca.yml'; \
+	trap "$$compose down --volumes --remove-orphans" EXIT; \
+	$$compose up -d --wait postgres; \
+	$$compose run --rm seguranca; \
+	$$compose run --build --rm modeling build --vars '{"data_referencia_comissoes": "2024-12-31", "perfil_qualidade": "fixture"}'; \
+	$$compose run --rm seguranca; \
+	$$compose run --build --rm testes
