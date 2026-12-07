@@ -6,7 +6,7 @@ export MODELING_GID ?= $(shell id -g)
 
 .DEFAULT_GOAL := help
 
-.PHONY: help start down stop restart ps logs ingestion test cnpj-test build-ingestion cnpj migrate-cnpj migrate-cdc migrate-janela janela janela-reset janela-test cdc-up cdc-register cdc-status cdc-test cdc-semantics cdc-replay-demo build-analytics lake-check lake-parquet test-lake docs docs-build db-shell clean
+.PHONY: help start down stop restart ps logs ingestion test cnpj-test build-ingestion cnpj migrate-cnpj migrate-cdc migrate-janela migrate-agenda agenda-comissoes janela janela-reset janela-test cdc-up cdc-register cdc-status cdc-test cdc-semantics cdc-replay-demo build-analytics lake-check lake-parquet test-lake docs docs-build db-shell clean
 
 help:
 	@printf '%s\n' \
@@ -93,6 +93,13 @@ migrate-cnpj: start
 migrate-cdc: start
 	$(COMPOSE) exec -T postgres sh -c 'psql --single-transaction -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -f /migrations/014_cdc_publication.sql'
 
+migrate-agenda: start
+	$(COMPOSE) exec -T postgres sh -c 'psql --single-transaction -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -f /migrations/016_agenda_comissoes.sql'
+
+# Agenda das comissões (reuniões e pautas oficiais) dos últimos AGENDA_COMISSOES_DIAS dias (padrão 90).
+agenda-comissoes: migrate-agenda build-ingestion
+	$(COMPOSE) run --rm ingestion python main.py agenda
+
 migrate-janela: start
 	$(COMPOSE) exec -T postgres sh -c 'psql --single-transaction -v ON_ERROR_STOP=1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -f /migrations/015_janela_despesas.sql'
 
@@ -123,7 +130,7 @@ cdc-semantics: cdc-register build-ingestion
 cdc-replay-demo: cdc-register build-ingestion
 	$(COMPOSE) run --rm -v ./scripts:/scripts:ro -e KAFKA_HOST=kafka ingestion python /scripts/cdc/replay_demo.py
 
-ingestion: migrate-cnpj migrate-janela build-ingestion
+ingestion: migrate-cnpj migrate-janela migrate-agenda build-ingestion
 	$(COMPOSE) run --rm ingestion
 
 cnpj: migrate-cnpj
