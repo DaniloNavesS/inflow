@@ -74,6 +74,20 @@ FERRAMENTAS = {
             fontes=("analytics_marts.gestao_maior_categoria",),
         ),
         Ferramenta(
+            "ranking_gasto_senadores",
+            "Senadores que mais (ou menos) gastaram de CEAPS no ano ou num mês do ano; pode filtrar por "
+            "partido ou UF. É o valor gasto, sem comparar com os pares.",
+            "Contexto (ranking factual)", ("ano", "mes", "partido", "uf", "ordem"),
+            fontes=("analytics_marts.agg_despesas_mensais", "analytics_marts.dim_senador"),
+        ),
+        Ferramenta(
+            "explicar_termo_legislativo",
+            "Explica um termo do Senado, do processo legislativo, do orçamento ou da política (comissão, "
+            "quórum, suplente, CPI, legislatura, medida provisória...) pelo glossário oficial do Senado "
+            "Federal e, na falta dele, do Congresso Nacional.",
+            "Glossário oficial", ("termo",), exige=("termo",),
+        ),
+        Ferramenta(
             "explicar_metrica",
             "Explica uma métrica, um estado ou uma regra da plataforma a partir do glossário versionado.",
             "Glossário", ("termo",), exige=("termo",),
@@ -205,7 +219,7 @@ class FonteMarts:
         ferramenta = FERRAMENTAS[nome]
         metodo = getattr(self, "_" + nome)
         resultado = metodo(p)
-        resultado.fontes = ferramenta.fontes
+        resultado.fontes = ferramenta.fontes or resultado.fontes
         return resultado
 
     def _fila_verificacao(self, p):
@@ -266,7 +280,41 @@ class FonteMarts:
         return Resultado(_linhas(df, ["nome", "ano", "tipo_despesa", "valor_total", "percentual_total_ano"]),
                          {"senador": p["senador_nome"], "ano": p["ano"]})
 
+    def _ranking_gasto_senadores(self, p):
+        df = self.c.ranking_gasto(p["ano"], p.get("mes"), [p["partido"]] if p.get("partido") else (),
+                                  [p["uf"]] if p.get("uf") else (), p.get("ordem", "maior"), LIMITE_LINHAS)
+        resumo = {"ano": p["ano"], "mes": p.get("mes"), "ordem": p.get("ordem", "maior"),
+                  "partido": p.get("partido"), "uf": p.get("uf"), "senadores_listados": int(len(df))}
+        notas = ["O total depende do tempo de exercício no período; para comparar com quem tem o mesmo "
+                 "partido e UF, pergunte pela comparação com os pares."]
+        return Resultado(_linhas(df, ["nome", "partido_atual", "uf_atual", "meses_com_despesas", "valor_total"]),
+                         resumo, notas=notas)
+
+    def _explicar_termo_legislativo(self, p):
+        return resultado_termo(p["termo"])
+
     def _explicar_metrica(self, p):
         definicao, pagina = GLOSSARIO[p["termo"]]
         return Resultado([{"termo": p["termo"], "titulo": TITULOS[p["termo"]], "definicao": definicao,
                           "pagina": pagina}], {"termo": p["termo"]})
+
+
+def resultado_termo(termo):
+    """Verbete dos glossários oficiais (sem banco e sem rede). `fontes` traz o glossário e o link."""
+    from .comissoes_oficiais import buscar as buscar_comissao  # noqa: PLC0415 - evita import circular
+    from .glossario_oficial import URL_SENADO, buscar  # noqa: PLC0415
+
+    comissao = buscar_comissao(termo)
+    if comissao is not None:  # "CCJ", "Comissão de Meio Ambiente": finalidade oficial da comissão
+        nome = f"{comissao['nome']} ({comissao['sigla']})" if comissao.get("sigla") else comissao["nome"]
+        return Resultado([{"termo": nome, "definicao": comissao["finalidade"]}],
+                         {"termo": termo, "encontrado": True, "verbete": nome, "fonte": comissao["fonte"]},
+                         fontes=(f"{comissao['fonte']}: {comissao['url']}",
+                                 f"Página da comissão: {comissao['pagina']}"))
+    verbete = buscar(termo)
+    if verbete is None:
+        return Resultado([], {"termo": termo, "encontrado": False},
+                         fontes=(f"Glossário Legislativo do Senado Federal: {URL_SENADO}",))
+    return Resultado([{"termo": verbete["termo"], "definicao": verbete["definicao"]}],
+                     {"termo": termo, "encontrado": True, "verbete": verbete["termo"], "fonte": verbete["fonte"]},
+                     fontes=(f"{verbete['fonte']}: {verbete['url']}",))

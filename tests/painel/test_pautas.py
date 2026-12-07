@@ -76,3 +76,34 @@ def test_sem_reunioes_nao_chama_o_modelo():
     with pytest.raises(ValueError):
         pautas.resumir(cliente, "CTFC", REUNIOES.iloc[0:0], PAUTA)
     assert cliente.chamadas == []
+
+
+# ------------------------------------------------------------------ objetivo da comissão
+
+def test_objetivo_da_comissao_usa_so_o_texto_oficial():
+    from agente.comissoes_oficiais import por_codigo
+    ccj = por_codigo(34)
+    assert ccj["sigla"] == "CCJ" and ccj["finalidade"].startswith("Art. 101.")
+    falso = Falso({"objetivo": "A CCJ analisa se as propostas respeitam a Constituição.",
+                   "atribuicoes": ["Constitucionalidade das propostas", " "] + ["x"] * 9})
+    saida = pautas.explicar_objetivo(falso, ccj)
+    sistema, mensagem, _ = falso.chamadas[0]
+    assert sistema == pautas.INSTRUCOES_OBJETIVO and "Art. 101." in mensagem and mensagem.startswith("<dados>")
+    assert saida["objetivo"].startswith("A CCJ") and len(saida["atribuicoes"]) == 5
+
+
+def test_objetivo_sem_texto_oficial_nao_chama_o_modelo():
+    falso = Falso({"objetivo": "x", "atribuicoes": []})
+    with pytest.raises(ValueError):
+        pautas.explicar_objetivo(falso, {"nome": "Comissão X", "finalidade": ""})
+    assert falso.chamadas == []
+
+
+def test_snapshot_de_comissoes_so_tem_fontes_oficiais():
+    import re
+    from agente.comissoes_oficiais import _dados
+    dados = _dados()
+    assert len(dados) >= 150
+    for codigo, c in dados.items():
+        assert re.match(r"https://legis\.senado\.leg\.br/", c["url"]) and c["pagina"].endswith(f"codcol={codigo}")
+        assert not re.search(r"\d{3}\.\d{3}\.\d{3}-\d{2}|[\w.+-]+@[\w-]+\.[\w.]+", c["finalidade"]), codigo

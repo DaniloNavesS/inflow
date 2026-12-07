@@ -528,6 +528,33 @@ def fornecedores_fila(ano, limiar=50, limite=10):
     )
 
 
+def ranking_gasto(ano, mes=None, partidos=(), ufs=(), ordem="maior", limite=10):
+    """Senadores por gasto de CEAPS no ano ou num mês do ano, com partido e UF atuais.
+
+    É um retrato do valor gasto, sem comparação com os pares: o tempo de exercício e o tamanho da
+    UF mudam o total. Quem não teve lançamento no período não aparece.
+    """
+    direcao = "ASC" if ordem == "menor" else "DESC"  # lista fechada: nunca texto do usuário
+    return _consultar(
+        f"""
+        SELECT s.senador_id, s.nome, s.partido_atual, s.uf_atual,
+               count(DISTINCT a.mes) AS meses_com_despesas,
+               sum(a.valor_total) AS valor_total
+        FROM analytics_marts.agg_despesas_mensais a
+        JOIN analytics_marts.dim_senador s USING (senador_id)
+        WHERE a.ano = %(ano)s
+          AND (%(mes)s::int IS NULL OR a.mes = %(mes)s::int)
+          AND {_clausula('s.partido_atual', 'partidos', list(partidos), 'text')}
+          AND {_clausula('s.uf_atual', 'ufs', list(ufs), 'text')}
+        GROUP BY s.senador_id, s.nome, s.partido_atual, s.uf_atual
+        ORDER BY valor_total {direcao}, s.nome
+        LIMIT %(limite)s
+        """,
+        {"ano": int(ano), "mes": int(mes) if mes else None, "partidos": list(partidos),
+         "ufs": list(ufs), "limite": int(limite)},
+    )
+
+
 def catalogo_agente():
     """Valores válidos para o agente resolver parâmetros (lista fechada, lida dos marts)."""
     return {

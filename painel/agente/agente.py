@@ -26,11 +26,15 @@ if not log.handlers:  # sem isso o INFO da auditoria é descartado (o logger rai
 
 CATALOGO_TTL_S = 300
 
-COBERTURA = ("Posso responder sobre os gastos de CEAPS de 2024: a fila de competências acima da média dos "
-             "pares do partido e da UF, as categorias e os fornecedores dessa fila, a comparação mensal de um "
-             "senador com os pares, médias por senador, partido ou UF, e o significado das métricas.")
+COBERTURA = ("Posso responder sobre os gastos de CEAPS de 2024: quem mais (ou menos) gastou no ano ou num "
+             "mês, a fila de competências acima da média dos pares do partido e da UF, as categorias e os "
+             "fornecedores dessa fila, a comparação mensal de um senador com os pares, médias por senador, "
+             "partido ou UF, o significado das métricas e termos do Senado, como comissão, quórum ou suplente, "
+             "pelos glossários oficiais.")
 EXEMPLOS = [
     "Quais competências ficaram 50% acima da média dos pares em 2024?",
+    "Qual senador gastou mais em agosto de 2024?",
+    "O que é uma comissão permanente?",
     "Quais categorias concentram o gasto da fila de verificação?",
     "Quais fornecedores mais receberam nas competências da fila?",
     "Como o gasto de Paulo Paim se compara aos pares em 2024?",
@@ -158,7 +162,7 @@ class Agente:
         etapas.append(("Consulta", "ok", f"{len(resultado.linhas)} linha(s) de {', '.join(resultado.fontes)}"))
 
         texto, verificacao, modo = self._redigir(entrada.texto, ferramenta.nome, params.valores, resultado, etapas)
-        if params.valores.get("ano_padrao") and ferramenta.nome != "explicar_metrica":
+        if params.valores.get("ano_padrao") and ferramenta.nome not in ("explicar_metrica", "explicar_termo_legislativo"):
             texto += f"\n\nComo a pergunta não indicou o ano, usei {params.valores['ano']}."
         aviso = AVISO_INDICADOR if ferramenta.usa_contexto else None
         if resultado.notas:
@@ -183,7 +187,8 @@ class Agente:
                                       f"<pergunta>{texto}</pergunta>", ESQUEMA_PLANO)
                 plano = Plano(bruto["categoria"],
                               None if bruto["ferramenta"] == "nenhuma" else bruto["ferramenta"],
-                              {k: bruto.get(k) for k in ("senador", "partido", "uf", "ano", "limiar", "grupo", "termo")},
+                              {k: bruto.get(k) for k in ("senador", "partido", "uf", "ano", "limiar", "grupo", "termo",
+                                                         "mes", "ordem")},
                               bruto.get("motivo", ""), self._rotulo)
                 if plano.categoria in ("consulta", "explicacao") and plano.ferramenta not in FERRAMENTAS:
                     plano = None
@@ -191,11 +196,14 @@ class Agente:
                 raise
             except (LLMIndisponivel, KeyError, TypeError) as erro:
                 etapas.append((f"Planejamento ({self._rotulo})", "indisponível", str(erro)))
-        if plano is None:
-            plano = planejar_regras(texto, self.catalogo)
-        # Temas que a plataforma sabidamente não cobre valem mesmo se o LLM achar outra ferramenta.
         regras = planejar_regras(texto, self.catalogo)
-        if regras.categoria == "fora_do_dado":
+        if plano is None:
+            plano = regras
+        # Temas que a plataforma sabidamente não cobre valem mesmo se o LLM achar outra ferramenta.
+        if regras.categoria == "fora_do_dado" and plano.ferramenta != "explicar_termo_legislativo":
+            plano = regras
+        # O LLM amplia o que o agente entende; não pode recusar o que as regras sabem responder.
+        elif plano.categoria == "fora_do_escopo" and regras.categoria in ("consulta", "explicacao"):
             plano = regras
         etapas.append((f"Planejamento ({plano.origem})", plano.categoria,
                        f"ferramenta: {plano.ferramenta or 'nenhuma'}" + (f"; {plano.motivo}" if plano.motivo else "")))
@@ -220,6 +228,8 @@ class Agente:
                 return "nao_respondivel", ("Não tenho definição para esse termo. Posso explicar: média dos pares, "
                                            "desvio percentual, fila de verificação, limiar, competência e os estados "
                                            "COMPARAVEL, SEM_PARES, MULTIPLOS e NAO_COLETADO.")
+            if tipo == "mes_invalido":
+                return "esclarecer", "O mês precisa estar entre 1 (janeiro) e 12 (dezembro)."
             if tipo == "limiar_invalido":
                 return "esclarecer", "O limiar precisa ser um percentual entre 0 e 1000."
         if ferramenta.usa_contexto and not anos.get(params.valores["ano"], False):
@@ -232,6 +242,7 @@ class Agente:
         fatos = {"parametros": params, "resumo": resultado.resumo, "linhas": resultado.linhas}
         nomes = [s["nome"] for s in self.catalogo["senadores"]]
         canarios = (self.canario,)
+        juizo = not (nome == "explicar_termo_legislativo" and resultado.resumo.get("encontrado"))
         if self.llm:
             feedback = None
             for tentativa in (1, 2):
@@ -244,7 +255,7 @@ class Agente:
                 except (LLMIndisponivel, KeyError, TypeError) as erro:
                     etapas.append((f"Redação ({self._rotulo})", "indisponível", str(erro)))
                     break
-                v = verificar(texto, fatos, pergunta, nomes, canarios)
+                v = verificar(texto, fatos, pergunta, nomes, canarios, juizo)
                 if v.aprovada:
                     v = self._avaliar_com_llm(pergunta, texto, fatos, v)
                 etapas.append((f"Autoavaliação (tentativa {tentativa})", "aprovada" if v.aprovada else "reprovada",
@@ -253,7 +264,7 @@ class Agente:
                     return texto, v, self._modo
                 feedback = v.problemas
         texto = redigir_modelo(nome, params, resultado)
-        v = verificar(texto, fatos, pergunta, nomes, canarios)
+        v = verificar(texto, fatos, pergunta, nomes, canarios, juizo)
         etapas.append(("Autoavaliação (texto determinístico)", "aprovada" if v.aprovada else "reprovada",
                        "; ".join(v.problemas) or "todas as checagens passaram"))
         if not v.aprovada:  # nunca deveria acontecer; os testes cobrem cada modelo de texto
