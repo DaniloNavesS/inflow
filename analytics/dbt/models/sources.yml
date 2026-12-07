@@ -138,6 +138,46 @@ sources:
                   data_inicio: data
                   data_fim: data
                   timestamp_ingestao: instante
+      - name: reunioes_comissao
+        description: >-
+          Reuniões das comissões publicadas na agenda oficial do Senado, uma linha por reunião e
+          comissão (reuniões conjuntas aparecem para cada colegiado), com os links oficiais de pauta,
+          resultado, ata e e-Cidadania.
+        config:
+          meta:
+            origem_publica: https://legis.senado.leg.br/dadosabertos/comissao/agenda/{inicio}/{fim}.json
+            job_ingestao: ingestion/src/jobs/committee_agenda.py (make agenda-comissoes)
+            bronze: bronze.raw_payloads (entity_type = 'committee_agenda')
+        tests:
+          - esquema_esperado:
+              arguments:
+                permitir_extras: true
+                colunas:
+                  reuniao_id: inteiro
+                  comissao_id: inteiro
+                  data_inicio: instante
+                  situacao: texto
+                  realizada: booleano
+                  url_pauta: texto
+      - name: pauta_reuniao_comissao
+        description: >-
+          Itens de pauta das reuniões de comissão e a finalidade das audiências públicas, com o
+          resultado publicado pelo Senado.
+        config:
+          meta:
+            origem_publica: https://legis.senado.leg.br/dadosabertos/comissao/agenda/{inicio}/{fim}.json
+            job_ingestao: ingestion/src/jobs/committee_agenda.py (make agenda-comissoes)
+            bronze: bronze.raw_payloads (entity_type = 'committee_agenda')
+        tests:
+          - esquema_esperado:
+              arguments:
+                permitir_extras: true
+                colunas:
+                  reuniao_id: inteiro
+                  parte_ordem: inteiro
+                  item_ordem: inteiro
+                  item: texto
+                  resultado: texto
       - name: estrutura_gabinete
         description: >-
           Quantitativo anual de pessoal e benefícios por senador, sem identificar servidores.

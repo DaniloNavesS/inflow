@@ -180,6 +180,25 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .ma-erro { border-style: solid; border-color: color-mix(in srgb, var(--ma-vermelho) 35%%, transparent);
   background: var(--ma-vermelho-suave); }
 
+.ma-aviso-chat { margin: -.1rem 0 .75rem; padding: .4rem .65rem; border-radius: 9px; background: var(--ma-amarelo-suave);
+  color: var(--ma-texto-2); font-size: .78rem; line-height: 1.45; }
+.st-key-ma-rodape-global { margin-top: 2.5rem; padding-top: .75rem; border-top: 1px solid var(--ma-borda); }
+.st-key-ma-rodape-global a p { font-size: .82rem; color: var(--ma-texto-3); }
+
+/* ---------- Resumo por IA ---------- */
+.ma-resumo-ia { display: flex; gap: .9rem; align-items: flex-start; margin: .25rem 0 1rem; padding: 1rem 1.1rem;
+  border-radius: 14px; border: 1px solid var(--ma-borda); background: var(--ma-superficie); box-shadow: var(--ma-sombra); }
+.ma-resumo-ia > img { width: 40px; height: 40px; flex-shrink: 0; }
+.ma-resumo-ia p { margin: 0 0 .6rem; color: var(--ma-texto); font-size: .93rem; line-height: 1.6; }
+.ma-resumo-ia .ma-aviso-ia { padding: .45rem .7rem; border-radius: 9px; background: var(--ma-amarelo-suave);
+  color: var(--ma-texto-2); font-size: .8rem; line-height: 1.45; }
+.ma-resumo-ia b { display: block; margin-top: .4rem; font-size: .8rem; font-weight: 600; color: var(--ma-texto-2); }
+.ma-resumo-ia ul { margin: .3rem 0 0; padding-left: 1.1rem; font-size: .82rem; color: var(--ma-texto-2); }
+.ma-resumo-ia a { color: var(--ma-marca-texto); }
+.ma-temas { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .4rem; }
+.ma-temas span { padding: .15rem .55rem; border-radius: 99px; background: var(--ma-marca-suave);
+  color: var(--ma-marca-texto); font-size: .76rem; font-weight: 560; }
+
 /* ---------- Perfil do senador ---------- */
 .ma-perfil { display: flex; align-items: center; gap: 1rem; margin: 1.25rem 0 1.5rem; }
 .ma-perfil .ma-iniciais { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px;
@@ -503,7 +522,9 @@ def topo_agente(modo, llm_ativo, compacto):
     classe = "ma-llm" if llm_ativo else ""
     envoltorio = "" if compacto else ' class="ma-ag-pagina"'
     st.html(f'<div{envoltorio}><div class="ma-ag-topo">{svg("mascote")}<div><b>Assistente do Mandato Aberto</b>'
-            f'<small><i class="{classe}"></i>{escape(modo)}</small></div></div></div>')
+            f'<small><i class="{classe}"></i>{escape(modo)}</small></div></div>'
+            '<p class="ma-aviso-chat">⚠ Respostas geradas com inteligência artificial podem conter erros. '
+            'Confira nos dados e nas fontes indicadas.</p></div>')
 
 
 def boas_vindas(compacto):

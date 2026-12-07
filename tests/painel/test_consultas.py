@@ -160,6 +160,22 @@ def test_comissoes_do_senador_batem_com_a_contagem_da_p7(sql):
         assert int((~confirmada).sum()) == linha.vinculos_sem_inicio_conhecido, linha.nome
 
 
+def test_reunioes_e_pauta_da_comissao_conferem_com_os_marts(sql):
+    if escalar(sql, "SELECT to_regclass('analytics_marts.fct_reunioes_comissao') IS NULL"):
+        pytest.skip("agenda das comissões não publicada (make agenda-comissoes && make models)")
+    comissao = escalar(sql, """SELECT comissao_id FROM analytics_marts.fct_reunioes_comissao
+                               GROUP BY 1 ORDER BY count(*) DESC LIMIT 1""")
+    if comissao is None:
+        pytest.skip("agenda vazia")
+    reunioes = consultas.reunioes_da_comissao(comissao, 5)
+    assert 0 < len(reunioes) <= 5
+    assert reunioes["data_inicio"].is_monotonic_decreasing
+    pauta = consultas.pauta_das_reunioes(tuple(reunioes["reuniao_id"]))
+    esperado = escalar(sql, "SELECT count(*) FROM analytics_marts.fct_pauta_reuniao_comissao WHERE reuniao_id = ANY(%s)",
+                       [list(map(int, reunioes["reuniao_id"]))])
+    assert len(pauta) == esperado
+
+
 def _app():
     from streamlit.testing.v1 import AppTest
 

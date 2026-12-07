@@ -353,6 +353,73 @@ models:
               arguments:
                 to: ref('dim_comissao')
                 field: comissao_id
+  - name: fct_reunioes_comissao
+    description: >-
+      Reuniões das comissões do Senado na agenda oficial, uma linha por reunião e comissão, com data,
+      situação e os links oficiais de pauta, resultado, ata e e-Cidadania. Base do resumo de pautas
+      do painel.
+    tests:
+      - esquema_esperado:
+          arguments:
+            colunas:
+              reuniao_id: inteiro
+              comissao_id: inteiro
+              sigla_comissao: texto
+              nome_comissao: texto
+              data_inicio: instante
+              titulo: texto
+              tipo: texto
+              situacao: texto
+              realizada: booleano
+              local: texto
+              url_pauta: texto
+              url_resultado: texto
+              url_ata: texto
+              url_ecidadania: texto
+              timestamp_ingestao: instante
+              materializado_em: instante
+      - unicidade_combinada:
+          arguments:
+            colunas: [reuniao_id, comissao_id]
+    columns:
+      - name: reuniao_id
+        description: Código da reunião no Senado.
+        tests: [not_null]
+      - name: comissao_id
+        description: Código do colegiado, o mesmo de dim_comissao.comissao_id.
+        tests: [not_null]
+      - name: data_inicio
+        description: Data e hora da reunião (horário de Brasília).
+        tests: [not_null]
+  - name: fct_pauta_reuniao_comissao
+    description: >-
+      Itens de pauta das reuniões de comissão (matéria ou requerimento e resultado publicado) e a
+      finalidade das audiências públicas.
+    tests:
+      - esquema_esperado:
+          arguments:
+            colunas:
+              reuniao_id: inteiro
+              parte_ordem: inteiro
+              item_ordem: inteiro
+              parte: texto
+              deliberativa: booleano
+              finalidade: texto
+              item: texto
+              resultado: texto
+              timestamp_ingestao: instante
+              materializado_em: instante
+      - unicidade_combinada:
+          arguments:
+            colunas: [reuniao_id, parte_ordem, item_ordem]
+    columns:
+      - name: reuniao_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_reunioes_comissao')
+                field: reuniao_id
   - name: fct_estrutura_gabinete
     description: Um retrato de quantitativos por senador e ano da origem, sem identificar pessoas.
     tests:

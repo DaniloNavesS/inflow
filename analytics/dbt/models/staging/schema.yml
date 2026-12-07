@@ -32,3 +32,7 @@ models:
     description: Trechos do DSF lidos pelo parser, com proveniência e status.
   - name: stg_registros_presenca
     description: Registros de comparecimento extraídos do DSF, um por nome no documento.
+  - name: stg_reunioes_comissao
+    description: Reuniões de comissão da agenda oficial, renomeadas para o padrão do projeto.
+  - name: stg_pauta_reuniao_comissao
+    description: Itens de pauta e finalidade das audiências das reuniões de comissão.

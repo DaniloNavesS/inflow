@@ -18,6 +18,7 @@ PAGINAS = {
     "fila": "paginas/fila.py",
     "atuacao": "paginas/atuacao.py",
     "assistente": "paginas/assistente.py",
+    "privacidade": "paginas/privacidade.py",
 }
 
 
@@ -169,8 +170,108 @@ def lista_comissoes(senador_id):
     }
     if not confirmadas.empty:
         tabela(confirmadas, colunas)
+        pautas_da_comissao(confirmadas, f"pautas_{int(senador_id)}")
     if not sem_inicio.empty:
         with st.expander(f"Vínculos sem data de início ({len(sem_inicio)})", icon=":material/help:"):
             st.caption("A origem não informa quando começaram; por isso ficam fora da contagem.")
             tabela(sem_inicio, {k: v for k, v in colunas.items() if k != "data_inicio"})
     return df
+
+
+def _md(texto):
+    """Texto da fonte em markdown sem virar fórmula ou formatação acidental."""
+    return str(texto).replace("\\", "\\\\").replace("$", "\\$").replace("*", "\\*").replace("_", "\\_")
+
+
+def _links(r):
+    links = [(rotulo, getattr(r, campo)) for rotulo, campo in (
+        ("Pauta", "url_pauta"), ("Resultado", "url_resultado"), ("Ata", "url_ata"), ("e-Cidadania", "url_ecidadania"))]
+    return " · ".join(f"[{rotulo}]({url})" for rotulo, url in links if isinstance(url, str) and url.startswith("https://"))
+
+
+def pautas_da_comissao(comissoes, chave):
+    """Reuniões recentes de uma comissão (agenda oficial) e o resumo pelo assistente, com links."""
+    import chat  # noqa: PLC0415
+    import pautas  # noqa: PLC0415
+    import ui  # noqa: PLC0415
+
+    unicas = comissoes.drop_duplicates("comissao_id")
+    nomes = dict(zip(unicas["comissao_id"].astype(int), unicas["nome"]))
+    ui.secao("O que a comissão discutiu", "agenda oficial do Senado")
+    comissao_id = st.selectbox("Comissão", list(nomes), format_func=nomes.get, key=f"{chave}_comissao")
+    try:
+        reunioes = consultar("reunioes_da_comissao", comissao_id, 8)
+    except Exception:  # noqa: BLE001 - mart ainda não publicado
+        ui.vazio("Agenda das comissões ainda não carregada",
+                 "Rode make agenda-comissoes e make models para trazer as reuniões e pautas oficiais.")
+        return
+    if reunioes.empty:
+        ui.vazio("Nenhuma reunião recente na base",
+                 "A agenda carregada não tem reuniões desta comissão no período (padrão: últimos 90 dias).")
+        return
+    pauta = consultar("pauta_das_reunioes", tuple(int(i) for i in reunioes["reuniao_id"]))
+    reunioes, pauta = pautas.sem_nulos(reunioes), pautas.sem_nulos(pauta)
+
+    agente = chat.obter_agente()
+    chave_resumo = f"{chave}_resumo_{comissao_id}_{'-'.join(str(int(i)) for i in reunioes['reuniao_id'])}"
+    if agente.llm is not None and not agente.fechado:
+        if chave_resumo not in st.session_state:
+            if st.button("Pedir ao assistente um resumo", icon=":material/auto_awesome:", type="primary",
+                         key=f"{chave}_botao_{comissao_id}"):
+                aviso = chat._limite_atingido()  # mesmos limites do assistente
+                if aviso:
+                    st.warning(aviso)
+                else:
+                    with st.spinner("O assistente está lendo a agenda oficial..."):
+                        try:
+                            st.session_state[chave_resumo] = pautas.resumir(agente.llm, nomes[comissao_id],
+                                                                             reunioes, pauta)
+                        except Exception as erro:  # noqa: BLE001
+                            if type(erro).__name__ == "SemCreditos" and agente.disjuntor is not None:
+                                agente.disjuntor.abrir(f"resumo de pautas: {erro}")
+                            st.warning("Não consegui gerar o resumo agora. As reuniões e os links oficiais "
+                                       "continuam abaixo.")
+        resumo = st.session_state.get(chave_resumo)
+        if resumo:
+            por_id = {int(r.reuniao_id): r for r in reunioes.itertuples()}
+            fontes = "".join(
+                f"<li>{pd.Timestamp(por_id[c].data_inicio).strftime('%d/%m/%Y')} · {ui.escape(por_id[c].titulo or 'Reunião')}"
+                f"{' · ' + ui.escape(por_id[c].situacao) if por_id[c].situacao else ''}"
+                + "".join(f' · <a href="{ui.escape(url)}" target="_blank" rel="noopener">{rotulo}</a>'
+                          for rotulo, url in (("Pauta", por_id[c].url_pauta), ("Resultado", por_id[c].url_resultado),
+                                              ("Ata", por_id[c].url_ata), ("e-Cidadania", por_id[c].url_ecidadania))
+                          if isinstance(url, str) and url.startswith("https://"))
+                + "</li>" for c in resumo["citadas"])
+            temas = "".join(f"<span>{ui.escape(t)}</span>" for t in resumo["temas"])
+            st.html(
+                f'<div class="ma-resumo-ia">{ui.svg("mascote-respondeu")}<div>'
+                f'<p class="ma-aviso-ia">⚠ {ui.escape(pautas.AVISO_IA)}</p>'
+                f'<p>{ui.escape(resumo["resumo"])}</p>'
+                + (f'<div class="ma-temas">{temas}</div>' if temas else "")
+                + f'<b>Fontes oficiais</b><ul>{fontes}</ul></div></div>'
+            )
+    else:
+        ui.dica("O resumo pelo assistente precisa de uma chave de API configurada; as reuniões e os links "
+                "oficiais estão abaixo.")
+
+    for i, r in enumerate(reunioes.itertuples()):
+        data = pd.Timestamp(r.data_inicio).strftime("%d/%m/%Y %H:%M")
+        with st.expander(f"{data} · {r.titulo or 'Reunião'} · {r.situacao or '—'}", expanded=i == 0):
+            itens = pauta[pauta["reuniao_id"] == r.reuniao_id]
+            for _, grupo in itens.groupby("parte_ordem", sort=True):
+                primeira = grupo.iloc[0]
+                cabecalho = f"**{_md(primeira['parte'] or 'Parte')}**"
+                if primeira["finalidade"]:
+                    cabecalho += f": {_md(primeira['finalidade'])}"
+                linhas = [cabecalho]
+                for item in grupo.itertuples():
+                    if item.item:
+                        linhas.append(f"- {_md(item.item)}: {_md(item.resultado) if item.resultado else 'resultado não informado'}")
+                    elif item.resultado:
+                        linhas.append(f"- {_md(item.resultado)}")
+                st.markdown("\n".join(linhas))
+            links = _links(r)
+            if links:
+                st.markdown(f"Documentos oficiais: {links}")
+            if r.local:
+                st.caption(f"Local: {r.local}")

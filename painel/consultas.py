@@ -365,6 +365,34 @@ def comissoes_do_senador(senador_id):
     )
 
 
+def reunioes_da_comissao(comissao_id, limite=8):
+    """Últimas reuniões de uma comissão na agenda oficial do Senado (fct_reunioes_comissao)."""
+    return _consultar(
+        """
+        SELECT reuniao_id, sigla_comissao, nome_comissao, data_inicio, titulo, tipo, situacao, realizada,
+               local, url_pauta, url_resultado, url_ata, url_ecidadania
+        FROM analytics_marts.fct_reunioes_comissao
+        WHERE comissao_id = %(comissao)s
+        ORDER BY data_inicio DESC, reuniao_id DESC
+        LIMIT %(limite)s
+        """,
+        {"comissao": int(comissao_id), "limite": int(limite)},
+    )
+
+
+def pauta_das_reunioes(reuniao_ids):
+    """Itens de pauta (matéria e resultado) e finalidade das audiências das reuniões informadas."""
+    return _consultar(
+        """
+        SELECT reuniao_id, parte_ordem, item_ordem, parte, deliberativa, finalidade, item, resultado
+        FROM analytics_marts.fct_pauta_reuniao_comissao
+        WHERE reuniao_id = ANY(%(ids)s)
+        ORDER BY reuniao_id, parte_ordem, item_ordem
+        """,
+        {"ids": [int(i) for i in reuniao_ids]},
+    )
+
+
 def estrutura_gabinete(filtros=None):
     """Pergunta 12: quantitativos anuais de pessoal publicados pelo Senado."""
     f = _filtros(filtros)

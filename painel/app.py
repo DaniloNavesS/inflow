@@ -23,6 +23,8 @@ PAGINAS = [
     st.Page(comum.PAGINAS["fila"], title="Fila de verificação", icon=":material/fact_check:", url_path="fila"),
     st.Page(comum.PAGINAS["atuacao"], title="Atuação", icon=":material/account_balance:", url_path="atuacao"),
     st.Page(comum.PAGINAS["assistente"], title="Assistente", icon=":material/smart_toy:", url_path="assistente"),
+    st.Page(comum.PAGINAS["privacidade"], title="Privacidade e LGPD", icon=":material/shield:",
+            url_path="privacidade", visibility="hidden"),
 ]
 atual = st.navigation(PAGINAS, position="top")
 ui.botao_tema(["", *(p.url_path for p in PAGINAS if p.url_path)])
@@ -43,6 +45,10 @@ except Exception as erro:  # noqa: BLE001 - uma página com falha não derruba a
     st.session_state["ma_erro"] = type(erro).__name__
     ui.erro("Falha ao consultar o banco", "Verifique o PostgreSQL (make start) e os modelos (make models).")
     st.caption(f"Detalhe técnico: {type(erro).__name__}")
+
+if atual.url_path != "privacidade":
+    with st.container(key="ma-rodape-global"):
+        st.page_link(comum.PAGINAS["privacidade"], label="Privacidade e LGPD", icon=":material/shield:")
 
 if atual.url_path != "assistente":
     chat.balao()

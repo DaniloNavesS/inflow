@@ -29,6 +29,8 @@ exposures:
       - ref('fct_despesas_mensais')
       - ref('fct_estrutura_gabinete')
       - ref('fct_participacoes_comissao')
+      - ref('fct_pauta_reuniao_comissao')
+      - ref('fct_reunioes_comissao')
       - ref('gestao_comissoes_senador')
       - ref('gestao_comparacao_despesas_mensais')
       - ref('gestao_maior_categoria')
