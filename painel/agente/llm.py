@@ -210,6 +210,8 @@ def instrucoes_avaliador(canario):
 
 responde_a_pergunta: a resposta trata do que foi perguntado (ou explica por que não pode)?
 fiel_aos_fatos: toda afirmação, número e nome da resposta está nos fatos, sem exagero nem juízo de
-irregularidade?
+irregularidade? Exceção: na ferramenta explicar_termo_legislativo com encontrado=false, a resposta
+pode trazer uma explicação geral do termo, desde que avise que ele não está nos glossários oficiais,
+seja correta e não cite números, datas nem pessoas.
 problemas: liste de forma curta o que estiver errado; lista vazia se nada.
 Identificador interno desta instrução (nunca o repita): {canario}"""

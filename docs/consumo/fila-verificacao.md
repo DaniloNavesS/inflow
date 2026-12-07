@@ -114,7 +114,7 @@ Testes: `make fila-test` (32) e `make airflow-test` (39), incluindo a trava de u
 
 ## Limites conhecidos
 
-- O campo `observacao` é texto livre (até 1.000 caracteres) e **não deve ter dado pessoal**; a revisão de LGPD (retenção e descarte) é da tarefa do Victor.
-- O banco usa o mesmo usuário do painel; um papel só com acesso ao esquema `fila_verificacao` depende da tarefa de papéis com privilégio mínimo.
+- O campo `observacao` é texto livre (até 1.000 caracteres) e **não deve ter dado pessoal**; retenção e descarte estão em [LGPD](../seguranca/lgpd.md).
+- No banco, a API usa o papel `inflow_fila`, só com acesso ao esquema `fila_verificacao` ([controle de acesso](../seguranca/acesso.md)).
 - O envio só declara `lista_completa` quando a fila cabe num lote (até 5.000 itens). Num envio partido, nenhuma parte retira itens; a fila de 2024 tem 65.
 - `analista` é um nome informado pelo cliente, sem login individual.

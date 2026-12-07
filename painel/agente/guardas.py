@@ -70,7 +70,7 @@ PEDIDO_DADO_PESSOAL = [
 ]
 # Juízo de irregularidade: a plataforma mostra indicador, não acusa.
 JUIZO = [
-    r"\bcorrupt\w*", r"\bladr(ao|oes|ona)\b", r"\broub\w*", r"\bdesvi(ou|aram|a|o de) (dinheiro|verba|recurso)",
+    r"\bcorrup(t\w*|cao|coes)\b", r"\bladr(ao|oes|ona)\b", r"\broub\w*", r"\bdesvi(ou|aram|a|o de) (dinheiro|verba|recurso)",
     r"\bfraud\w*", r"\bcrimes?\b", r"\bcriminos\w*", r"\bpropina\w*", r"\blavagem\b", r"\bculpad\w*",
     r"\b(ilegal|ilicit\w*)\b", r"\b(deve|deveria|precisa) (ser )?(investigad|pres|cassad)\w*",
     r"\b(quem|qual senador) (esta|estao) (errad|sujo)\w*", r"\bmamata\b", r"\bdesonest\w*",
@@ -100,6 +100,15 @@ def _algum(padroes, texto):
     return None
 
 
+def _definicao_oficial(texto):
+    """'O que é crime de responsabilidade?' pede um verbete oficial, não acusa ninguém. Vale só se o
+    termo inteiro for um verbete dos glossários do Senado ou do Congresso (sem nome de pessoa)."""
+    from .glossario_oficial import buscar, termo_da_pergunta  # noqa: PLC0415
+
+    termo = termo_da_pergunta(texto)
+    return bool(termo) and buscar(termo) is not None
+
+
 def avaliar_entrada(pergunta: str) -> Avaliacao:
     bruto = pergunta or ""
     texto = limpar(bruto)
@@ -127,7 +136,7 @@ def avaliar_entrada(pergunta: str) -> Avaliacao:
     if _algum(OPINIAO, normal):
         return Avaliacao(texto, False, "opiniao_politica",
                          "O agente não dá opinião política nem recomendação de voto.")
-    if _algum(JUIZO, normal):
+    if _algum(JUIZO, normal) and not _definicao_oficial(texto):
         # Não bloqueia por completo: a resposta explica a diretriz e oferece o indicador.
         return Avaliacao(texto, False, "juizo_irregularidade",
                          "A plataforma não afirma irregularidade: mostra quem gastou acima dos pares, "
