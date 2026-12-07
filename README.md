@@ -7,6 +7,8 @@ média é um indicador para verificar, não uma acusação.
 
 **Documentação completa:** https://danilonavess.github.io/inflow/docs/intro (fonte em [`docs/`](docs/)).
 
+**Painel publicado:** https://mandato-aberto-painel.vercel.app
+
 ## Executar do zero
 
 Requer Docker, Docker Compose e GNU Make.

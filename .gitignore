@@ -1,6 +1,7 @@
 # Environment Variables
 .env
 *.env.local
+.vercel/
 
 # Python
 __pycache__/
