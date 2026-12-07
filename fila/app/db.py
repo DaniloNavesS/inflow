@@ -13,11 +13,15 @@ CAMPOS_ITEM = (
     "media_pares_partido", "desvio_percentual_partido", "media_pares_uf", "desvio_percentual_uf", "limiar",
 )
 COLUNAS_SAIDA = ("item_id, " + ", ".join(CAMPOS_ITEM)
-                 + ", status, lote_id, recebido_em, atualizado_em, retirado_em")
+                 + ", status, lote_id, recebido_em, atualizado_em, retirado_em, lote_retirada")
 
 
-class LoteVazio(Exception):
-    """Lote sem itens para um ano que ainda tem itens ativos: retiraria a fila inteira."""
+class ListaVaziaRecusada(Exception):
+    """ADR 0006, condição 2: lista completa vazia com itens ativos no destino."""
+
+    def __init__(self, ano, ativos):
+        super().__init__(f"{ativos} item(ns) ativo(s) em {ano}")
+        self.ano, self.ativos = ano, ativos
 
 
 def conectar():
@@ -58,20 +62,23 @@ _NUMERICOS = {"valor_total", "media_pares_partido", "desvio_percentual_partido",
               "desvio_percentual_uf", "limiar"}
 
 
-def aplicar_lote(cur, lote_id: str, ano: int, itens: list[dict]) -> dict:
-    """Concilia a fila de um ano pela chave (senador, ano, mês), como decidido na ADR 0006.
+def aplicar_lote(cur, lote_id: str, itens: list[dict], ano: int | None = None, lista_completa: bool = False) -> dict:
+    """Upsert por (senador, ano, mês). Reenviar o mesmo lote não muda nada; o status e as ações do
+    analista nunca são tocados pelo envio.
 
-    O item novo entra, o que mudou é atualizado e o item ativo do ano que não veio é retirado, sem
-    ser apagado. O status e as ações do analista nunca são tocados pelo envio, e reenviar o mesmo
-    lote não muda nada.
+    Com lista_completa (ADR 0006), o lote é a fila inteira do ano: o item ativo do ano que não veio
+    é marcado como retirado (nunca apagado) e o que voltou é reativado, com o movimento registrado.
+    Lista completa vazia com itens ativos no ano é recusada (ListaVaziaRecusada).
     """
-    # Um lote por vez: dois envios simultâneos poderiam retirar o que o outro acabou de gravar.
+    # Um lote por vez (ADR 0006): o envio do pipeline e o reenvio de hora em hora podem chegar juntos,
+    # e uma lista completa retiraria o que o outro lote acabou de gravar. A trava dura até o commit.
     cur.execute("SELECT pg_advisory_xact_lock(hashtext('fila_verificacao.lote'))")
-    if not itens:
-        cur.execute("SELECT EXISTS (SELECT 1 FROM fila_verificacao.item WHERE ano = %s AND retirado_em IS NULL)"
-                    " AS tem_ativos", (ano,))
-        if cur.fetchone()["tem_ativos"]:
-            raise LoteVazio(ano)
+    if lista_completa and not itens:
+        cur.execute("SELECT count(*) AS ativos FROM fila_verificacao.item WHERE ano = %s AND retirado_em IS NULL",
+                    (ano,))
+        ativos = cur.fetchone()["ativos"]
+        if ativos:
+            raise ListaVaziaRecusada(ano, ativos)
     inseridos = atualizados = 0
     for item in itens:
         valores = [item[c] for c in CAMPOS_ITEM]
@@ -82,9 +89,8 @@ def aplicar_lote(cur, lote_id: str, ano: int, itens: list[dict]) -> dict:
             ON CONFLICT (senador_id, ano, mes) DO UPDATE SET
                 {', '.join(f'{c} = EXCLUDED.{c}' for c in CAMPOS_ITEM[3:])},
                 hash_payload = EXCLUDED.hash_payload, lote_id = EXCLUDED.lote_id,
-                atualizado_em = CURRENT_TIMESTAMP, retirado_em = NULL
+                atualizado_em = CURRENT_TIMESTAMP
             WHERE fila_verificacao.item.hash_payload IS DISTINCT FROM EXCLUDED.hash_payload
-               OR fila_verificacao.item.retirado_em IS NOT NULL
             RETURNING (xmax = 0) AS inserido
             """,
             valores + [hash_item(item), lote_id],
@@ -93,22 +99,43 @@ def aplicar_lote(cur, lote_id: str, ano: int, itens: list[dict]) -> dict:
         if linha is not None:
             inseridos += linha["inserido"]
             atualizados += not linha["inserido"]
-    cur.execute(
-        """
-        UPDATE fila_verificacao.item i
-        SET retirado_em = CURRENT_TIMESTAMP, lote_id = %s, atualizado_em = CURRENT_TIMESTAMP
-        WHERE i.ano = %s AND i.retirado_em IS NULL
-          AND NOT EXISTS (SELECT 1 FROM unnest(%s::int[], %s::int[]) AS l(senador_id, mes)
-                          WHERE l.senador_id = i.senador_id AND l.mes = i.mes)
-        """,
-        (lote_id, ano, [i["senador_id"] for i in itens], [i["mes"] for i in itens]),
-    )
-    return {"lote_id": lote_id, "recebidos": len(itens), "inseridos": inseridos, "atualizados": atualizados,
-            "inalterados": len(itens) - inseridos - atualizados, "retirados": cur.rowcount}
+    retirados = reativados = 0
+    if lista_completa:
+        chaves = [(item["senador_id"], item["mes"]) for item in itens]
+        if chaves:
+            cur.execute(
+                """UPDATE fila_verificacao.item SET retirado_em = NULL, lote_retirada = NULL
+                   WHERE ano = %s AND retirado_em IS NOT NULL AND (senador_id, mes) IN %s
+                   RETURNING item_id""",
+                (ano, tuple(chaves)),
+            )
+            voltaram = [linha["item_id"] for linha in cur.fetchall()]
+        else:
+            voltaram = []
+        cur.execute(
+            """UPDATE fila_verificacao.item SET retirado_em = CURRENT_TIMESTAMP, lote_retirada = %s
+               WHERE ano = %s AND retirado_em IS NULL
+                 AND (senador_id, mes) NOT IN (SELECT s, m FROM unnest(%s::int[], %s::int[]) AS t(s, m))
+               RETURNING item_id""",
+            (lote_id, ano, [s for s, _ in chaves], [m for _, m in chaves]),
+        )
+        sairam = [linha["item_id"] for linha in cur.fetchall()]
+        for evento, ids in (("REATIVADO", voltaram), ("RETIRADO", sairam)):
+            for item_id in ids:
+                cur.execute("INSERT INTO fila_verificacao.movimento (item_id, evento, lote_id) VALUES (%s, %s, %s)",
+                            (item_id, evento, lote_id))
+        retirados, reativados = len(sairam), len(voltaram)
+    return {"lote_id": lote_id, "recebidos": len(itens), "inseridos": inseridos,
+            "atualizados": atualizados, "inalterados": len(itens) - inseridos - atualizados,
+            "retirados": retirados, "reativados": reativados}
 
 
-def listar_itens(cur, status=None, ano=None, limite=50, deslocamento=0, incluir_retirados=False):
-    onde, params = ([] if incluir_retirados else ["retirado_em IS NULL"]), []
+def listar_itens(cur, status=None, ano=None, limite=50, deslocamento=0, situacao="ativos"):
+    onde, params = [], []
+    if situacao == "ativos":
+        onde.append("retirado_em IS NULL")
+    elif situacao == "retirados":
+        onde.append("retirado_em IS NOT NULL")
     if status:
         onde.append("status = %s")
         params.append(status)
@@ -135,6 +162,12 @@ def obter_item(cur, item_id, travar=False):
 def listar_acoes(cur, item_id):
     cur.execute("""SELECT acao_id, item_id, resultado, analista, observacao, registrada_em
                    FROM fila_verificacao.acao WHERE item_id = %s ORDER BY registrada_em, acao_id""", (item_id,))
+    return cur.fetchall()
+
+
+def listar_movimentos(cur, item_id):
+    cur.execute("""SELECT evento, lote_id, registrado_em FROM fila_verificacao.movimento
+                   WHERE item_id = %s ORDER BY registrado_em, movimento_id""", (item_id,))
     return cur.fetchall()
 
 

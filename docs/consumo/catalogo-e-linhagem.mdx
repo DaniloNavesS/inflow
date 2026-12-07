@@ -1,0 +1,181 @@
+---
+title: Catálogo e linhagem
+---
+
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
+# Catálogo e linhagem
+
+O catálogo descreve cada tabela e coluna da plataforma: o que significa, de onde vem, que testes a
+protegem e quem a consome. A linhagem mostra o caminho de um dado da API pública do Senado até o
+painel, o agente e a fila de verificação. Esta página explica como usar os dois e segue uma coluna,
+o gasto mensal do senador, do painel até a resposta original da API.
+
+## Onde está
+
+<a href={useBaseUrl('/catalogo/')} target="_blank">Abrir o catálogo
+publicado</a>. É o `dbt docs` num HTML único, gerado a cada deploy do site pelo workflow
+`deploy-docs.yml`. No canto inferior direito, o botão de grafo mostra a linhagem de qualquer nó.
+
+Para gerar localmente (precisa de Docker):
+
+```bash
+make catalogo   # gera documentation/static/catalogo/index.html
+make docs       # serve o site; o catálogo fica em /catalogo/
+```
+
+`make catalogo` sobe um PostgreSQL descartável com o esquema de `scripts/sql/oltp`, roda
+`dbt build` com a origem vazia e `dbt docs generate --static`. O catálogo publicado descreve a
+**estrutura**, não os dados da base real: ele não mostra contagens de linhas nem estatísticas. Com a
+base real carregada, `make models-docs` gera o catálogo dela em `analytics/dbt/target/`
+([Modelagem dbt](../analitica/modelagem-dbt.mdx#consumo-e-catálogo)).
+
+## O que o catálogo cobre
+
+| Camada | O que é | Onde está o metadado |
+|---|---|---|
+| Fonte pública | APIs do Senado e Diário do Senado Federal | `meta.origem_publica` de cada fonte do dbt; [Fontes e endpoints](../negocio/fontes-e-endpoints.mdx) |
+| Bronze | Resposta original de cada chamada, em `bronze.raw_payloads` | `meta.bronze` de cada fonte (o `entity_type` a filtrar); esta página |
+| OLTP | Tabelas `oltp.*` gravadas pela ingestão | Fontes do dbt (`analytics/dbt/models/sources.yml`): descrição, job de ingestão, contrato de colunas |
+| Staging e intermediate | Views que renomeiam, tipam e derivam chaves | `schema.yml` de cada pasta em `analytics/dbt/models/` |
+| Marts | Fatos, dimensões e métricas de gestão em `analytics_marts` | `analytics/dbt/models/marts/schema.yml` |
+| Consumo | Painel, agente e fila de verificação | Exposições do dbt (`analytics/dbt/models/exposures.yml`) |
+
+No grafo do catálogo, o caminho começa na fonte `oltp` e termina nas três exposições. As duas
+camadas antes do OLTP não são nós do dbt: a fonte pública e o Bronze aparecem nas descrições e no
+`meta` de cada fonte, e a seção abaixo mostra como chegar até eles.
+
+## Uma coluna, do painel à API
+
+A coluna seguida é `valor_total` da **pergunta central** do painel: o gasto do senador num mês, que
+aparece em "Detalhe mensal" e é comparado à média dos pares. É também o `valor_total` de cada item
+da fila de verificação.
+
+```text
+API do Senado                     /senadores/despesas_ceaps/{ano} → campo valorReembolsado
+  │ ingestion/src/jobs/expenses.py (guarda a resposta inteira antes de tratar)
+  ▼
+bronze.raw_payloads               payload (JSON), entity_type = 'expenses'
+  │ mesmo job: vazio → 0, negativo → 0
+  ▼
+oltp.despesas                     valor NUMERIC(14,2), uma linha por lançamento
+  │ dbt: cópia sem transformação
+  ▼
+stg_despesas → int_despesas → fct_despesas      valor
+  │ sum(valor) por senador, mês e categoria
+  ▼
+agg_despesas_mensais              valor_total
+  │ sum(valor_total) por senador e mês
+  ▼
+fct_despesas_mensais              valor_total (+ partido e UF da competência)
+  │ cópia; média dos pares calculada ao lado
+  ▼
+gestao_comparacao_despesas_mensais   valor_total, media_pares_partido, desvio_percentual_partido
+  │
+  ├─► painel: painel/consultas.py, comparacao_mensal e comparacao_resumo
+  ├─► agente: painel/agente/ferramentas.py
+  └─► fila de verificação: ETL reverso → API da fila
+```
+
+| Etapa | Onde | O que acontece com o valor | O que protege |
+|---|---|---|---|
+| 1. API | `GET https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/despesas_ceaps/{ano}` | Lista de lançamentos; o valor é `valorReembolsado` | — |
+| 2. Bronze | `bronze.raw_payloads` (`ingestion/src/bronze/raw.py`) | A resposta inteira é guardada como JSON canônico, com SHA-256. Resposta igual não gera linha nova, só atualiza `last_seen_at` | Unicidade de `(source_url, content_sha256)` |
+| 3. OLTP | `oltp.despesas.valor` (`ingestion/src/jobs/expenses.py`) | Vazio vira 0; negativo vira 0; arredonda para 2 casas. Lançamento sem `id`, `codSenador` ou `data`, ou sem fornecedor, **não entra** | `CHECK (valor >= 0)`, chave `id`; contrato de esquema e volume mínimo na fonte do dbt |
+| 4. Staging, intermediate, fato | `stg_despesas`, `int_despesas`, `fct_despesas` | Nenhuma: o valor é copiado | `reconciliacao_despesas` (OLTP × fato, por id e valor); `not_null` e faixa de 0 a 1 milhão |
+| 5. Agregado mensal por categoria | `agg_despesas_mensais.valor_total` | `sum(valor)` por senador, ano, mês e categoria | `reconciliacao_mensal`; `volume_igual` |
+| 6. Mensal por senador | `fct_despesas_mensais.valor_total` | Soma das categorias; mês sem lançamento não vira zero | Unicidade de senador × mês |
+| 7. Comparação | `gestao_comparacao_despesas_mensais.valor_total` | Cópia. Ao lado, `media_pares_partido` e `media_pares_uf` excluem o próprio senador | `reconciliacao_comparacao_mensal` (OLTP × comparação); `medias_pares_origem` (média recalculada direto do OLTP) |
+| 8. Painel | `painel/consultas.py` | Mostra só meses em exercício; formata em R$ | `make test-painel` |
+
+Os testes das etapas 4 a 7 rodam em todo `dbt build`. A etapa 3 não tem teste automático contra o
+Bronze; a consulta de reconciliação abaixo cobre essa lacuna.
+
+## Conferir na base
+
+Com a base carregada (`make ingestion && make models`), abra o `psql` com `make db-shell`. Troque o
+senador, o ano e o mês pelos da linha que você quer seguir no painel.
+
+**1. O valor no painel.** É a linha de "Detalhe mensal":
+
+```sql
+SELECT senador_id, ano, mes, valor_total, media_pares_partido, desvio_percentual_partido
+FROM analytics_marts.gestao_comparacao_despesas_mensais
+WHERE senador_id = 5672 AND ano = 2024 AND mes = 3;
+```
+
+**2. Os lançamentos que somam esse valor.** A soma de `valor` é igual ao `valor_total`:
+
+```sql
+SELECT despesa_id, tipo_despesa, valor
+FROM analytics_marts.fct_despesas
+WHERE senador_id = 5672 AND ano = 2024 AND mes = 3
+ORDER BY despesa_id;
+```
+
+**3. Os mesmos lançamentos no OLTP**, pelo id oficial do Senado:
+
+```sql
+SELECT id, valor, atualizado_em FROM oltp.despesas WHERE id IN (/* ids do passo 2 */);
+```
+
+**4. O lançamento na resposta original da API.** Troque o id pelo de um lançamento do passo 3. A
+linha mais recente (`last_seen_at`) é a que a ingestão usou por último:
+
+```sql
+SELECT r.id AS payload_id, r.source_url, r.last_seen_at, r.content_sha256,
+       item->>'valorReembolsado' AS valor_reembolsado
+FROM bronze.raw_payloads r
+CROSS JOIN LATERAL jsonb_array_elements(r.payload) AS item
+WHERE r.entity_type = 'expenses' AND r.ingestion_year = 2024
+  AND jsonb_typeof(r.payload) = 'array'
+  AND item->>'id' = '123456'
+ORDER BY r.last_seen_at DESC;
+```
+
+**5. A fonte pública.** Abra o `source_url` do passo 4 no navegador e procure o mesmo `id`. Se o
+Senado corrigiu o lançamento depois da carga, o valor publicado hoje pode diferir; o `content_sha256`
+prova o que foi recebido na data.
+
+**Reconciliação do Bronze com o OLTP.** Compara, para a resposta mais recente de cada ano, o valor da
+API (com a mesma regra da ingestão) com o valor gravado:
+
+```sql
+WITH ultimo AS (
+    SELECT DISTINCT ON (source_url) source_url, payload
+    FROM bronze.raw_payloads
+    WHERE entity_type = 'expenses' AND jsonb_typeof(payload) = 'array'
+    ORDER BY source_url, last_seen_at DESC
+), api AS (
+    SELECT (item->>'id')::bigint AS id,
+           round(greatest(coalesce(nullif(item->>'valorReembolsado', '')::numeric, 0), 0), 2) AS valor_api
+    FROM ultimo CROSS JOIN LATERAL jsonb_array_elements(payload) AS item
+)
+SELECT count(*) AS lancamentos_na_api,
+       count(o.id) AS encontrados_no_oltp,
+       count(*) FILTER (WHERE o.id IS NOT NULL AND o.valor <> a.valor_api) AS valor_diferente
+FROM api a LEFT JOIN oltp.despesas o USING (id);
+```
+
+O esperado é `valor_diferente = 0`. A diferença entre as duas primeiras colunas são os lançamentos
+que a ingestão descarta (sem senador, data ou fornecedor).
+
+## Limites
+
+- **Linhagem por coluna é manual.** O `dbt docs` mostra a linhagem entre tabelas. A linhagem de
+  coluna existe só para `valor_total`, nesta página.
+- **API e Bronze fora do grafo.** O Bronze não é fonte do dbt, porque nenhum modelo lê dele. A
+  ligação API → Bronze → OLTP está nas descrições e no `meta` das fontes, não em arestas do grafo.
+- **Catálogo sem dados.** O catálogo publicado vem de uma base vazia: tipos e descrições são os
+  reais, mas não há contagem de linhas.
+- **Outros consumidores do OLTP.** O lake (Parquet e Delta) e o CDC leem `oltp.despesas` fora do
+  dbt e não aparecem como exposições. Estão em [Lake](../ingestao/lake-parquet-e-delta.mdx) e
+  [CDC](../ingestao/cdc-e-semantica-de-entrega.md).
+
+## Como manter
+
+- Coluna ou modelo novo: descreva no `schema.yml` da pasta.
+- Tabela nova no OLTP: declare em `sources.yml` com `origem_publica`, `job_ingestao` e `bronze`.
+- Consulta do painel, do agente ou do ETL reverso passou a ler outro mart: atualize
+  `exposures.yml`. O teste `tests/modeling/test_exposicoes.py`, que roda em `make test-models`,
+  falha se as dependências declaradas diferirem das tabelas consultadas.

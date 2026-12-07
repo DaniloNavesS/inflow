@@ -12,7 +12,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Path, Query, Respon
 from fastapi.responses import JSONResponse
 
 from . import db
-from .schemas import (AcaoEntrada, AcaoSaida, ItemDetalhe, LoteEntrada, PaginaItens, ResumoLote, Status)
+from .schemas import (AcaoEntrada, AcaoSaida, ItemDetalhe, LoteEntrada, PaginaItens, ResumoLote, Situacao, Status)
 
 app = FastAPI(
     title="Fila de verificação — destino do ETL reverso",
@@ -55,24 +55,32 @@ def saude():
 @app.put("/v1/lotes/{lote_id}", response_model=ResumoLote, tags=["envio (ETL reverso)"],
          dependencies=[Depends(exige_envio)])
 def receber_lote(lote: LoteEntrada, lote_id: str = Path(description="Identifica a execução do ETL")):
-    """Recebe a fila completa de um ano. Idempotente: reenviar o mesmo lote não duplica nem altera o
-    que já foi registrado. O item ativo do ano que não vier é retirado, sem perder status nem ações."""
+    """Idempotente: reenviar o mesmo lote não duplica nem altera o que já foi registrado.
+
+    Com `lista_completa` e `ano` (ADR 0006): o que estava ativo no ano e não veio é retirado, sem
+    apagar o status nem as ações do analista; o que voltou é reativado. Uma lista completa vazia é
+    recusada (409) se ainda houver itens ativos no ano.
+    """
     if not LOTE_ID.match(lote_id):
         raise HTTPException(status_code=422, detail="lote_id deve ter letras, dígitos e . _ : - (até 100).")
     try:
         with db.transacao() as cur:
-            return db.aplicar_lote(cur, lote_id, lote.ano, [i.model_dump() for i in lote.itens])
-    except db.LoteVazio:
-        raise HTTPException(status_code=409, detail="Lote vazio para um ano com itens ativos: retiraria a fila "
-                                                    "inteira. Confira os marts antes de reenviar.") from None
+            return db.aplicar_lote(cur, lote_id, [i.model_dump() for i in lote.itens],
+                                   ano=lote.ano, lista_completa=lote.lista_completa)
+    except db.ListaVaziaRecusada as erro:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Lista completa vazia recusada: o destino tem {erro.ativos} item(ns) ativo(s) em {erro.ano}. "
+                   "Uma fila vazia de verdade é improvável; confira a origem antes de reenviar.",
+        ) from None
 
 
 @app.get("/v1/itens", response_model=PaginaItens, tags=["analista"], dependencies=[Depends(exige_analista)])
 def listar(status: Status | None = None, ano: int | None = Query(default=None, ge=2000, le=2100),
            limite: int = Query(default=50, ge=1, le=200), deslocamento: int = Query(default=0, ge=0),
-           incluir_retirados: bool = Query(default=False, description="Traz também os itens que saíram da fila")):
+           situacao: Situacao = Query(default="ativos", description="ativos (na fila), retirados ou todos")):
     with db.transacao() as cur:
-        total, itens = db.listar_itens(cur, status, ano, limite, deslocamento, incluir_retirados)
+        total, itens = db.listar_itens(cur, status, ano, limite, deslocamento, situacao)
     return PaginaItens(total=total, itens=itens)
 
 
@@ -83,7 +91,7 @@ def detalhar(item_id: int):
         item = db.obter_item(cur, item_id)
         if item is None:
             raise HTTPException(status_code=404, detail="Item não encontrado.")
-        return {**item, "acoes": db.listar_acoes(cur, item_id)}
+        return {**item, "acoes": db.listar_acoes(cur, item_id), "movimentos": db.listar_movimentos(cur, item_id)}
 
 
 @app.post("/v1/itens/{item_id}/acoes", response_model=AcaoSaida, status_code=201, tags=["analista"],

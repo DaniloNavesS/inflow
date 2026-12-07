@@ -1,0 +1,29 @@
+# Blueprint do Render para o painel (docs/consumo/deploy.md). Só o painel vai para a nuvem; o
+# banco é o Postgres do Neon, abastecido por `make publicar-marts` a partir da máquina local.
+services:
+  - type: web
+    runtime: docker
+    name: mandato-aberto-painel
+    plan: free
+    # Mesma região do banco no Neon (AWS us-east-1), para cada consulta não cruzar o continente.
+    region: virginia
+    branch: main
+    dockerfilePath: ./painel/Dockerfile
+    dockerContext: .
+    healthCheckPath: /_stcore/health
+    autoDeployTrigger: commit
+    envVars:
+      # URL do papel somente leitura no Neon, por exemplo
+      # postgresql://painel_leitura:SENHA@ep-xxx.us-east-1.aws.neon.tech/neondb
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+      - key: AGENTE_PROVEDOR
+        value: openai
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: AGENTE_MODELO_OPENAI
+        value: gpt-6-luna
+      - key: AGENTE_FUSO
+        value: America/Sao_Paulo

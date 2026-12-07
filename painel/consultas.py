@@ -15,14 +15,23 @@ CHAVES_FILTRO = ("anos", "partidos", "ufs", "senadores", "categorias")
 
 
 def conectar():
+    """Local: DB_HOST, DB_PORT... do Compose. Em deploy: DATABASE_URL, a URL do Postgres gerenciado.
+
+    DB_SSLMODE (por exemplo `require`) vale nos dois casos; Postgres na nuvem costuma exigir SSL.
+    """
+    extras = {"connect_timeout": 5,
+              "options": "-c statement_timeout=10000 -c default_transaction_read_only=on"}
+    if os.getenv("DB_SSLMODE"):
+        extras["sslmode"] = os.getenv("DB_SSLMODE")
+    if os.getenv("DATABASE_URL"):
+        return psycopg2.connect(os.getenv("DATABASE_URL"), **extras)
     return psycopg2.connect(
         host=os.getenv("DB_HOST", "postgres"),
         port=os.getenv("DB_PORT", "5432"),
         dbname=os.getenv("DB_NAME", "inflow_db"),
         user=os.getenv("DB_USER", "inflow_user"),
         password=os.getenv("DB_PASSWORD", "inflow_pass"),
-        connect_timeout=5,
-        options="-c statement_timeout=10000 -c default_transaction_read_only=on",
+        **extras,
     )
 
 
@@ -326,6 +335,61 @@ def comissoes_por_senador(filtros=None):
         ORDER BY g.comissoes_com_vigencia_confirmada DESC, s.nome
         """,
         f,
+    )
+
+
+def comissoes_do_senador(senador_id):
+    """Pergunta 7, detalhe: quais comissões o senador integra na data de referência do mart.
+
+    Mesma regra de gestao_comissoes_senador: só colegiados cujo nome começa por "Comissão" ou
+    "Subcomissão", vínculo sem fim ou com fim depois da data de referência. Vínculos sem data de
+    início saem com vigencia_confirmada = false (no mart, ficam fora da contagem e aparecem à parte).
+    """
+    return _consultar(
+        """
+        WITH referencia AS (
+            SELECT max(data_referencia) AS data_referencia FROM analytics_marts.gestao_comissoes_senador
+        )
+        SELECT c.comissao_id, c.sigla, c.nome, p.cargo, p.data_inicio, p.data_fim,
+               p.data_inicio IS NOT NULL AS vigencia_confirmada, r.data_referencia
+        FROM analytics_marts.fct_participacoes_comissao p
+        JOIN analytics_marts.dim_comissao c USING (comissao_id)
+        CROSS JOIN referencia r
+        WHERE p.senador_id = %(senador)s
+          AND (c.nome ILIKE 'comiss%%' OR c.nome ILIKE 'subcomiss%%')
+          AND (p.data_inicio IS NULL OR p.data_inicio <= r.data_referencia)
+          AND (p.data_fim IS NULL OR p.data_fim >= r.data_referencia)
+        ORDER BY vigencia_confirmada DESC, c.nome, p.cargo
+        """,
+        {"senador": int(senador_id)},
+    )
+
+
+def reunioes_da_comissao(comissao_id, limite=8):
+    """Últimas reuniões de uma comissão na agenda oficial do Senado (fct_reunioes_comissao)."""
+    return _consultar(
+        """
+        SELECT reuniao_id, sigla_comissao, nome_comissao, data_inicio, titulo, tipo, situacao, realizada,
+               local, url_pauta, url_resultado, url_ata, url_ecidadania
+        FROM analytics_marts.fct_reunioes_comissao
+        WHERE comissao_id = %(comissao)s
+        ORDER BY data_inicio DESC, reuniao_id DESC
+        LIMIT %(limite)s
+        """,
+        {"comissao": int(comissao_id), "limite": int(limite)},
+    )
+
+
+def pauta_das_reunioes(reuniao_ids):
+    """Itens de pauta (matéria e resultado) e finalidade das audiências das reuniões informadas."""
+    return _consultar(
+        """
+        SELECT reuniao_id, parte_ordem, item_ordem, parte, deliberativa, finalidade, item, resultado
+        FROM analytics_marts.fct_pauta_reuniao_comissao
+        WHERE reuniao_id = ANY(%(ids)s)
+        ORDER BY reuniao_id, parte_ordem, item_ordem
+        """,
+        {"ids": [int(i) for i in reuniao_ids]},
     )
 
 

@@ -8,16 +8,19 @@ sidebar_position: 4
 
 **Grupo:** 11 — Banco de Dados 2 / UnB
 
-**Atualizado em:** 6/12/2026
+**Atualizado em:** 7/12/2026
 
 ## Escopo
 
-Registro da **E4 — Plataforma completa, governada e defendida**, em continuidade à
-[Entrega 3](./03-entrega-3.mdx). A primeira versão registra a frente de **disponibilização dos
-dados e revisão das ADRs**, conduzida por **Vilmar Fagundes**: a
-[ADR 0006](../adr/0006-disponibilizacao-dos-dados-para-consumo.md) e a revisão dos gatilhos das
-ADRs 0001 a 0005. Registra também a implementação das três condições do ETL reverso, feita em
-conjunto por **Vilmar Fagundes**, **Yzabella Miranda** e **Manuella Valadares**.
+Registro da **E4: plataforma completa, governada e defendida**, em continuidade à
+[Entrega 3](./03-entrega-3.mdx). Esta primeira versão registra a frente da
+[ADR 0006](../adr/0006-disponibilizacao-dos-dados-para-consumo.md) e da revisão dos gatilhos das
+ADRs anteriores, conduzida por **Vilmar Fagundes**, e as três condições do ETL reverso que a ADR 0006
+impôs: as duas primeiras feitas por **Ana Luiza** e **Yzabella Miranda**, e o reenvio de hora em
+hora por **Vilmar Fagundes** e **Manuella Valadares**. As demais frentes resumem aqui os seus PRs, e
+cada integrante completa a própria seção. A seção de Ana Luiza registra o catálogo e a linhagem,
+o GPT no agente e o rascunho da retrospectiva. A retrospectiva do ciclo de vida fica na seção
+própria, ao final.
 
 O [enunciado da E4](https://github.com/UnB-BD2/PlanoEnsino/blob/main/_entregas/e4.md) pede que o
 dado chegue a quem decide, volte a um sistema em que alguém age, seja governado e tenha as decisões
@@ -30,10 +33,10 @@ defendidas. O checklist de aceite e a situação de cada item estão em
 |---|---|
 | Ana Luiza — @Ana-Luiza-SC | Reorganização da documentação em `docs/`, perguntas de gestão P1 a P4, página de entregas, agente de perguntas com guardas e autoavaliação ([PR #44](https://github.com/DaniloNavesS/inflow/pull/44)); catálogo e linhagem publicados; GPT como segundo provedor do agente; revisão do [PR #47](https://github.com/DaniloNavesS/inflow/pull/47); retrospectiva. |
 | Danilo Naves — @DaniloNavesS | A registrar pelo integrante. |
-| Yzabella Miranda — @redjsun | Destino do ETL reverso: API da fila de verificação, com upsert idempotente e registro da ação do analista ([PR #45](https://github.com/DaniloNavesS/inflow/pull/45)); correções do agente na revisão do PR #44; com Vilmar, retirada sem apagar do item que sai da fila, recusa de lista vazia e envio da fila do ano num só lote (condições da ADR 0006). |
-| Manuella Valadares — @manuvaladares | Envio do ETL reverso no Airflow, com repetição e lote idempotente ([PR #46](https://github.com/DaniloNavesS/inflow/pull/46)); com Vilmar, reenvio da fila de hora em hora (condição da ADR 0006). |
+| Yzabella Miranda — @redjsun | Destino do ETL reverso: API da fila de verificação, com upsert idempotente e registro da ação do analista ([PR #45](https://github.com/DaniloNavesS/inflow/pull/45)); correções do agente na revisão do PR #44; com Ana Luiza, retirada sem apagar do item que sai da fila e recusa de lista vazia (condições 1 e 2 da ADR 0006, [PR #49](https://github.com/DaniloNavesS/inflow/pull/49)). |
+| Manuella Valadares — @manuvaladares | Envio do ETL reverso no Airflow, com repetição e lote idempotente ([PR #46](https://github.com/DaniloNavesS/inflow/pull/46)); com Vilmar, reenvio da fila de hora em hora (condição 3 da ADR 0006). |
 | Victor Câmara — @victorcamaraa | LGPD, papéis com privilégio mínimo e teste de acesso negado ([PR #47](https://github.com/DaniloNavesS/inflow/pull/47), em revisão). |
-| Vilmar Fagundes — @VilmarFagundes | Levantamento do que faltava para a E4 e proposta de divisão das frentes; ADR 0006, com medição reproduzível da leitura e do ETL reverso; revisão dos gatilhos das ADRs 0001 a 0005, com nova medição onde dispararam; índice no agregado de fornecedores; implementação das três condições da ADR 0006, com Yzabella (API da fila e envio) e Manuella (agendamento). |
+| Vilmar Fagundes — @VilmarFagundes | Levantamento do que faltava para a E4 e proposta de divisão das frentes; ADR 0006, com medição reproduzível da leitura e do ETL reverso; revisão dos gatilhos das ADRs 0001 a 0005, com nova medição onde dispararam; índice no agregado de fornecedores; com Manuella, reenvio da fila de hora em hora (condição 3 da ADR 0006); trava de um lote por vez na API da fila. |
 | Yan Guimarães — @yanzin00 | Inventário de onde cada média é calculada, para a camada semântica, e esboço do roteiro da defesa ([PR #43](https://github.com/DaniloNavesS/inflow/pull/43), em revisão). |
 
 ## Semana de 23 a 29/11
@@ -66,11 +69,12 @@ No mesmo dia, revisou os gatilhos das ADRs 0001 a 0005 com `scripts/adr/revisao_
 repetiu o benchmark do lake com as 111.837 despesas da série 2020–2025. O gatilho da ADR 0005 levou
 a um índice novo no agregado de fornecedores, declarado no dbt.
 
-**Vilmar, Yzabella e Manuella** implementaram em conjunto as três condições da ADR 0006, na branch
-`feat/condicoes-adr0006`. **Vilmar e Yzabella** fizeram a API da fila retirar, sem apagar, o item
-que sai da fila e recusar a lista vazia, e o envio mandar a fila do ano num só lote. **Vilmar e
-Manuella** fizeram o DAG `inflow_etl_reverso` rodar de hora em hora. O envio real foi validado
-contra a API real, na base local.
+**Ana Luiza e Yzabella** implementaram as condições 1 e 2 da ADR 0006 ([PR #49](https://github.com/DaniloNavesS/inflow/pull/49)): a API da
+fila retira, sem apagar, o item que sai da fila e recusa a lista vazia, e o envio declara quando
+manda a fila completa do ano. **Vilmar e Manuella** fizeram o DAG `inflow_etl_reverso` rodar de hora
+em hora (condição 3), na branch `feat/condicoes-adr0006`. Na integração com a `develop`, **Vilmar**
+acrescentou a trava que faz a API gravar um lote por vez, porque o envio do pipeline e o de hora em
+hora podem chegar juntos.
 
 ### O que foi medido
 
@@ -86,12 +90,12 @@ contra a API real, na base local.
 | Benchmark do lake com 111.837 despesas | A partição por ano/mês continua sem vantagem em Parquet (19,7 ms contra 19,8 ms na agregação) |
 | Leitores durante 20 publicações no padrão do dbt | 14.601 leituras, nenhum erro e nenhuma resposta diferente |
 | Consulta "maiores fornecedores" do painel | 953 páginas sem índice; 170 com o índice novo, de 12 ms para 5 ms |
-| Condições da ADR 0006, com envio e API reais | Limiar de 50% para 60%: 13 itens retirados, com o status e a ação do analista intactos; de volta a 50%, os 13 voltaram; fila vazia recusada com `409`; 0 diferenças entre o mart e o destino |
-| Testes da API da fila e da orquestração | `make fila-test` com 28 testes (antes 21) e `make airflow-test` com 38 (antes 36) |
+| Condições da ADR 0006, com envio e API reais, no código integrado (7/12) | Limiar de 50% para 60%: 13 itens retirados, com o status e a ação do analista intactos; de volta a 50%, os 13 voltaram, com cada saída e volta em `movimentos`; fila vazia recusada com `409`; 0 diferenças entre o mart e o destino |
+| Testes da API da fila e da orquestração | `make fila-test` com 32 testes (antes 21) e `make airflow-test` com 39 (antes 36) |
 
 Os números descrevem a base local de 2024 e a série 2020–2025 nas datas indicadas. Os resultados
 completos estão nos arquivos de evidência de cada ADR e na
-[validação das condições](../consumo/fila-verificacao.md#validação-das-condições-da-adr-0006-em-06122026).
+[validação das condições](../consumo/fila-verificacao.md#validação-das-condições-da-adr-0006-em-07122026).
 
 ### O que surpreendeu ou exigiu ajuste
 
@@ -112,8 +116,12 @@ completos estão nos arquivos de evidência de cada ADR e na
 - Desde a ADR 0006, nenhum consumidor regular lê o lake: o painel, o agente e a fila leem os marts.
 - A validação do envio em 04/12 já mostrava a falta da condição 1: com o limiar de 60%, os 13
   itens que saíam da fila continuavam ativos no destino.
-- A divisão da fila em lotes de 5.000 itens é incompatível com a retirada, porque cada parte
-  retiraria o que está nas outras. Como um ano tem no máximo 972 itens, a divisão saiu do envio.
+- A divisão da fila em lotes de 5.000 itens não combina com a retirada, porque cada parte
+  retiraria o que está nas outras. O envio só declara a lista completa quando a fila cabe num lote;
+  um ano tem no máximo 972 itens.
+- As condições 1 e 2 foram implementadas duas vezes, em paralelo: por Ana Luiza e Yzabella, no
+  PR #49, e por Vilmar e Yzabella, na branch `feat/condicoes-adr0006`. Na integração ficou a do
+  PR #49, que já estava na `develop`; da branch entraram o reenvio de hora em hora e a trava.
 - Os testes da API usavam 2024, o ano da fila real. Com a retirada, um lote de teste retiraria a
   fila de verdade; os testes passaram para anos sem dado real.
 - O teste `test_fornecedor_pessoa_fisica_sai_sem_nome` falha na base local: um mesmo nome aparece
@@ -124,8 +132,11 @@ completos estão nos arquivos de evidência de cada ADR e na
 - Painel e agente leem os marts no PostgreSQL, com papel próprio de leitura.
 - O pipeline empurra a fila à API do destino, que concilia pela chave `(senador_id, ano, mes)` e
   preserva o registro de quem verifica.
-- Cada lote é a fila completa de um ano: o item ativo do ano que não vier é retirado, sem ser
-  apagado, e volta a ficar ativo se reaparecer.
+- O envio declara a fila completa de um ano (`lista_completa`): o item ativo do ano que não vier
+  é retirado, sem ser apagado, volta a ficar ativo se reaparecer, e cada saída e volta fica em
+  `movimentos`.
+- A API grava um lote por vez, para que dois envios ao mesmo tempo não retirem o que o outro
+  acabou de gravar.
 - A API recusa a lista vazia de um ano com itens ativos (`409`), e o envio falha sem gastar as
   tentativas; a fila vazia é enviada mesmo assim, para que a decisão fique num lugar só.
 - O DAG `inflow_etl_reverso` reenvia de hora em hora, aos 30 minutos, para cobrir a queda maior
@@ -161,23 +172,158 @@ completos estão nos arquivos de evidência de cada ADR e na
   `scripts/adr/revisao_gatilhos.py`; índice em
   `analytics/dbt/models/marts/agg_despesas_mensais_fornecedor_categoria.sql`.
 
-#### Condições da ADR 0006 — Vilmar, Yzabella e Manuella
+#### Condições da ADR 0006 — Ana Luiza, Yzabella, Vilmar e Manuella
 
-- [Retirada sem apagar e recusa de lista vazia](https://github.com/DaniloNavesS/inflow/commit/bf0303b)
-  e [envio da fila do ano num só lote](https://github.com/DaniloNavesS/inflow/commit/c4d22fd) —
-  Vilmar e Yzabella.
+- [Retirada sem apagar e recusa de lista vazia](https://github.com/DaniloNavesS/inflow/commit/52466ec),
+  integradas pelo [PR #49](https://github.com/DaniloNavesS/inflow/pull/49) — Ana Luiza e Yzabella.
 - [Reenvio de hora em hora](https://github.com/DaniloNavesS/inflow/commit/e191ee2) — Vilmar e
   Manuella.
-- [Validação das condições da ADR 0006](../consumo/fila-verificacao.md#validação-das-condições-da-adr-0006-em-06122026)
+- Trava de um lote por vez, em `fila/app/db.py`, com o teste `test_um_lote_por_vez` — Vilmar.
+- Implementação paralela das condições 1 e 2, substituída na integração pela do PR #49:
+  [API da fila](https://github.com/DaniloNavesS/inflow/commit/bf0303b) e
+  [envio](https://github.com/DaniloNavesS/inflow/commit/c4d22fd) — Vilmar e Yzabella.
+- [Validação das condições da ADR 0006](../consumo/fila-verificacao.md#validação-das-condições-da-adr-0006-em-07122026)
   e a seção "Implementação das condições" da
   [ADR 0006](../adr/0006-disponibilizacao-dos-dados-para-consumo.md#implementação-das-condições).
 
+## Ana Luiza
+
+### Atividades de 28 e 29/11
+
+- Reorganizou a documentação numa fonte única em `docs/`, sem perda de conteúdo, com a barra
+  lateral seguindo o ciclo de vida do dado.
+- Reescreveu as perguntas de gestão: P1 a P3 alimentam a fila de verificação e P4 mede o que
+  acontece com ela.
+- Criou a página [Entregas E1 a E4](../entregas.mdx), com a situação e a evidência de cada item.
+- Implementou o [agente de perguntas](../consumo/agente.mdx): ferramentas fixas sobre os marts,
+  guardas de entrada e autoavaliação da resposta. Integrado pelo PR #44.
+
+### Atividades de 06/12
+
+- **Catálogo e linhagem.** As fontes do dbt passaram a dizer de qual endpoint público, job de
+  ingestão e `entity_type` do Bronze vem cada tabela. Painel, agente e fila foram declarados como
+  exposições, e o grafo agora termina no consumo. `make catalogo` gera o `dbt docs` num HTML único,
+  e o workflow do site o publica em `/catalogo/`. A página
+  [Catálogo e linhagem](../consumo/catalogo-e-linhagem.mdx) segue `valor_total` do painel até o
+  campo `valorReembolsado` da API.
+- **GPT no agente.** O agente aceita a API da OpenAI além da do Claude (`AGENTE_PROVEDOR`), com o
+  `gpt-6-luna` como padrão, o mais barato das famílias GPT-6 e GPT-6.1.
+- **Revisão** do PR #47 (LGPD e papéis), com os papéis aplicados numa base descartável.
+
+### O que foi medido
+
+| Verificação | Resultado |
+|---|---|
+| `dbt build` com as descrições e as exposições | 226 nós (223 testes e modelos + 3 exposições), sem erro, em PostgreSQL 16 descartável |
+| `dbt build` e `dbt docs generate` com o papel `inflow_transformacao` do PR #47 | Os mesmos 226 nós, sem erro |
+| Exposições contra as consultas reais | `test_exposicoes.py` aprovado; falha ao remover uma dependência |
+| Reconciliação Bronze × OLTP (página de linhagem) | 0 valores diferentes na base sintética; falta rodar na base real |
+| Agente | 122 testes aprovados (93 anteriores + 29 dos clientes de LLM), sem banco e sem chave |
+| Site | Build do Docusaurus sem link quebrado; catálogo aberto no navegador |
+
+### O que surpreendeu ou exigiu ajuste
+
+- O `dbt docs` mostra a linhagem entre tabelas, não entre colunas. A linhagem de uma coluna
+  precisou ser escrita à mão.
+- O Bronze não é fonte do dbt, porque nenhum modelo lê dele. O caminho API → Bronze → OLTP ficou
+  nas descrições e no `meta` das fontes, não em arestas do grafo.
+- A retenção proposta no PR #47 apaga do Bronze a única cópia bruta de um ano que não é recarregado
+  há mais de um ano. Isso cortaria a linhagem até a resposta original; foi comentado no PR.
+- Não existe `gpt-6.1-luna`. O mais barato das famílias GPT-6 e GPT-6.1 é o `gpt-6-luna`.
+
+### O que foi decidido
+
+- Publicar o catálogo gerado de uma base vazia: ele descreve estrutura, não dados, e roda no
+  GitHub Actions sem chamar as APIs do Senado.
+- Um teste mantém as exposições iguais às tabelas que o painel, o agente e o ETL reverso consultam.
+- O GPT recebe as mesmas instruções e o mesmo esquema JSON, e a resposta passa pelas mesmas
+  checagens. O Claude continua padrão quando as duas chaves existem.
+
 ## Retrospectiva do ciclo de vida
 
-A cargo de Ana Luiza.
+*Rascunho para a discussão do squad.* Segue o caminho do dado, da origem ao consumo, e termina com
+o que levamos para os próximos projetos.
+
+### Origem (E1)
+
+- **O que decidimos:** PostgreSQL como SGBD e espelho CRUD normalizado da origem, com três
+  carimbos de tempo: evento, ingestão e processamento ([ADR 0001](../adr/0001-modelagem-do-sistema-de-origem.md)).
+- **O que funcionou:** a chave oficial do Senado em todas as tabelas. Ela sustentou o upsert
+  idempotente, o CDC, a reconciliação do dbt e agora a linhagem até a API.
+- **O que custou:** presença. As APIs não respondiam a "quem estava na sessão", e foi preciso ler
+  o Diário do Senado Federal. A cobertura continua parcial e precisa ser explicada em cada consumo.
+- **O que faríamos diferente:** decidir, antes de modelar, o que fazer com as perguntas que a
+  fonte não responde. Presença e votos (perguntas 5 e 6) seguem parciais até a E4.
+
+### Ingestão (E2)
+
+- **O que decidimos:** CDC com Debezium e Kafka sobre `oltp.despesas`, Delta para o que recebe
+  correções e Parquet para o resto, e janela mensal para dado atrasado
+  ([ADR 0002](../adr/0002-adotamos-cdc-via-debezium-sobre-recarga-periodica.md),
+  [ADR 0003](../adr/0003-consumo-analitico-duckdb-parquet-e-delta.md)).
+- **O que funcionou:** tornar o upsert condicional. Sem isso, toda recarga gerava eventos falsos
+  no CDC.
+- **O que custou:** o CDC foi demonstrado, mas nenhum consumidor leva os eventos à camada
+  analítica, que continua lendo snapshots completos. Três serviços (Zookeeper, Kafka e Connect)
+  para poucas mudanças por dia.
+- **O que faríamos diferente:** ligar o CDC a um consumidor real antes de adotar a infraestrutura,
+  ou ficar com a opção nula até a pergunta exigir cada mudança.
+
+### Camada analítica (E3)
+
+- **O que decidimos:** modelo dimensional em dbt no próprio PostgreSQL, com fato por lançamento,
+  agregados mensais, histórico SCD2 de fornecedor e contexto mensal de partido e UF
+  ([ADR 0004](../adr/0004-modelagem-dimensional-com-dbt.md)); índice e granularidade escolhidos
+  pelo plano de execução ([ADR 0005](../adr/0005-granularidade-da-fato-e-indice-por-plano-de-execucao.md)).
+- **O que funcionou:** testes de reconciliação contra o OLTP em todo `dbt build` e a prova de que
+  cada teste de qualidade detecta o defeito que promete. Eles pegaram erros que os PRs isolados não
+  mostravam.
+- **O que custou:** a primeira versão não respondia à pergunta central. Comparar com os pares
+  exigiu partido e UF **da competência**, e não os atuais. Também, dois PRs que passavam sozinhos
+  quebraram juntos (o `smallint` em `generate_series`), e um merge corrompeu o `docker-compose.yml`
+  sem conflito textual.
+- **O que faríamos diferente:** escrever a pergunta com o denominador antes do modelo, e rodar a
+  integração (`make clean && make test` do zero) a cada merge na `develop`, não só no fim.
+
+### Consumo e governança (E4)
+
+- **O que decidimos:** painel e agente lendo os marts direto, e fila de verificação alimentada por
+  ETL reverso empurrado e idempotente (ADR 0006, em proposta).
+- **O que funcionou:** tratar o desvio como indicador, não acusação, em todos os consumidores: o
+  painel, o agente e a fila passam a mesma mensagem, e o agente reprova respostas que acusam.
+- **O que custou:** governança chegou por último. Até a E4, todos os serviços usavam o dono do
+  banco, e CPF completo na razão social chegava ao painel e ao lake. Catálogo e linhagem foram
+  reconstruídos depois, a partir do código.
+- **O que faríamos diferente:** descrever cada tabela e coluna no momento em que ela nasce, e criar
+  um papel por serviço junto com o serviço.
+
+### Gatilhos de revisão que dispararam
+
+Material para a revisão dos gatilhos (Vilmar). Cada item precisa ser confirmado:
+
+| ADR | Gatilho | Situação |
+|---|---|---|
+| 0003 | Repetir os dois layouts do lake quando a base real atingir 100 mil despesas | A série 2020–2025, com 111.837 despesas, foi carregada na E3 para medir a ADR 0005. Os layouts do lake não foram medidos de novo |
+| 0004 | Reavaliar reconstrução integral e incrementais com 100 mil despesas | Mesmo caso: a base de medição passou do limiar; a carga oficial (2024) tem cerca de 21,4 mil |
+| 0004 | Classificação de atipicidade exige fontes e denominadores próprios | A fila de P1 usa um limiar de 50% sobre a média dos pares. Ela não classifica atipicidade, mas chega perto; vale registrar por que o denominador atual basta |
+| 0001 | Migrar para insert-only se mais de 1% das despesas mudar entre cargas | Mensurável desde o upsert condicional da E2, mas nunca medido |
+| 0002 | Rever o CDC se a infraestrutura não se justificar pelo volume de eventos | Os eventos não têm consumidor na camada analítica (ver Ingestão) |
+
+### O que levamos
+
+- **Números mudam com a fonte.** 21.430, 21.449 e 21.453 despesas de 2024 em datas diferentes.
+  Todo número documentado precisa da data e do comando que o gerou.
+- **Do zero, num volume vazio.** Subir tudo do zero e rodar o pipeline inteiro encontrou erros
+  que os PRs isolados não mostravam (E2 e E3).
+- **Pergunta antes do modelo.** O que atrasou a E3 foi a pergunta, não a ferramenta.
+- **Governança é parte da construção.** Descrição, dono e papel de acesso custam pouco quando a
+  tabela nasce, e muito quando são reconstruídos no fim.
 
 ## Continuidade
 
-A ADR 0006 está aceita, e as três condições estão implementadas por Vilmar, Yzabella e Manuella e
-validadas na branch `feat/condicoes-adr0006`, a integrar por PR. Para o reenvio de hora em hora valer em operação, o
-DAG `inflow_etl_reverso` precisa ser despausado no Airflow, como o `inflow_pipeline`.
+Falta, para fechar a E4: integrar os PRs #43, #46 e #47 e a ADR 0006; publicar o catálogo pelo
+deploy da `main`; rodar a reconciliação Bronze × OLTP na base real; completar as seções de cada
+integrante; e discutir esta retrospectiva com o squad.
+
+A ADR 0006 está aceita, e as três condições estão integradas. Para o reenvio de hora em hora valer
+em operação, o DAG `inflow_etl_reverso` precisa ser despausado no Airflow, como o `inflow_pipeline`.

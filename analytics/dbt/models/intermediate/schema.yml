@@ -1,0 +1,23 @@
+version: 2
+models:
+  - name: int_despesas
+    description: >-
+      Lançamentos de `stg_despesas` com a chave de categoria (`md5(tipo_despesa)`) e a data
+      de calendário, nula quando a data fiscal é inválida. Uma linha por lançamento.
+    columns:
+      - name: valor
+        description: Cópia sem transformação de `stg_despesas.valor`.
+      - name: categoria_id
+        description: "`md5(tipo_despesa)`; liga à `dim_categoria_despesa`."
+  - name: int_comparacao_despesas_mensais
+    description: >-
+      Para cada senador e competência de `fct_despesas_mensais`, soma e conta os senadores do
+      mesmo partido e da mesma UF da competência que estavam em exercício e tiveram
+      lançamentos, e calcula a média dos pares excluindo o próprio senador.
+    columns:
+      - name: media_pares_partido
+        description: >-
+          `(soma do grupo - valor_total do senador) / (tamanho do grupo - 1)`. Nula se o
+          senador não é apto (fora de exercício ou partido não unívoco) ou não tem pares.
+      - name: media_pares_uf
+        description: Mesma regra de `media_pares_partido`, agrupando pela UF da competência.

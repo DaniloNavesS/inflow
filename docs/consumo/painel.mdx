@@ -40,26 +40,47 @@ O topo do painel mostra duas datas:
 As consultas ficam em cache por 5 minutos. A verificação de freshness com SLA pertence à frente de
 orquestração e ainda não está integrada ao painel.
 
-## Filtros
+## Páginas e navegação
 
-Ano, partido, UF, senador e categoria, na barra lateral. Sem seleção, o filtro considera todos os
-valores. Cada seção informa se usa o partido/UF **da competência** (histórico oficial de mandatos e
-filiações) ou o **atual** (cadastro do senador), e quais filtros não se aplicam a ela.
+O painel é um app de várias páginas (`painel/app.py` com `st.navigation` no topo; cada página em
+`painel/paginas/`). Não há filtro global: cada página mostra só os filtros que se aplicam a ela e
+diz se usa o partido/UF **da competência** (histórico oficial de mandatos e filiações) ou o **atual**
+(cadastro do senador). O assistente fica num balão flutuante, com o mascote, em todas as páginas, e
+também numa página própria.
 
-## Perguntas, visualizações e modelos
-
-| Aba | Pergunta | Visualização | Modelo em `analytics_marts` | Partido/UF |
+| Página | Pergunta | Visualização | Modelo em `analytics_marts` | Partido/UF |
 |---|---|---|---|---|
-| Gastos (CEAPS) | Central: gasto mensal e desvio da média do partido e da UF | Ranking da diferença acumulada; com um senador filtrado, série mensal contra as médias dos pares; detalhe mensal com estados | `gestao_comparacao_despesas_mensais` | Da competência |
-| Gastos (CEAPS) | 1: média mensal por senador | Ranking e tabela | `gestao_media_mensal` | Atual |
-| Gastos (CEAPS) | 4 e 10: média mensal por partido e por UF | Barras por grupo e competências fora do cálculo | `fct_despesas_mensais` | Da competência |
-| Gastos (CEAPS) | 11: categoria de maior gasto | Senadores por categoria vencedora e tabela com empates | `gestao_maior_categoria` | Atual |
-| Gastos (CEAPS) | Gasto mensal total | Série mensal | `agg_despesas_mensais` | Atual |
-| Gastos (CEAPS) | 13 (parcial): maiores fornecedores | Ranking de fornecedores | `agg_despesas_mensais_fornecedor_categoria`, `dim_fornecedor` | Atual |
-| Comissões e gabinete | 7: comissões por senador | Ranking e tabela com vínculos sem início | `gestao_comissoes_senador` | Atual |
-| Comissões e gabinete | 12: quantitativo de pessoal | Gabinete e escritório empilhados, por ano | `fct_estrutura_gabinete` | Atual |
-| Presença | 5 e 6 (parcial): presenças documentadas | Presenças por partido e cobertura do DSF | `gestao_presencas_documentadas`, `dim_sessao_plenaria`, `dim_documento_dsf` | Atual |
-| Pergunte ao agente | P1 a P3, pergunta central e contexto, em linguagem natural | Texto verificado, dados usados e caminho da resposta | os mesmos marts, via ferramentas fixas ([Agente](./agente.mdx)) | Da competência |
+| Início | Destaques do ano | Busca de senador, pergunta ao assistente, números do ano, partidos que mais gastam e quem mais gastou | os mesmos das páginas abaixo | Da competência (partidos) e atual (senadores) |
+| Partidos | 4 e 10: média mensal por partido e por UF | Ranking clicável dos grupos; competências fora do cálculo | `fct_despesas_mensais` | Da competência |
+| Partidos | Central: diferença para os pares, por senador do grupo | Tabela dos senadores do grupo escolhido, com gasto, média e diferença acumulada | `gestao_comparacao_despesas_mensais` | Da competência |
+| Partidos | 1: média mensal por senador | Tabela de todos os senadores, ordenada pelo gasto no ano | `gestao_media_mensal` | Atual |
+| Senadores | Central, para um senador | Gasto mês a mês contra as médias dos pares, detalhe mensal com estados, meses na fila, fornecedores, maior categoria, gabinete, presença e a lista das comissões que integra (nome, sigla, titular ou suplente, desde quando), com as reuniões recentes de cada comissão e o resumo pelo assistente | os mesmos marts, filtrados pelo senador; comissões em `fct_participacoes_comissao` e `dim_comissao` | Da competência (comparação) e atual (cadastro) |
+| Gastos | Gasto mensal total | Barras por competência | `agg_despesas_mensais` | Atual |
+| Gastos | 11: categoria de maior gasto | Senadores por categoria vencedora e tabela com empates | `gestao_maior_categoria` | Atual |
+| Gastos | 13 (parcial): maiores fornecedores | Tabela de fornecedores | `agg_despesas_mensais_fornecedor_categoria`, `dim_fornecedor` | Atual |
+| Fila de verificação | P1, P2 e P3 | Meses na fila (limite padrão de 50%, ajustável só na visualização), categorias e fornecedores desses meses | `gestao_comparacao_despesas_mensais` e os mesmos de P2 e P3 | Da competência |
+| Atuação | 7, 12, 5 e 6 (parcial) | Comissões (clicar num senador lista as comissões dele), quantitativo de pessoal e presenças documentadas, com a cobertura do DSF | `gestao_comissoes_senador`, `fct_estrutura_gabinete`, `gestao_presencas_documentadas` | Atual |
+| Privacidade e LGPD | Que dados aparecem, base legal, uso de IA e direitos do titular | Texto, com link no rodapé de todas as páginas | — | — |
+| Assistente (balão e página) | P1 a P3, pergunta central e contexto, em linguagem natural | Texto verificado, dados usados e caminho da resposta | os mesmos marts, via ferramentas fixas ([Agente](./agente.mdx)) | Da competência |
+
+### Pautas das comissões
+
+A agenda oficial das comissões entra pelo pipeline como qualquer outra fonte: `make agenda-comissoes`
+busca os últimos `AGENDA_COMISSOES_DIAS` dias (padrão 90) em `/comissao/agenda/{inicio}/{fim}.json`,
+guarda cada janela no Bronze (`entity_type = 'committee_agenda'`, sem o carimbo `Metadados.Versao`, que
+mudaria a cada consulta), grava `oltp.reunioes_comissao` e `oltp.pauta_reuniao_comissao`, e o dbt
+publica `fct_reunioes_comissao` e `fct_pauta_reuniao_comissao`. O painel só lê esses marts.
+
+Na seção "O que a comissão discutiu" do perfil, cada reunião mostra as partes, a finalidade, os itens
+votados com o resultado e os links oficiais. O botão **Pedir ao assistente um resumo** envia ao mesmo
+LLM do assistente só esses dados (`painel/pautas.py`), com instruções para não inventar, não acusar e
+não opinar; o modelo devolve o texto e os códigos das reuniões usadas, e os links são montados pelo
+painel a partir do banco. O resumo aparece com o aviso de que a IA pode errar e conta nos mesmos
+limites do assistente (por sessão, por hora e disjuntor de créditos). Sem chave de API, a seção mostra
+só as reuniões e os links.
+
+Clicar num partido mostra os senadores dele; clicar num senador em qualquer tabela abre o perfil
+(`/senador?senador=<id>`).
 
 ### Pergunta central
 
@@ -102,7 +123,7 @@ até que `make models-context CONTEXT_YEAR=<ano>` seja executado.
 
 Nas seções que usam o partido e a UF atuais, um senador que trocou de partido aparece inteiro no
 partido atual. O cadastro atual também tem grafias diferentes para o mesmo estado (por exemplo,
-`S/PART` no cadastro e `S/Partido` no contexto histórico), que aparecem como valores distintos no filtro.
+`S/PART` no cadastro e `S/Partido` no contexto histórico), que aparecem como valores distintos no filtro. Na exibição, os dois aparecem como "Sem partido".
 
 ## Testes
 
@@ -117,9 +138,15 @@ verificam:
 - reconciliação dos totais e das diferenças da pergunta central com o mart;
 - ausência de desvio em meses sem comparação, filtros de senador e de categoria;
 - fornecedores, comissões, gabinete e presença contra SQL direto nos marts;
-- renderização de todas as abas com o `AppTest` do Streamlit, sem exceção.
+- reuniões e pauta da comissão iguais aos marts da agenda, e o resumo de pautas com um cliente falso
+  (contexto só com dados oficiais, códigos inventados descartados, resposta vazia recusada);
+- lista de comissões de cada senador igual à contagem da pergunta 7 (comissões distintas e vínculos sem início);
+- renderização de todas as páginas e do perfil de um senador com o `AppTest` do Streamlit, sem exceção;
+- resposta do agente pela página do assistente.
 
 ## Telas
+
+As telas abaixo são da versão em abas da E3, antes da reorganização em páginas.
 
 ![Aba de gastos com o ranking da pergunta central](/img/painel/gastos.png)
 

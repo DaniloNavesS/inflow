@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 Resultado = Literal["SEM_INCONSISTENCIA", "JUSTIFICADO", "EM_ESCLARECIMENTO", "ENCAMINHADO"]
 Status = Literal["PENDENTE", "SEM_INCONSISTENCIA", "JUSTIFICADO", "EM_ESCLARECIMENTO", "ENCAMINHADO"]
+Situacao = Literal["ativos", "retirados", "todos"]
 MAX_ITENS_POR_LOTE = 5000
 
 
@@ -35,13 +36,24 @@ class ItemEntrada(BaseModel):
 
 
 class LoteEntrada(BaseModel):
-    """A fila completa de um ano (ADR 0006): o item ativo desse ano que não vier no lote é retirado.
-    Um ano tem no máximo 81 cadeiras x 12 meses, bem abaixo do limite de itens."""
+    """Um lote de itens. Com `lista_completa`, o lote é a fila inteira do `ano` (ADR 0006): o que
+    estava ativo nesse ano e não veio é retirado (sem apagar), e uma lista vazia é recusada se o
+    destino ainda tiver itens ativos. Sem `lista_completa`, o lote só insere e atualiza."""
 
     model_config = ConfigDict(extra="forbid")
 
-    ano: int = Field(ge=2000, le=2100)
     itens: list[ItemEntrada] = Field(max_length=MAX_ITENS_POR_LOTE)
+    ano: int | None = Field(default=None, ge=2000, le=2100)
+    lista_completa: bool = False
+
+    @model_validator(mode="after")
+    def _escopo_da_lista_completa(self):
+        if self.lista_completa:
+            if self.ano is None:
+                raise ValueError("lista_completa exige o ano da fila")
+            if any(i.ano != self.ano for i in self.itens):
+                raise ValueError("lista_completa: todos os itens precisam ser do ano informado")
+        return self
 
     @field_validator("itens")
     @classmethod
@@ -51,20 +63,15 @@ class LoteEntrada(BaseModel):
             raise ValueError("o lote repete a mesma competência de um senador")
         return itens
 
-    @model_validator(mode="after")
-    def _itens_do_ano_do_lote(self):
-        if any(i.ano != self.ano for i in self.itens):
-            raise ValueError("todo item deve ser do ano do lote")
-        return self
-
 
 class ResumoLote(BaseModel):
     lote_id: str
     recebidos: int
     inseridos: int
-    atualizados: int  # inclui o item retirado que voltou à fila
+    atualizados: int
     inalterados: int
-    retirados: int    # ativos do ano que não vieram no lote
+    retirados: int = 0
+    reativados: int = 0
 
 
 class AcaoEntrada(BaseModel):
@@ -111,11 +118,19 @@ class ItemSaida(BaseModel):
     lote_id: str
     recebido_em: datetime
     atualizado_em: datetime
-    retirado_em: datetime | None
+    retirado_em: datetime | None = None
+    lote_retirada: str | None = None
+
+
+class MovimentoSaida(BaseModel):
+    evento: Literal["RETIRADO", "REATIVADO"]
+    lote_id: str
+    registrado_em: datetime
 
 
 class ItemDetalhe(ItemSaida):
     acoes: list[AcaoSaida]
+    movimentos: list[MovimentoSaida] = []
 
 
 class PaginaItens(BaseModel):

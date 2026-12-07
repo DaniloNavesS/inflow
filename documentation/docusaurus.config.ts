@@ -18,12 +18,12 @@ const config: Config = {
   url: 'https://DaniloNavesS.github.io',
   // Set the /<baseUrl>/ pathname under which your site is served
   // For GitHub pages deployment, it is often '/<projectName>/'
-  baseUrl: process.env.DOCUSAURUS_BASE_URL ?? '/inflow/',
+  baseUrl: process.env.DOCUSAURUS_BASE_URL ?? '/mandato-aberto/',
 
   // GitHub pages deployment config.
   // If you aren't using GitHub pages, you don't need these.
   organizationName: 'DaniloNavesS', // Usually your GitHub org/user name.
-  projectName: 'inflow', // Usually your repo name.
+  projectName: 'mandato-aberto', // Usually your repo name.
 
   onBrokenLinks: 'throw',
 
@@ -43,7 +43,7 @@ const config: Config = {
           // Fonte única: a pasta docs/ na raiz do repositório (docs/adr, docs/diario...).
           path: '../docs',
           sidebarPath: './sidebars.ts',
-          editUrl: 'https://github.com/DaniloNavesS/inflow/tree/main/',
+          editUrl: 'https://github.com/DaniloNavesS/mandato-aberto/tree/main/',
         },
         blog: false,
         theme: {
@@ -64,7 +64,7 @@ const config: Config = {
         {type: 'docSidebar', sidebarId: 'plataforma', label: 'Plataforma', position: 'right'},
         {type: 'docSidebar', sidebarId: 'decisoes', label: 'Decisões (ADR)', position: 'right'},
         {type: 'docSidebar', sidebarId: 'squad', label: 'Squad', position: 'right'},
-        {href: 'https://github.com/DaniloNavesS/inflow', label: 'GitHub', position: 'right'},
+        {href: 'https://github.com/DaniloNavesS/mandato-aberto', label: 'GitHub', position: 'right'},
       ],
     },
     footer: {

@@ -46,6 +46,7 @@ models:
         description: CNPJ/CPF da origem; chave natural do fornecedor.
         tests: [unique, not_null]
   - name: dim_categoria_despesa
+    description: Uma linha por `tipo_despesa` distinto da CEAPS; a chave é `md5(tipo_despesa)`.
     tests:
       - esquema_esperado:
           arguments:
@@ -56,6 +57,7 @@ models:
       - name: tipo_despesa
         tests: [unique, not_null]
   - name: dim_calendario
+    description: Um dia por linha, da menor à maior data de competência ou de documento das despesas.
     tests:
       - esquema_esperado:
           arguments:
@@ -193,6 +195,9 @@ models:
                 to: ref('dim_calendario')
                 field: data_id
       - name: valor
+        description: >-
+          Valor líquido reembolsado do lançamento, em reais, sem transformação desde
+          `oltp.despesas.valor` (campo `valorReembolsado` da API).
         tests:
           - not_null
           - intervalo_valores:
@@ -230,6 +235,7 @@ models:
           - intervalo_valores:
               arguments: {minimo: 1}
       - name: valor_total
+        description: "`sum(fct_despesas.valor)` do senador na competência e categoria, em reais."
         tests:
           - not_null
           - intervalo_valores:
@@ -347,6 +353,73 @@ models:
               arguments:
                 to: ref('dim_comissao')
                 field: comissao_id
+  - name: fct_reunioes_comissao
+    description: >-
+      Reuniões das comissões do Senado na agenda oficial, uma linha por reunião e comissão, com data,
+      situação e os links oficiais de pauta, resultado, ata e e-Cidadania. Base do resumo de pautas
+      do painel.
+    tests:
+      - esquema_esperado:
+          arguments:
+            colunas:
+              reuniao_id: inteiro
+              comissao_id: inteiro
+              sigla_comissao: texto
+              nome_comissao: texto
+              data_inicio: instante
+              titulo: texto
+              tipo: texto
+              situacao: texto
+              realizada: booleano
+              local: texto
+              url_pauta: texto
+              url_resultado: texto
+              url_ata: texto
+              url_ecidadania: texto
+              timestamp_ingestao: instante
+              materializado_em: instante
+      - unicidade_combinada:
+          arguments:
+            colunas: [reuniao_id, comissao_id]
+    columns:
+      - name: reuniao_id
+        description: Código da reunião no Senado.
+        tests: [not_null]
+      - name: comissao_id
+        description: Código do colegiado, o mesmo de dim_comissao.comissao_id.
+        tests: [not_null]
+      - name: data_inicio
+        description: Data e hora da reunião (horário de Brasília).
+        tests: [not_null]
+  - name: fct_pauta_reuniao_comissao
+    description: >-
+      Itens de pauta das reuniões de comissão (matéria ou requerimento e resultado publicado) e a
+      finalidade das audiências públicas.
+    tests:
+      - esquema_esperado:
+          arguments:
+            colunas:
+              reuniao_id: inteiro
+              parte_ordem: inteiro
+              item_ordem: inteiro
+              parte: texto
+              deliberativa: booleano
+              finalidade: texto
+              item: texto
+              resultado: texto
+              timestamp_ingestao: instante
+              materializado_em: instante
+      - unicidade_combinada:
+          arguments:
+            colunas: [reuniao_id, parte_ordem, item_ordem]
+    columns:
+      - name: reuniao_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_reunioes_comissao')
+                field: reuniao_id
   - name: fct_estrutura_gabinete
     description: Um retrato de quantitativos por senador e ano da origem, sem identificar pessoas.
     tests:
@@ -661,6 +734,9 @@ models:
                 to: ref('dim_senador')
                 field: senador_id
       - name: valor_total
+        description: >-
+          Soma das categorias de `agg_despesas_mensais` do senador na competência, em reais.
+          Igual à soma de `fct_despesas.valor` do mesmo senador e mês.
         tests:
           - not_null
           - intervalo_valores:
@@ -712,6 +788,16 @@ models:
     columns:
       - name: mensal_id
         tests: [unique, not_null]
+      - name: valor_total
+        description: >-
+          Gasto do senador na competência, em reais, copiado de `fct_despesas_mensais`. É a
+          coluna "valor_total" da pergunta central do painel e da fila de verificação.
+      - name: diferenca_media_partido
+        description: "`valor_total - media_pares_partido`, em reais; nula quando não há média."
+      - name: acima_media_partido
+        description: "`valor_total > media_pares_partido`; nulo quando não há média."
+      - name: media_pares_uf
+        description: Mesma regra de `media_pares_partido`, com os pares da UF da competência.
       - name: status_comparacao_partido
         tests:
           - accepted_values:
