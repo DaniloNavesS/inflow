@@ -73,7 +73,7 @@ def api(resumo=None, erro=None):
         corpo = json.loads(requisicao.data)
         chamadas.append({"url": requisicao.full_url, "metodo": requisicao.get_method(),
                          "auth": requisicao.get_header("Authorization"), "itens": corpo["itens"],
-                         "timeout": timeout})
+                         "corpo": corpo, "timeout": timeout})
         if erro is not None:
             raise erro
         n = len(corpo["itens"])
@@ -144,6 +144,25 @@ class EtlReversoTests(unittest.TestCase):
         self.assertEqual(chamadas[0]["auth"], "Bearer token-envio")
         self.assertEqual(resumo["recebidos"], 1)
         self.assertEqual(resumo["lotes"], ["run-1"])
+
+    def test_single_batch_declares_the_whole_queue_of_the_year(self):
+        """ADR 0006: só com a fila inteira o destino pode retirar o que saiu e recusar lista vazia."""
+        abrir, chamadas = api()
+        resumo = self.etl.executar("run-1", env=ENV, conectar=lambda: Conexao([LINHA]), abrir=abrir)
+        self.assertEqual(chamadas[0]["corpo"]["lista_completa"], True)
+        self.assertEqual(chamadas[0]["corpo"]["ano"], resumo["ano"])
+
+    def test_empty_queue_is_still_sent_as_the_whole_queue(self):
+        abrir, chamadas = api()
+        self.etl.executar("run-1", env=ENV, conectar=lambda: Conexao([]), abrir=abrir)
+        self.assertEqual(chamadas[0]["corpo"], {"itens": [], "ano": chamadas[0]["corpo"]["ano"], "lista_completa": True})
+
+    def test_split_batches_never_declare_the_whole_queue(self):
+        abrir, chamadas = api()
+        self.etl.dividir = lambda itens: [itens[:1], itens[1:]]
+        self.etl.executar("run-1", env=ENV, conectar=lambda: Conexao([LINHA, {**LINHA, "mes": 8}]), abrir=abrir)
+        self.assertEqual(len(chamadas), 2)
+        self.assertTrue(all("lista_completa" not in c["corpo"] for c in chamadas))
 
     def test_destination_down_is_transient_so_airflow_retries(self):
         for erro in (urllib.error.URLError(ConnectionRefusedError()), TimeoutError(), http_error(503),

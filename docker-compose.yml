@@ -29,6 +29,7 @@ services:
       - ./scripts/sql/oltp/013_donos_finais.sql:/migrations/013_donos_finais.sql:roZ
       - ./scripts/sql/oltp/014_cdc_publication.sql:/migrations/014_cdc_publication.sql:roZ
       - ./scripts/sql/oltp/015_janela_despesas.sql:/migrations/015_janela_despesas.sql:roZ
+      - ./scripts/sql/oltp/016_agenda_comissoes.sql:/migrations/016_agenda_comissoes.sql:roZ
       - ./scripts/sql/monitoring/001_monitoring.sql:/docker-entrypoint-initdb.d/010_monitoring.sql:roZ
       - ./scripts/sql/bronze/001_raw_payloads.sql:/docker-entrypoint-initdb.d/020_bronze.sql:roZ
       - ./scripts/sql/fila/001_fila_verificacao.sql:/migrations/030_fila_verificacao.sql:roZ
@@ -67,6 +68,7 @@ services:
       RFB_CNPJ_MONTH: ${RFB_CNPJ_MONTH:-}
       CNPJ_OWNER_MAX_DEPTH: ${CNPJ_OWNER_MAX_DEPTH:-5}
       LATE_DATA_ALLOWED_MONTHS: ${LATE_DATA_ALLOWED_MONTHS:-2}
+      AGENDA_COMISSOES_DIAS: ${AGENDA_COMISSOES_DIAS:-90}
       CNPJ_CACHE_DIR: /cache/cnpj
     depends_on:
       postgres:
@@ -256,9 +258,13 @@ services:
       DB_USER: ${POSTGRES_USER:-inflow_user}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-inflow_pass}
       # Agente: sem chave, roda só com regras determinísticas (nenhum serviço pago é obrigatório).
+      AGENTE_PROVEDOR: ${AGENTE_PROVEDOR:-auto}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      AGENTE_LLM: ${AGENTE_LLM:-ligado}
       AGENTE_MODELO: ${AGENTE_MODELO:-claude-opus-5-5}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AGENTE_MODELO_OPENAI: ${AGENTE_MODELO_OPENAI:-gpt-6-luna}
+      AGENTE_LLM: ${AGENTE_LLM:-ligado}
+      AGENTE_FUSO: ${AGENTE_FUSO:-America/Sao_Paulo}
     depends_on:
       postgres:
         condition: service_healthy

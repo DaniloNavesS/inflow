@@ -44,3 +44,21 @@ CREATE TABLE IF NOT EXISTS fila_verificacao.acao (
 CREATE UNIQUE INDEX IF NOT EXISTS ux_fila_acao_chave
     ON fila_verificacao.acao (item_id, chave_idempotencia) WHERE chave_idempotencia IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ix_fila_acao_item ON fila_verificacao.acao (item_id, registrada_em);
+
+-- ADR 0006, condição 1: a competência que sai da fila é RETIRADA, nunca apagada. O item guarda
+-- quando e em qual lote saiu; o status e as ações do analista continuam como estavam. Se ela
+-- voltar à fila num lote seguinte, é reativada. O arquivo é reaplicado a cada migrate-fila, por isso
+-- as mudanças usam IF NOT EXISTS.
+ALTER TABLE fila_verificacao.item ADD COLUMN IF NOT EXISTS retirado_em TIMESTAMPTZ;
+ALTER TABLE fila_verificacao.item ADD COLUMN IF NOT EXISTS lote_retirada TEXT;
+CREATE INDEX IF NOT EXISTS ix_fila_item_ativos ON fila_verificacao.item (ano) WHERE retirado_em IS NULL;
+
+-- Histórico das entradas e saídas da fila: só se acrescenta, nunca se altera.
+CREATE TABLE IF NOT EXISTS fila_verificacao.movimento (
+    movimento_id BIGSERIAL PRIMARY KEY,
+    item_id BIGINT NOT NULL REFERENCES fila_verificacao.item(item_id),
+    evento TEXT NOT NULL CHECK (evento IN ('RETIRADO', 'REATIVADO')),
+    lote_id TEXT NOT NULL,
+    registrado_em TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS ix_fila_movimento_item ON fila_verificacao.movimento (item_id, registrado_em);

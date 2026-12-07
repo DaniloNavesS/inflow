@@ -3,11 +3,30 @@ version: 2
 # truncada ou com coluna removida/retipada, os modelos dependentes são pulados e os marts
 # da execução anterior não são sobrescritos. Só as colunas consumidas pelo staging entram
 # no contrato (permitir_extras), para não acoplar o dbt a colunas operacionais do OLTP.
+#
+# Descrições e `meta` levam o catálogo até antes do dbt: cada tabela diz de qual endpoint
+# público e de qual job da ingestão vem, e o payload original fica em bronze.raw_payloads.
+# Linhagem completa de uma coluna: docs/consumo/catalogo-e-linhagem.mdx.
 sources:
   - name: oltp
     schema: oltp
+    description: >-
+      Fonte transacional (E1) carregada por `make ingestion` a partir das APIs públicas do
+      Senado. Cada resposta original fica guardada em `bronze.raw_payloads` (JSON canônico
+      com SHA-256) antes de ser tratada e gravada aqui.
     tables:
       - name: despesas
+        description: >-
+          Um lançamento da CEAPS (cota parlamentar) por linha, com o id oficial do Senado.
+          Carregada por `ingestion/src/jobs/expenses.py` a partir de
+          `https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/despesas_ceaps/{ano}`;
+          o payload original fica em `bronze.raw_payloads` com `entity_type = 'expenses'`.
+        config:
+          meta:
+            origem_publica: https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/despesas_ceaps/{ano}
+            job_ingestao: ingestion/src/jobs/expenses.py
+            bronze: bronze.raw_payloads (entity_type = 'expenses')
+            ddl: scripts/sql/oltp/008_expenses.sql
         tests:
           - esquema_esperado:
               arguments:
@@ -27,8 +46,41 @@ sources:
                 minimo: despesas_min
         columns:
           - name: id
+            description: Id oficial do lançamento no Senado (campo `id` da API).
             tests: [unique, not_null]
+          - name: senador_id
+            description: Código do senador na API (campo `codSenador`).
+          - name: fornecedor_id
+            description: >-
+              Chave interna de `oltp.fornecedores`, resolvida pelo `cpfCnpj` da API
+              (`SEM_DOCUMENTO` quando vazio).
+          - name: data_despesa
+            description: >-
+              Data do documento fiscal (campo `data`). Se não for uma data válida, a ingestão
+              grava o dia 1 da competência.
+          - name: ano
+            description: Ano de competência (campo `ano`).
+          - name: mes
+            description: Mês de competência (campo `mes`).
+          - name: tipo_despesa
+            description: Categoria da despesa (campo `tipoDespesa`; `OUTRAS` quando vazio).
+          - name: valor
+            description: >-
+              Valor líquido reembolsado em reais, NUMERIC(14,2). Vem do campo
+              `valorReembolsado` da API; a ingestão grava 0 quando o campo vem vazio e
+              quando vem negativo.
+            config:
+              meta:
+                campo_origem: valorReembolsado
+                regra_ingestao: "vazio -> 0; negativo -> 0; arredondado para 2 casas"
       - name: fornecedores
+        description: >-
+          Fornecedores pagos pela CEAPS, um por documento (`cpfCnpj`) recebido; documento vazio vira `SEM_DOCUMENTO`.
+        config:
+          meta:
+            origem_publica: https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/despesas_ceaps/{ano}
+            job_ingestao: ingestion/src/jobs/expenses.py
+            bronze: bronze.raw_payloads (entity_type = 'expenses')
         tests:
           - esquema_esperado:
               arguments:
@@ -38,6 +90,13 @@ sources:
               arguments:
                 minimo: fornecedores_min
       - name: senadores
+        description: >-
+          Cadastro atual dos senadores (partido e UF atuais, sem histórico). Senadores citados só em despesas ou no DSF entram com cadastro mínimo.
+        config:
+          meta:
+            origem_publica: https://legis.senado.leg.br/dadosabertos/senador/lista/atual.json
+            job_ingestao: ingestion/src/jobs/senators.py
+            bronze: bronze.raw_payloads (entity_type = 'senators')
         tests:
           - esquema_esperado:
               arguments:
@@ -47,12 +106,26 @@ sources:
               arguments:
                 minimo: senadores_min
       - name: comissoes
+        description: >-
+          Comissões e subcomissões do Senado e do Congresso citadas nos vínculos dos senadores.
+        config:
+          meta:
+            origem_publica: https://legis.senado.leg.br/dadosabertos/senador/{codigo}/comissoes.json
+            job_ingestao: ingestion/src/jobs/committees.py
+            bronze: bronze.raw_payloads (entity_type = 'committees')
         tests:
           - esquema_esperado:
               arguments:
                 permitir_extras: true
                 colunas: {id: inteiro, sigla: texto, nome: texto, casa: texto}
       - name: participacoes_comissao
+        description: >-
+          Vínculos de cada senador com comissões, com cargo e vigência da origem.
+        config:
+          meta:
+            origem_publica: https://legis.senado.leg.br/dadosabertos/senador/{codigo}/comissoes.json
+            job_ingestao: ingestion/src/jobs/committees.py
+            bronze: bronze.raw_payloads (entity_type = 'committees')
         tests:
           - esquema_esperado:
               arguments:
@@ -65,7 +138,54 @@ sources:
                   data_inicio: data
                   data_fim: data
                   timestamp_ingestao: instante
+      - name: reunioes_comissao
+        description: >-
+          Reuniões das comissões publicadas na agenda oficial do Senado, uma linha por reunião e
+          comissão (reuniões conjuntas aparecem para cada colegiado), com os links oficiais de pauta,
+          resultado, ata e e-Cidadania.
+        config:
+          meta:
+            origem_publica: https://legis.senado.leg.br/dadosabertos/comissao/agenda/{inicio}/{fim}.json
+            job_ingestao: ingestion/src/jobs/committee_agenda.py (make agenda-comissoes)
+            bronze: bronze.raw_payloads (entity_type = 'committee_agenda')
+        tests:
+          - esquema_esperado:
+              arguments:
+                permitir_extras: true
+                colunas:
+                  reuniao_id: inteiro
+                  comissao_id: inteiro
+                  data_inicio: instante
+                  situacao: texto
+                  realizada: booleano
+                  url_pauta: texto
+      - name: pauta_reuniao_comissao
+        description: >-
+          Itens de pauta das reuniões de comissão e a finalidade das audiências públicas, com o
+          resultado publicado pelo Senado.
+        config:
+          meta:
+            origem_publica: https://legis.senado.leg.br/dadosabertos/comissao/agenda/{inicio}/{fim}.json
+            job_ingestao: ingestion/src/jobs/committee_agenda.py (make agenda-comissoes)
+            bronze: bronze.raw_payloads (entity_type = 'committee_agenda')
+        tests:
+          - esquema_esperado:
+              arguments:
+                permitir_extras: true
+                colunas:
+                  reuniao_id: inteiro
+                  parte_ordem: inteiro
+                  item_ordem: inteiro
+                  item: texto
+                  resultado: texto
       - name: estrutura_gabinete
+        description: >-
+          Quantitativo anual de pessoal e benefícios por senador, sem identificar servidores.
+        config:
+          meta:
+            origem_publica: https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/{codigo}/recursos-utilizados?ano={ano}
+            job_ingestao: ingestion/src/jobs/staff.py
+            bronze: bronze.raw_payloads (entity_type = 'staff')
         tests:
           - esquema_esperado:
               arguments:
@@ -81,6 +201,13 @@ sources:
                   imovel_funcional: booleano
                   atualizado_em: instante
       - name: sessao_plenaria
+        description: >-
+          Sessões plenárias cujo Registro de Comparecimento foi lido no Diário do Senado Federal (amostra, não a legislatura inteira).
+        config:
+          meta:
+            origem_publica: https://legis.senado.leg.br/diarios/BuscaPaginasDiario
+            job_ingestao: ingestion/src/jobs/attendance.py
+            bronze: bronze.raw_payloads (entity_type = 'dsf_document')
         tests:
           - esquema_esperado:
               arguments:
@@ -97,6 +224,13 @@ sources:
               arguments:
                 minimo: sessoes_min
       - name: documento_dsf
+        description: >-
+          Trecho do Diário do Senado Federal lido pelo parser, com páginas, SHA-256 e status (SUCESSO, PARCIAL ou FALHA).
+        config:
+          meta:
+            origem_publica: https://legis.senado.leg.br/diarios/BuscaPaginasDiario
+            job_ingestao: ingestion/src/jobs/attendance.py
+            bronze: bronze.raw_payloads (entity_type = 'dsf_document')
         tests:
           - esquema_esperado:
               arguments:
@@ -115,6 +249,13 @@ sources:
                   mensagem_parser: texto
                   atualizado_em: instante
       - name: registro_presenca
+        description: >-
+          Uma linha por nome encontrado no Registro de Comparecimento do DSF; não cria ausências.
+        config:
+          meta:
+            origem_publica: https://legis.senado.leg.br/diarios/BuscaPaginasDiario
+            job_ingestao: ingestion/src/jobs/attendance.py
+            bronze: bronze.raw_payloads (entity_type = 'dsf_document')
         tests:
           - esquema_esperado:
               arguments:

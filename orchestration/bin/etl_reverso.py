@@ -128,9 +128,15 @@ def dividir(itens, tamanho=MAX_ITENS_POR_LOTE):
     return [itens[i:i + tamanho] for i in range(0, len(itens), tamanho)] or [[]]
 
 
-def enviar_lote(url, token, lote_id, itens, abrir=urllib.request.urlopen):
-    """PUT /v1/lotes/{lote_id}. Devolve o resumo da API (inseridos, atualizados, inalterados)."""
-    corpo = json.dumps({"itens": itens}, ensure_ascii=False).encode("utf-8")
+def enviar_lote(url, token, lote_id, itens, abrir=urllib.request.urlopen, ano=None, lista_completa=False):
+    """PUT /v1/lotes/{lote_id}. Devolve o resumo da API (inseridos, atualizados, inalterados...).
+
+    Com lista_completa, o destino retira (sem apagar) o que saiu da fila do ano e recusa lista vazia
+    se ainda tiver itens ativos (ADR 0006)."""
+    payload = {"itens": itens}
+    if lista_completa:
+        payload.update({"ano": int(ano), "lista_completa": True})
+    corpo = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     requisicao = urllib.request.Request(
         f"{url}/v1/lotes/{lote_id}", data=corpo, method="PUT",
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {token}"},
@@ -159,7 +165,9 @@ def executar(run_id, env=None, conectar=None, abrir=urllib.request.urlopen):
               "recebidos": 0, "inseridos": 0, "atualizados": 0, "inalterados": 0}
     for numero, parte in enumerate(partes, start=1):
         lote_id = id_lote(run_id, numero, len(partes))
-        retorno = enviar_lote(cfg["url"], cfg["token"], lote_id, parte, abrir=abrir)
+        # Só um lote único é a fila inteira: em envios partidos, nenhuma parte retira itens.
+        retorno = enviar_lote(cfg["url"], cfg["token"], lote_id, parte, abrir=abrir,
+                              ano=cfg["ano"], lista_completa=len(partes) == 1)
         resumo["lotes"].append(lote_id)
         for chave in ("recebidos", "inseridos", "atualizados", "inalterados"):
             resumo[chave] += int(retorno.get(chave, 0))

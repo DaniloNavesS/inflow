@@ -1,0 +1,38 @@
+version: 2
+# Staging: uma view por tabela do OLTP, só renomeia e tipa. Não filtra linhas.
+# Descrições existem para o catálogo; os testes ficam nas fontes e nos marts.
+models:
+  - name: stg_despesas
+    description: >-
+      Lançamentos da CEAPS como vieram do OLTP, com `id` renomeado para `despesa_id`.
+      Acrescenta a competência (dia 1 do mês de `ano`/`mes`) e sinaliza datas fiscais fora de
+      2000–2100 sem excluir a linha.
+    columns:
+      - name: despesa_id
+        description: Id oficial do lançamento no Senado (`oltp.despesas.id`).
+      - name: valor
+        description: Cópia sem transformação de `oltp.despesas.valor` (reais, 2 casas).
+      - name: competencia
+        description: "`make_date(ano, mes, 1)`: mês a que o gasto pertence na prestação de contas."
+      - name: data_documento_valida
+        description: Verdadeiro quando `data_despesa` está entre 2000-01-01 e 2100-12-31.
+  - name: stg_fornecedores
+    description: Fornecedores do OLTP; `cnpj_cpf` vira `documento`.
+  - name: stg_senadores
+    description: Cadastro atual dos senadores; `partido` e `uf` viram `partido_atual` e `uf_atual`.
+  - name: stg_comissoes
+    description: Comissões do OLTP com `id` renomeado para `comissao_id`.
+  - name: stg_participacoes_comissao
+    description: Vínculos senador × comissão do OLTP, com cargo e vigência.
+  - name: stg_estrutura_gabinete
+    description: Quantitativo anual de pessoal e benefícios por senador.
+  - name: stg_sessoes_plenarias
+    description: Sessões plenárias lidas do Diário do Senado Federal.
+  - name: stg_documentos_dsf
+    description: Trechos do DSF lidos pelo parser, com proveniência e status.
+  - name: stg_registros_presenca
+    description: Registros de comparecimento extraídos do DSF, um por nome no documento.
+  - name: stg_reunioes_comissao
+    description: Reuniões de comissão da agenda oficial, renomeadas para o padrão do projeto.
+  - name: stg_pauta_reuniao_comissao
+    description: Itens de pauta e finalidade das audiências das reuniões de comissão.

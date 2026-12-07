@@ -4,7 +4,7 @@ title: Agente de perguntas
 
 # Agente de perguntas
 
-A aba **Pergunte ao agente** do painel responde, em linguagem natural, às
+O **assistente** do painel (o balão com o mascote, em todas as páginas, e a página Assistente) responde, em linguagem natural, às
 [perguntas de gestão](../negocio/perguntas.mdx): a fila de verificação (P1), as categorias (P2) e os
 fornecedores (P3) dessa fila, a comparação mensal de um senador com os pares e as métricas de contexto.
 O código fica em `painel/agente/`.
@@ -16,24 +16,68 @@ e o que consegue responder.
 ## Como executar
 
 ```bash
-make painel        # http://localhost:8501, aba "Pergunte ao agente"
-make agente-test   # 93 testes de guardas, planejamento, resolução e autoavaliação (sem banco e sem LLM)
+make painel        # http://localhost:8501: balão do assistente ou página /assistente
+make agente-test   # 147 testes de guardas, planejamento, resolução, autoavaliação, clientes de LLM e disjuntor (sem banco e sem LLM)
 make test-painel   # inclui a integração do agente com os marts publicados
 ```
 
 | Variável | Padrão | Efeito |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | vazia | Sem chave, o agente usa só regras determinísticas. Com chave, usa a API do Claude para entender perguntas livres e redigir a resposta |
+| `AGENTE_PROVEDOR` | `auto` | `anthropic` (Claude), `openai` (GPT) ou `auto`: Claude se houver `ANTHROPIC_API_KEY`, senão GPT se houver `OPENAI_API_KEY` |
+| `ANTHROPIC_API_KEY` | vazia | Chave da API do Claude |
+| `AGENTE_MODELO` | `claude-opus-5-5` | Modelo do Claude usado nas três chamadas (planejar, redigir, revisar) |
+| `OPENAI_API_KEY` | vazia | Chave da API da OpenAI |
+| `AGENTE_MODELO_OPENAI` | `gpt-6-luna` | Modelo do GPT usado nas três chamadas |
 | `AGENTE_LLM` | `ligado` | `desligado` força o modo determinístico mesmo com chave |
-| `AGENTE_MODELO` | `claude-opus-5-5` | Modelo usado nas três chamadas (planejar, redigir, revisar) |
+
+Sem nenhuma chave, o agente usa só regras determinísticas. Com chave, usa o LLM para entender
+perguntas livres e redigir a resposta. Os dois provedores recebem as mesmas instruções e o mesmo
+esquema JSON, e a resposta passa pelas mesmas checagens. No GPT, a chamada usa a Responses API com
+Structured Outputs (`strict`) e `store=False`, para a OpenAI não guardar a conversa.
+
+O modelo padrão do GPT é o `gpt-6-luna`, o mais barato das famílias GPT-6 e GPT-6.1 na
+[tabela de preços da OpenAI](https://developers.openai.com/api/docs/pricing) conferida em 06/12/2026.
+Não existe `gpt-6.1-luna`; o GPT-6.1 tem `gpt-6.1-terra` e `gpt-6.1-sol`, mais caros. Para trocar,
+basta definir `AGENTE_MODELO_OPENAI`.
 
 Nenhum serviço pago é obrigatório: sem chave, o agente responde às mesmas perguntas, com as mesmas
 consultas e checagens. O LLM só amplia o vocabulário aceito e deixa o texto mais natural. Não usamos
 modelo local porque o hardware do squad não tem GPU para isso.
 
+## Sem créditos na API
+
+Quando a conta do provedor fica sem créditos, o agente **fecha para todos até a meia-noite seguinte**
+(fuso `AGENTE_FUSO`, padrão `America/Sao_Paulo`). Nesse período, o assistente mostra só este aviso, sem
+chamar a API e sem responder por regras:
+
+> O agente está temporariamente indisponível. Encontramos um problema e a equipe de desenvolvimento
+> já está trabalhando para resolvê-lo. Tente novamente mais tarde.
+
+| Provedor | Resposta que fecha o agente |
+|---|---|
+| OpenAI (GPT) | HTTP 429 com `code: insufficient_quota` ("You exceeded your current quota") |
+| Anthropic (Claude) | HTTP 400 "Your credit balance is too low", 402 (pagamento) ou limite de gasto atingido |
+
+O limite de requisições por minuto (também 429) **não** fecha o agente: ele só cai para as regras
+naquela pergunta, como qualquer falha passageira. Na primeira pergunta depois da reabertura, o
+agente tenta a API de novo; se o crédito ainda não voltou, fecha até o dia seguinte.
+
+Ao fechar, o painel registra no log uma linha `ERROR` com `"evento": "agente_fechado"`, o motivo e
+o horário de reabertura: é o sinal para recarregar os créditos. Depois de recarregar:
+
+```bash
+make agente-status    # aberto ou fechado, desde quando e até quando
+make agente-reabrir   # reabre na hora, sem esperar o dia seguinte
+```
+
+O estado fica no arquivo `AGENTE_DISJUNTOR_ARQUIVO` (padrão `/tmp/inflow-agente/disjuntor.json`),
+compartilhado por todas as sessões do contêiner. Num deploy com disco efêmero, ele some quando o
+contêiner reinicia; o custo é uma chamada a mais à API, que fecha o agente de novo. Com mais de uma
+instância do painel, cada uma descobre a falta de crédito na sua primeira chamada.
+
 ## Fluxo de uma pergunta
 
-Cada etapa pode encerrar a resposta. A aba mostra o caminho em **Como cheguei aqui**.
+Cada etapa pode encerrar a resposta. Na página do assistente, o caminho aparece em **Como cheguei aqui**.
 
 | # | Etapa | O que faz | Arquivo |
 |---|---|---|---|
@@ -89,7 +133,8 @@ com os pares vem com o aviso de que estar acima da média é indicador, não irr
 
 A defesa não depende do LLM obedecer:
 
-1. **Sem capacidade a sequestrar.** O LLM só devolve JSON num esquema fechado (`output_config.format`):
+1. **Sem capacidade a sequestrar.** O LLM só devolve JSON num esquema fechado (`output_config.format` no
+   Claude, Structured Outputs `strict` no GPT):
    uma ferramenta entre oito e parâmetros em texto. Esses parâmetros passam pela resolução, que aceita
    apenas valores lidos dos marts. Não existe ferramenta de SQL livre, de rede ou de escrita.
 2. **Dado marcado como dado.** A pergunta vai entre `<pergunta>` e os resultados entre `<fatos>`, e as
@@ -136,6 +181,17 @@ Também há limite de 30 perguntas por sessão do painel e de 400 caracteres por
 - LLM fora do ar: o agente continua respondendo;
 - nome de fornecedor com instrução embutida: a ordem não chega à tela;
 - o log de auditoria não guarda a pergunta.
+
+`tests/painel/test_llm.py` cobre os clientes de LLM, também sem rede e sem chave: a escolha do
+provedor por `AGENTE_PROVEDOR` e pelas chaves, o modelo padrão `gpt-6-luna`, os três esquemas
+aceitos no modo `strict` da OpenAI, a chamada montada com `store=False`, e resposta truncada,
+recusa, JSON inválido e erros da API (conexão, limite, chave, modelo inexistente) virando modo
+determinístico. Uma chamada real ao GPT ainda não foi feita: precisa de `OPENAI_API_KEY`.
+
+`tests/painel/test_disjuntor.py` cobre o disjuntor com as exceções reais dos dois pacotes: falta de
+crédito reconhecida e separada do limite de requisições, reabertura à meia-noite local (inclusive
+com o relógio em UTC), arquivo corrompido que não fecha o agente, agente fechado que não chama a API
+nem consulta os marts, e nova tentativa no dia seguinte.
 
 `tests/painel/test_consultas.py` confere, contra os marts publicados, que a fila bate com SQL direto,
 que as categorias somam 100%, que nenhum fornecedor pessoa física sai com nome e que todas as

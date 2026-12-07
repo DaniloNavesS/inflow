@@ -150,22 +150,64 @@ def test_secoes_institucionais_trazem_todas_as_linhas(sql, funcao, mart):
     assert len(funcao()) == escalar(sql, f"SELECT count(*) FROM analytics_marts.{mart}")
 
 
-def test_app_renderiza_todas_as_secoes_sem_erro(sql):
+def test_comissoes_do_senador_batem_com_a_contagem_da_p7(sql):
+    contagem = consultas.comissoes_por_senador()
+    assert not contagem.empty
+    for linha in contagem.itertuples():
+        detalhe = consultas.comissoes_do_senador(linha.senador_id)
+        confirmada = detalhe["vigencia_confirmada"].astype(bool)
+        assert detalhe.loc[confirmada, "comissao_id"].nunique() == linha.comissoes_com_vigencia_confirmada, linha.nome
+        assert int((~confirmada).sum()) == linha.vinculos_sem_inicio_conhecido, linha.nome
+
+
+def test_reunioes_e_pauta_da_comissao_conferem_com_os_marts(sql):
+    if escalar(sql, "SELECT to_regclass('analytics_marts.fct_reunioes_comissao') IS NULL"):
+        pytest.skip("agenda das comissões não publicada (make agenda-comissoes && make models)")
+    comissao = escalar(sql, """SELECT comissao_id FROM analytics_marts.fct_reunioes_comissao
+                               GROUP BY 1 ORDER BY count(*) DESC LIMIT 1""")
+    if comissao is None:
+        pytest.skip("agenda vazia")
+    reunioes = consultas.reunioes_da_comissao(comissao, 5)
+    assert 0 < len(reunioes) <= 5
+    assert reunioes["data_inicio"].is_monotonic_decreasing
+    pauta = consultas.pauta_das_reunioes(tuple(reunioes["reuniao_id"]))
+    esperado = escalar(sql, "SELECT count(*) FROM analytics_marts.fct_pauta_reuniao_comissao WHERE reuniao_id = ANY(%s)",
+                       [list(map(int, reunioes["reuniao_id"]))])
+    assert len(pauta) == esperado
+
+
+def _app():
     from streamlit.testing.v1 import AppTest
 
-    at = AppTest.from_file(str(Path(consultas.__file__).with_name("app.py"))).run(timeout=120)
-    assert not at.exception
-    assert not at.error
-    assert [t.label for t in at.tabs] == ["Gastos (CEAPS)", "Comissões e gabinete", "Presença",
-                                          "Pergunte ao agente"]
+    return AppTest.from_file(str(Path(consultas.__file__).with_name("app.py")), default_timeout=120)
+
+
+def test_app_renderiza_todas_as_secoes_sem_erro(sql):
+    import comum
+
+    at = _app().run()
+    assert not at.exception and not at.error
+    for pagina in comum.PAGINAS.values():
+        at.switch_page(pagina).run()
+        assert not at.exception, pagina
+        assert not at.error, pagina
+        assert "ma_erro" not in at.session_state, (pagina, at.session_state["ma_erro"])
+
+
+def test_perfil_do_senador_renderiza(sql):
+    senador = sql("SELECT senador_id FROM analytics_marts.gestao_media_mensal ORDER BY valor_total DESC LIMIT 1")[0][0]
+    at = _app()
+    at.query_params["senador"] = str(senador)
+    at.switch_page("paginas/senador.py").run()
+    assert not at.exception and not at.error
+    assert "ma_erro" not in at.session_state
+    assert at.session_state["senador_sel"] == senador
 
 
 def test_agente_responde_pela_interface(sql):
-    from streamlit.testing.v1 import AppTest
-
-    at = AppTest.from_file(str(Path(consultas.__file__).with_name("app.py"))).run(timeout=120)
-    at.text_input[0].input("Quais competências ficaram 50% acima da média dos pares em 2024?")
-    at.button[0].click().run(timeout=120)
+    at = _app()
+    at.switch_page("paginas/assistente.py").run()
+    at.chat_input[0].set_value("Quais competências ficaram 50% acima da média dos pares em 2024?").run()
     assert not at.exception and not at.error
     assert any("competências" in m.value for m in at.markdown)
 
