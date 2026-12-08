@@ -32,6 +32,7 @@ const sidebars: SidebarsConfig = {
       label: '4. Camada analítica (E3)',
       items: [
         'analitica/modelagem-dbt',
+        'analitica/dicionario-de-dados',
         'analitica/qualidade-dos-dados',
         'analitica/otimizacao-consultas',
         'analitica/orquestracao',
